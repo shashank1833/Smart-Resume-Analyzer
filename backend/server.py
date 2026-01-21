@@ -65,6 +65,15 @@ class Resume(BaseModel):
     raw_text: str
     analysis_data: Optional[Dict[str, Any]] = None
 
+class ATSScoreBreakdown(BaseModel):
+    overall_score: float
+    format_score: float
+    keyword_score: float
+    structure_score: float
+    completeness_score: float
+    issues: List[str]
+    recommendations: List[str]
+
 class ResumeAnalysis(BaseModel):
     technical_skills: List[str]
     soft_skills: List[str]
@@ -74,6 +83,7 @@ class ResumeAnalysis(BaseModel):
     education: List[Dict[str, str]]
     domain_expertise: List[str]
     summary: str
+    ats_analysis: Optional[ATSScoreBreakdown] = None
 
 class JobMatch(BaseModel):
     model_config = ConfigDict(extra="ignore")
