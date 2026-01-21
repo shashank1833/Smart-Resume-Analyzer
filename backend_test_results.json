@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-01-21T04:53:22.611119",
+  "timestamp": "2026-01-21T19:01:16.158040",
   "total_tests": 15,
   "passed_tests": 13,
   "success_rate": 86.66666666666667,
@@ -8,91 +8,91 @@
       "test": "User Registration",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-21T04:53:18.746729"
+      "timestamp": "2026-01-21T19:01:13.614825"
     },
     {
       "test": "User Login",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-21T04:53:19.006442"
+      "timestamp": "2026-01-21T19:01:13.876419"
     },
     {
       "test": "Get Current User",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-21T04:53:19.048557"
+      "timestamp": "2026-01-21T19:01:13.921338"
     },
     {
       "test": "Unauthorized Access Protection",
       "success": false,
       "details": "Expected 401, got 403 - Not authenticated",
-      "timestamp": "2026-01-21T04:53:19.086053"
+      "timestamp": "2026-01-21T19:01:13.963029"
     },
     {
       "test": "Resume Upload",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-21T04:53:19.120705"
+      "timestamp": "2026-01-21T19:01:14.010474"
     },
     {
       "test": "Resume AI Analysis",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-21T04:53:22.352857"
+      "timestamp": "2026-01-21T19:01:15.945754"
     },
     {
       "test": "Resume Analysis Structure",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-21T04:53:22.353509"
+      "timestamp": "2026-01-21T19:01:15.946356"
     },
     {
       "test": "Get User Resumes",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-21T04:53:22.386572"
+      "timestamp": "2026-01-21T19:01:15.988539"
     },
     {
       "test": "Resume List Format",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-21T04:53:22.387132"
+      "timestamp": "2026-01-21T19:01:15.989170"
     },
     {
       "test": "Get Single Resume",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-21T04:53:22.422680"
+      "timestamp": "2026-01-21T19:01:16.036177"
     },
     {
       "test": "Job Search",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-21T04:53:22.499673"
+      "timestamp": "2026-01-21T19:01:16.075157"
     },
     {
       "test": "Job Search Data Structure",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-21T04:53:22.500176"
+      "timestamp": "2026-01-21T19:01:16.075848"
     },
     {
       "test": "Job Matching",
       "success": false,
       "details": "Expected 200, got 422 - [{'type': 'missing', 'loc': ['body'], 'msg': 'Field required', 'input': None, 'url': 'https://errors.pydantic.dev/2.12/v/missing'}]",
-      "timestamp": "2026-01-21T04:53:22.573172"
+      "timestamp": "2026-01-21T19:01:16.113384"
     },
     {
       "test": "Get Job Matches",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-21T04:53:22.610672"
+      "timestamp": "2026-01-21T19:01:16.157383"
     },
     {
       "test": "Job Matches List Format",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-21T04:53:22.611105"
+      "timestamp": "2026-01-21T19:01:16.158027"
     }
   ]
 }
