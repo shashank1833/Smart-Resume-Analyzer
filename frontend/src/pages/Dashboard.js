@@ -1,0 +1,219 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import { Button } from '../components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
+import { Upload, FileText, TrendingUp, Target, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+export const Dashboard = () => {
+  const [resumes, setResumes] = useState([]);
+  const [uploading, setUploading] = useState(false);
+  const [analyzing, setAnalyzing] = useState(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    fetchResumes();
+  }, []);
+
+  const fetchResumes = async () => {
+    try {
+      const response = await axios.get(`${API}/resumes`);
+      setResumes(response.data);
+    } catch (error) {
+      toast.error('Failed to fetch resumes');
+    }
+  };
+
+  const handleFileUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (!file.name.endsWith('.pdf')) {
+      toast.error('Please upload a PDF file');
+      return;
+    }
+
+    setUploading(true);
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const response = await axios.post(`${API}/resumes/upload`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      toast.success('Resume uploaded successfully!');
+      await fetchResumes();
+      
+      await handleAnalyze(response.data.id);
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to upload resume');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleAnalyze = async (resumeId) => {
+    setAnalyzing(resumeId);
+    try {
+      await axios.post(`${API}/resumes/${resumeId}/analyze`);
+      toast.success('Resume analyzed successfully!');
+      await fetchResumes();
+      navigate(`/resume/${resumeId}`);
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to analyze resume');
+    } finally {
+      setAnalyzing(null);
+    }
+  };
+
+  return (
+    <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8" data-testid="dashboard">
+      <div className="max-w-7xl mx-auto">
+        <div className="mb-8">
+          <h1 className="text-4xl font-heading font-bold text-foreground mb-2">Dashboard</h1>
+          <p className="text-muted-foreground">Upload your resume and get AI-powered insights</p>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-6 mb-8">
+          <Card className="hover:shadow-lg transition-shadow" data-testid="stat-resumes">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-muted-foreground">Total Resumes</p>
+                  <p className="text-3xl font-bold text-foreground">{resumes.length}</p>
+                </div>
+                <FileText className="w-10 h-10 text-primary" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="hover:shadow-lg transition-shadow" data-testid="stat-analyzed">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-muted-foreground">Analyzed</p>
+                  <p className="text-3xl font-bold text-foreground">
+                    {resumes.filter(r => r.analysis_data).length}
+                  </p>
+                </div>
+                <TrendingUp className="w-10 h-10 text-accent" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="hover:shadow-lg transition-shadow" data-testid="stat-jobs">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-muted-foreground">Job Matches</p>
+                  <p className="text-3xl font-bold text-foreground">0</p>
+                </div>
+                <Target className="w-10 h-10 text-primary" />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle className="font-heading">Upload Resume</CardTitle>
+            <CardDescription>Upload your resume in PDF format for AI analysis</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="border-2 border-dashed border-border rounded-xl p-12 text-center hover:border-primary transition-colors" data-testid="upload-area">
+              <Upload className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+              <p className="text-lg font-medium mb-2">Drop your PDF resume here</p>
+              <p className="text-sm text-muted-foreground mb-4">or click to browse</p>
+              <input
+                type="file"
+                accept=".pdf"
+                onChange={handleFileUpload}
+                className="hidden"
+                id="resume-upload"
+                disabled={uploading}
+                data-testid="file-input"
+              />
+              <label htmlFor="resume-upload">
+                <Button disabled={uploading} asChild data-testid="upload-btn">
+                  <span>
+                    {uploading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {uploading ? 'Uploading...' : 'Select PDF'}
+                  </span>
+                </Button>
+              </label>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="font-heading">Your Resumes</CardTitle>
+            <CardDescription>View and analyze your uploaded resumes</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {resumes.length === 0 ? (
+              <div className="text-center py-12" data-testid="no-resumes">
+                <FileText className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+                <p className="text-muted-foreground">No resumes uploaded yet</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {resumes.map((resume) => (
+                  <div
+                    key={resume.id}
+                    className="flex items-center justify-between p-4 border border-border rounded-lg hover:bg-secondary/50 transition-colors"
+                    data-testid={`resume-item-${resume.id}`}
+                  >
+                    <div className="flex items-center space-x-4">
+                      <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                        <FileText className="w-6 h-6 text-primary" />
+                      </div>
+                      <div>
+                        <p className="font-medium">{resume.filename}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {new Date(resume.upload_date).toLocaleDateString()}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      {resume.analysis_data ? (
+                        <>
+                          <Button
+                            variant="outline"
+                            onClick={() => navigate(`/resume/${resume.id}`)}
+                            data-testid={`view-btn-${resume.id}`}
+                          >
+                            View Analysis
+                          </Button>
+                          <Button
+                            onClick={() => navigate(`/jobs?resume=${resume.id}`)}
+                            data-testid={`find-jobs-btn-${resume.id}`}
+                          >
+                            Find Jobs
+                          </Button>
+                        </>
+                      ) : (
+                        <Button
+                          onClick={() => handleAnalyze(resume.id)}
+                          disabled={analyzing === resume.id}
+                          data-testid={`analyze-btn-${resume.id}`}
+                        >
+                          {analyzing === resume.id && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                          {analyzing === resume.id ? 'Analyzing...' : 'Analyze'}
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+};
