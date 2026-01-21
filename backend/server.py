@@ -96,6 +96,7 @@ class JobMatch(BaseModel):
     matched_skills: List[str]
     recommendations: List[str]
     ats_score: float
+    ats_tips: List[str]
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 async def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
