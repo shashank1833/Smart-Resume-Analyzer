@@ -339,7 +339,7 @@ async def match_job(resume_id: str, job_data: JobMatchRequest, current_user: Use
     {json.dumps(analysis)}
     
     Job Description:
-    {json.dumps(job_data)}
+    {json.dumps(job_data_dict)}
     
     Return ONLY valid JSON with these exact fields."""
     
