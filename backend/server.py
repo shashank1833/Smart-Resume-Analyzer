@@ -320,6 +320,8 @@ async def match_job(resume_id: str, job_data: JobMatchRequest, current_user: Use
     
     analysis = resume_dict['analysis_data']
     
+    job_data_dict = job_data.model_dump()
+    
     chat = LlmChat(
         api_key=EMERGENT_LLM_KEY,
         session_id=f"job_match_{resume_id}",
