@@ -504,7 +504,8 @@ async def match_job(resume_id: str, job_data: JobMatchRequest, current_user: Use
     - skill_gaps: list of required skills the candidate lacks
     - matched_skills: list of skills the candidate has that match the job
     - recommendations: list of specific recommendations to improve match
-    - ats_score: ATS compatibility score (0-100)
+    - ats_score: ATS compatibility score for this specific job (0-100)
+    - ats_tips: list of 3-5 specific ATS optimization tips for this job application
     
     Resume Analysis:
     {json.dumps(analysis)}
@@ -520,6 +521,11 @@ async def match_job(resume_id: str, job_data: JobMatchRequest, current_user: Use
     try:
         match_data = json.loads(response)
         
+        # Use the detailed ATS score from resume analysis if available
+        base_ats_score = match_data.get('ats_score', 70)
+        if analysis.get('ats_analysis'):
+            base_ats_score = analysis['ats_analysis']['overall_score']
+        
         job_match = JobMatch(
             user_id=current_user.id,
             resume_id=resume_id,
@@ -528,7 +534,14 @@ async def match_job(resume_id: str, job_data: JobMatchRequest, current_user: Use
             skill_gaps=match_data['skill_gaps'],
             matched_skills=match_data['matched_skills'],
             recommendations=match_data['recommendations'],
-            ats_score=match_data['ats_score']
+            ats_score=base_ats_score,
+            ats_tips=match_data.get('ats_tips', [
+                "Use exact keywords from the job description",
+                "Match your job titles to the posting when possible",
+                "Include relevant metrics and achievements",
+                "Format dates consistently (MM/YYYY)",
+                "Save resume as 'FirstName_LastName_Resume.pdf'"
+            ])
         )
         
         match_dict = job_match.model_dump()
