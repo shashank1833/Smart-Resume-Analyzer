@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../co
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { ATSScoreCard } from '../components/ATSScoreCard';
-import { ArrowLeft, Briefcase, Award, Code, Users, GraduationCap, Target, TrendingUp } from 'lucide-react';
+import { ArrowLeft, Briefcase, Award, Code, Users, GraduationCap, Target, TrendingUp, Star, Sparkles, Calendar, CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -35,8 +35,11 @@ export const ResumeAnalysisPage = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-violet-50">
+        <div className="text-center space-y-4">
+          <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-primary mx-auto"></div>
+          <p className="text-muted-foreground animate-pulse">Analyzing your resume...</p>
+        </div>
       </div>
     );
   }
@@ -44,190 +47,311 @@ export const ResumeAnalysisPage = () => {
   if (!resume || !resume.analysis_data) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <p>Resume not analyzed yet</p>
+        <Card className="max-w-md">
+          <CardContent className="pt-6 text-center">
+            <p className="text-muted-foreground">Resume not analyzed yet</p>
+            <Button onClick={() => navigate('/dashboard')} className="mt-4">Go to Dashboard</Button>
+          </CardContent>
+        </Card>
       </div>
     );
   }
 
   const analysis = resume.analysis_data;
+  const allSkills = [
+    ...(analysis.technical_skills || []),
+    ...(analysis.soft_skills || []),
+    ...(analysis.tools_and_frameworks || [])
+  ];
 
   return (
-    <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8" data-testid="resume-analysis-page">
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-violet-50 py-12 px-4 sm:px-6 lg:px-8" data-testid="resume-analysis-page">
       <div className="max-w-7xl mx-auto">
-        <Button
-          variant="ghost"
-          onClick={() => navigate('/dashboard')}
-          className="mb-6"
-          data-testid="back-to-dashboard-btn"
-        >
-          <ArrowLeft className="mr-2 w-4 h-4" />
-          Back to Dashboard
-        </Button>
+        {/* Header Section */}
+        <div className="mb-8 animate-fade-in">
+          <Button
+            variant="ghost"
+            onClick={() => navigate('/dashboard')}
+            className="mb-4 hover:bg-white/50 transition-all"
+            data-testid="back-to-dashboard-btn"
+          >
+            <ArrowLeft className="mr-2 w-4 h-4" />
+            Back to Dashboard
+          </Button>
 
-        <div className="mb-8">
-          <h1 className="text-4xl font-heading font-bold text-foreground mb-2" data-testid="resume-title">
-            {resume.filename}
-          </h1>
-          <p className="text-muted-foreground">Uploaded on {new Date(resume.upload_date).toLocaleDateString()}</p>
+          <div className="bg-white rounded-2xl shadow-lg border border-primary/10 p-8 mb-6">
+            <div className="flex items-start justify-between">
+              <div className="flex-1">
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="w-12 h-12 bg-gradient-to-br from-primary to-accent rounded-xl flex items-center justify-center">
+                    <Sparkles className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <h1 className="text-3xl font-heading font-bold text-foreground" data-testid="resume-title">
+                      {resume.filename}
+                    </h1>
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+                      <Calendar className="w-4 h-4" />
+                      <span>Analyzed on {new Date(resume.upload_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Quick Stats Bar */}
+                <div className="flex flex-wrap gap-4 mt-6">
+                  <div className="flex items-center gap-2 px-4 py-2 bg-primary/5 rounded-lg">
+                    <Code className="w-5 h-5 text-primary" />
+                    <div>
+                      <div className="text-xs text-muted-foreground">Skills</div>
+                      <div className="text-lg font-bold text-foreground">{allSkills.length}</div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 px-4 py-2 bg-accent/5 rounded-lg">
+                    <TrendingUp className="w-5 h-5 text-accent" />
+                    <div>
+                      <div className="text-xs text-muted-foreground">Experience</div>
+                      <div className="text-lg font-bold text-foreground">{analysis.years_of_experience || 0} years</div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 px-4 py-2 bg-green-50 rounded-lg">
+                    <GraduationCap className="w-5 h-5 text-green-600" />
+                    <div>
+                      <div className="text-xs text-muted-foreground">Education</div>
+                      <div className="text-lg font-bold text-foreground">{analysis.education?.length || 0} degrees</div>
+                    </div>
+                  </div>
+                  {analysis.ats_analysis && (
+                    <div className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-primary/10 to-accent/10 rounded-lg">
+                      <Award className="w-5 h-5 text-primary" />
+                      <div>
+                        <div className="text-xs text-muted-foreground">ATS Score</div>
+                        <div className="text-lg font-bold text-primary">{Math.round(analysis.ats_analysis.overall_score)}/100</div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div className="grid lg:grid-cols-3 gap-6">
+          {/* Main Content */}
           <div className="lg:col-span-2 space-y-6">
-            <Card data-testid="summary-card">
-              <CardHeader>
+            {/* Professional Summary */}
+            <Card className="border-2 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 animate-fade-in" data-testid="summary-card">
+              <CardHeader className="bg-gradient-to-r from-primary/5 to-accent/5">
                 <CardTitle className="flex items-center font-heading">
-                  <Briefcase className="mr-2 w-5 h-5" />
+                  <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center mr-3">
+                    <Briefcase className="w-5 h-5 text-white" />
+                  </div>
                   Professional Summary
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <p className="text-foreground leading-relaxed">{analysis.summary}</p>
+              <CardContent className="pt-6">
+                <p className="text-foreground leading-relaxed text-base">{analysis.summary}</p>
               </CardContent>
             </Card>
 
-            <Card data-testid="technical-skills-card">
-              <CardHeader>
+            {/* Skills Showcase */}
+            <Card className="border-2 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 animate-fade-in" data-testid="technical-skills-card">
+              <CardHeader className="bg-gradient-to-r from-primary/5 to-accent/5">
                 <CardTitle className="flex items-center font-heading">
-                  <Code className="mr-2 w-5 h-5" />
+                  <div className="w-10 h-10 bg-gradient-to-br from-primary to-accent rounded-lg flex items-center justify-center mr-3">
+                    <Code className="w-5 h-5 text-white" />
+                  </div>
                   Technical Skills
                 </CardTitle>
-                <CardDescription>{analysis.technical_skills?.length || 0} skills identified</CardDescription>
+                <CardDescription className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-green-600" />
+                  {analysis.technical_skills?.length || 0} skills identified
+                </CardDescription>
               </CardHeader>
-              <CardContent>
-                <div className="flex flex-wrap gap-2">
-                  {analysis.technical_skills?.map((skill, idx) => (
-                    <Badge key={idx} variant="secondary" className="skill-tag" data-testid={`tech-skill-${idx}`}>
-                      {skill}
-                    </Badge>
-                  ))}
-                </div>
+              <CardContent className="pt-6">
+                {analysis.technical_skills?.length > 0 ? (
+                  <div className="flex flex-wrap gap-3">
+                    {analysis.technical_skills.map((skill, idx) => (
+                      <div
+                        key={idx}
+                        className="group px-4 py-2 bg-gradient-to-r from-primary/10 to-accent/10 rounded-lg hover:from-primary hover:to-accent hover:text-white transition-all duration-300 hover:scale-105 hover:shadow-lg cursor-default"
+                        data-testid={`tech-skill-${idx}`}
+                      >
+                        <span className="font-medium flex items-center gap-2">
+                          <Star className="w-3 h-3 group-hover:animate-spin" />
+                          {skill}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground text-center py-4">No technical skills detected</p>
+                )}
               </CardContent>
             </Card>
 
-            <Card data-testid="soft-skills-card">
-              <CardHeader>
+            {/* Soft Skills */}
+            <Card className="border-2 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 animate-fade-in" data-testid="soft-skills-card">
+              <CardHeader className="bg-gradient-to-r from-violet-50 to-indigo-50">
                 <CardTitle className="flex items-center font-heading">
-                  <Users className="mr-2 w-5 h-5" />
-                  Soft Skills
+                  <div className="w-10 h-10 bg-violet-500 rounded-lg flex items-center justify-center mr-3">
+                    <Users className="w-5 h-5 text-white" />
+                  </div>
+                  Soft Skills & Competencies
                 </CardTitle>
                 <CardDescription>{analysis.soft_skills?.length || 0} skills identified</CardDescription>
               </CardHeader>
-              <CardContent>
-                <div className="flex flex-wrap gap-2">
-                  {analysis.soft_skills?.map((skill, idx) => (
-                    <Badge key={idx} variant="outline" data-testid={`soft-skill-${idx}`}>
-                      {skill}
-                    </Badge>
-                  ))}
-                </div>
+              <CardContent className="pt-6">
+                {analysis.soft_skills?.length > 0 ? (
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                    {analysis.soft_skills.map((skill, idx) => (
+                      <div
+                        key={idx}
+                        className="px-3 py-2 border-2 border-violet-200 rounded-lg hover:bg-violet-50 hover:border-violet-400 transition-all duration-200 text-center"
+                        data-testid={`soft-skill-${idx}`}
+                      >
+                        <span className="text-sm font-medium">{skill}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground text-center py-4">No soft skills detected</p>
+                )}
               </CardContent>
             </Card>
 
-            <Card data-testid="tools-frameworks-card">
-              <CardHeader>
+            {/* Tools & Frameworks */}
+            <Card className="border-2 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 animate-fade-in" data-testid="tools-frameworks-card">
+              <CardHeader className="bg-gradient-to-r from-orange-50 to-amber-50">
                 <CardTitle className="flex items-center font-heading">
-                  <Target className="mr-2 w-5 h-5" />
+                  <div className="w-10 h-10 bg-orange-500 rounded-lg flex items-center justify-center mr-3">
+                    <Target className="w-5 h-5 text-white" />
+                  </div>
                   Tools & Frameworks
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className="flex flex-wrap gap-2">
-                  {analysis.tools_and_frameworks?.map((tool, idx) => (
-                    <Badge key={idx} className="bg-accent text-accent-foreground" data-testid={`tool-${idx}`}>
-                      {tool}
-                    </Badge>
-                  ))}
-                </div>
+              <CardContent className="pt-6">
+                {analysis.tools_and_frameworks?.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {analysis.tools_and_frameworks.map((tool, idx) => (
+                      <Badge 
+                        key={idx} 
+                        className="px-3 py-1.5 bg-orange-100 text-orange-700 hover:bg-orange-500 hover:text-white transition-all duration-200 text-sm"
+                        data-testid={`tool-${idx}`}
+                      >
+                        {tool}
+                      </Badge>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground text-center py-4">No tools or frameworks detected</p>
+                )}
               </CardContent>
             </Card>
 
-            <Card data-testid="education-card">
-              <CardHeader>
+            {/* Education */}
+            <Card className="border-2 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 animate-fade-in" data-testid="education-card">
+              <CardHeader className="bg-gradient-to-r from-blue-50 to-cyan-50">
                 <CardTitle className="flex items-center font-heading">
-                  <GraduationCap className="mr-2 w-5 h-5" />
-                  Education
+                  <div className="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center mr-3">
+                    <GraduationCap className="w-5 h-5 text-white" />
+                  </div>
+                  Education Background
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {analysis.education?.map((edu, idx) => (
-                    <div key={idx} className="border-l-2 border-primary pl-4" data-testid={`education-${idx}`}>
-                      <p className="font-medium">{edu.degree}</p>
-                      <p className="text-sm text-muted-foreground">{edu.institution}</p>
-                    </div>
-                  ))}
-                </div>
+              <CardContent className="pt-6">
+                {analysis.education?.length > 0 ? (
+                  <div className="space-y-4">
+                    {analysis.education.map((edu, idx) => (
+                      <div 
+                        key={idx} 
+                        className="relative pl-6 pb-4 border-l-4 border-blue-500 hover:border-blue-600 transition-colors"
+                        data-testid={`education-${idx}`}
+                      >
+                        <div className="absolute -left-2 top-0 w-4 h-4 bg-blue-500 rounded-full"></div>
+                        <p className="font-semibold text-lg">{edu.degree}</p>
+                        <p className="text-sm text-muted-foreground mt-1">{edu.institution}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground text-center py-4">No education information found</p>
+                )}
               </CardContent>
             </Card>
           </div>
 
+          {/* Sidebar */}
           <div className="space-y-6">
-            <Card data-testid="experience-card">
-              <CardHeader>
-                <CardTitle className="font-heading">Experience</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-center py-6">
-                  <div className="text-5xl font-bold text-primary mb-2">
-                    {analysis.years_of_experience || 0}
-                  </div>
-                  <p className="text-muted-foreground">Years of Experience</p>
-                </div>
-              </CardContent>
-            </Card>
-
             {/* ATS Score Card */}
             {analysis.ats_analysis && (
-              <ATSScoreCard atsAnalysis={analysis.ats_analysis} />
+              <div className="animate-fade-in">
+                <ATSScoreCard atsAnalysis={analysis.ats_analysis} />
+              </div>
             )}
 
-            <Card data-testid="certifications-card">
-              <CardHeader>
-                <CardTitle className="flex items-center font-heading">
-                  <Award className="mr-2 w-5 h-5" />
+            {/* Certifications */}
+            <Card className="border-2 hover:shadow-xl transition-all duration-300 animate-fade-in" data-testid="certifications-card">
+              <CardHeader className="bg-gradient-to-br from-yellow-50 to-orange-50">
+                <CardTitle className="flex items-center font-heading text-lg">
+                  <Award className="mr-2 w-5 h-5 text-orange-600" />
                   Certifications
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className="space-y-2">
-                  {analysis.certifications?.length > 0 ? (
-                    analysis.certifications.map((cert, idx) => (
-                      <div key={idx} className="flex items-center space-x-2" data-testid={`certification-${idx}`}>
-                        <div className="w-2 h-2 bg-primary rounded-full"></div>
-                        <p className="text-sm">{cert}</p>
+              <CardContent className="pt-4">
+                {analysis.certifications?.length > 0 ? (
+                  <div className="space-y-3">
+                    {analysis.certifications.map((cert, idx) => (
+                      <div 
+                        key={idx} 
+                        className="flex items-start space-x-3 p-3 bg-orange-50 rounded-lg hover:bg-orange-100 transition-colors"
+                        data-testid={`certification-${idx}`}
+                      >
+                        <div className="w-2 h-2 bg-orange-500 rounded-full mt-2 flex-shrink-0"></div>
+                        <p className="text-sm font-medium">{cert}</p>
                       </div>
-                    ))
-                  ) : (
-                    <p className="text-sm text-muted-foreground">No certifications found</p>
-                  )}
-                </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground text-center py-6">No certifications found</p>
+                )}
               </CardContent>
             </Card>
 
-            <Card data-testid="domain-expertise-card">
-              <CardHeader>
-                <CardTitle className="flex items-center font-heading">
-                  <TrendingUp className="mr-2 w-5 h-5" />
+            {/* Domain Expertise */}
+            <Card className="border-2 hover:shadow-xl transition-all duration-300 animate-fade-in" data-testid="domain-expertise-card">
+              <CardHeader className="bg-gradient-to-br from-green-50 to-emerald-50">
+                <CardTitle className="flex items-center font-heading text-lg">
+                  <TrendingUp className="mr-2 w-5 h-5 text-green-600" />
                   Domain Expertise
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className="space-y-2">
-                  {analysis.domain_expertise?.map((domain, idx) => (
-                    <div key={idx} className="flex items-center space-x-2" data-testid={`domain-${idx}`}>
-                      <div className="w-2 h-2 bg-accent rounded-full"></div>
-                      <p className="text-sm">{domain}</p>
-                    </div>
-                  ))}
-                </div>
+              <CardContent className="pt-4">
+                {analysis.domain_expertise?.length > 0 ? (
+                  <div className="space-y-3">
+                    {analysis.domain_expertise.map((domain, idx) => (
+                      <div 
+                        key={idx} 
+                        className="flex items-center space-x-3 p-3 bg-green-50 rounded-lg hover:bg-green-100 transition-colors"
+                        data-testid={`domain-${idx}`}
+                      >
+                        <div className="w-2 h-2 bg-green-500 rounded-full flex-shrink-0"></div>
+                        <p className="text-sm font-medium">{domain}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground text-center py-6">No domain expertise identified</p>
+                )}
               </CardContent>
             </Card>
 
+            {/* CTA Button */}
             <Button
-              className="w-full"
+              className="w-full h-14 text-base font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 bg-gradient-to-r from-primary to-accent"
               onClick={() => navigate(`/jobs?resume=${id}`)}
               data-testid="find-matching-jobs-btn"
             >
+              <Target className="mr-2 w-5 h-5" />
               Find Matching Jobs
             </Button>
           </div>
