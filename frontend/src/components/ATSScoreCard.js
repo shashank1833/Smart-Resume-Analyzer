@@ -54,60 +54,137 @@ export const ATSScoreCard = ({ atsAnalysis }) => {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6 pt-6">
-        {/* Overall Score */}
-        <div className="text-center pb-6 border-b">
-          <div className={`inline-flex items-center justify-center w-32 h-32 rounded-full ${getScoreBgColor(atsAnalysis.overall_score)}`}>
-            <div className="text-center">
-              <div className={`text-4xl font-bold ${getScoreColor(atsAnalysis.overall_score)}`}>
-                {Math.round(atsAnalysis.overall_score)}
+        {/* Overall Score - Enhanced Design */}
+        <div className="relative text-center pb-6 border-b-2 border-dashed">
+          <div className="relative inline-block">
+            {/* Animated ring */}
+            <svg className="w-40 h-40 transform -rotate-90">
+              <circle
+                cx="80"
+                cy="80"
+                r="70"
+                stroke="currentColor"
+                strokeWidth="8"
+                fill="none"
+                className="text-gray-200"
+              />
+              <circle
+                cx="80"
+                cy="80"
+                r="70"
+                stroke="currentColor"
+                strokeWidth="8"
+                fill="none"
+                strokeDasharray={`${(atsAnalysis.overall_score / 100) * 440} 440`}
+                className={`${getScoreColor(atsAnalysis.overall_score)} transition-all duration-1000 ease-out`}
+                strokeLinecap="round"
+              />
+            </svg>
+            
+            {/* Score display */}
+            <div className={`absolute inset-0 flex items-center justify-center ${getScoreBgColor(atsAnalysis.overall_score)} rounded-full m-4 shadow-inner`}>
+              <div className="text-center">
+                <div className={`text-4xl font-bold ${getScoreColor(atsAnalysis.overall_score)}`}>
+                  {Math.round(atsAnalysis.overall_score)}
+                </div>
+                <div className="text-xs text-muted-foreground font-medium">out of 100</div>
               </div>
-              <div className="text-xs text-muted-foreground">out of 100</div>
             </div>
           </div>
-          <div className="mt-4">
+          
+          <div className="mt-4 space-y-2">
             <Badge 
               variant={atsAnalysis.overall_score >= 70 ? 'default' : 'destructive'}
-              className="text-sm"
+              className="text-sm px-4 py-1 shadow-md"
             >
               {getScoreLabel(atsAnalysis.overall_score)}
             </Badge>
+            {atsAnalysis.overall_score >= 85 && (
+              <p className="text-xs text-green-600 font-medium flex items-center justify-center gap-1">
+                <CheckCircle className="w-4 h-4" />
+                Highly optimized for ATS
+              </p>
+            )}
+            {atsAnalysis.overall_score < 60 && (
+              <p className="text-xs text-red-600 font-medium flex items-center justify-center gap-1">
+                <AlertCircle className="w-4 h-4" />
+                Critical improvements needed
+              </p>
+            )}
           </div>
         </div>
 
-        {/* Score Breakdown */}
+        {/* Score Breakdown - Enhanced */}
         <div className="space-y-4">
-          <h4 className="font-semibold text-sm">Score Breakdown</h4>
+          <h4 className="font-semibold text-sm flex items-center gap-2">
+            <Zap className="w-4 h-4 text-primary" />
+            Detailed Breakdown
+          </h4>
           
-          <div>
-            <div className="flex justify-between text-sm mb-2">
-              <span>Format & Structure</span>
-              <span className="font-semibold">{Math.round(atsAnalysis.format_score)}/25</span>
+          <div className="space-y-4">
+            <div className="group hover:bg-primary/5 p-3 rounded-lg transition-all">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <FileCheck className="w-4 h-4 text-blue-600" />
+                  <span className="text-sm font-medium">Format & Structure</span>
+                </div>
+                <span className="font-bold text-sm">{Math.round(atsAnalysis.format_score)}/25</span>
+              </div>
+              <div className="relative h-2 bg-gray-200 rounded-full overflow-hidden">
+                <div 
+                  className={`absolute h-full ${getProgressColor(atsAnalysis.format_score, 25)} transition-all duration-1000 ease-out rounded-full`}
+                  style={{ width: `${(atsAnalysis.format_score / 25) * 100}%` }}
+                ></div>
+              </div>
             </div>
-            <Progress value={(atsAnalysis.format_score / 25) * 100} className="h-2" />
-          </div>
 
-          <div>
-            <div className="flex justify-between text-sm mb-2">
-              <span>Keywords & Skills</span>
-              <span className="font-semibold">{Math.round(atsAnalysis.keyword_score)}/25</span>
+            <div className="group hover:bg-primary/5 p-3 rounded-lg transition-all">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <Zap className="w-4 h-4 text-purple-600" />
+                  <span className="text-sm font-medium">Keywords & Skills</span>
+                </div>
+                <span className="font-bold text-sm">{Math.round(atsAnalysis.keyword_score)}/25</span>
+              </div>
+              <div className="relative h-2 bg-gray-200 rounded-full overflow-hidden">
+                <div 
+                  className={`absolute h-full ${getProgressColor(atsAnalysis.keyword_score, 25)} transition-all duration-1000 ease-out rounded-full`}
+                  style={{ width: `${(atsAnalysis.keyword_score / 25) * 100}%` }}
+                ></div>
+              </div>
             </div>
-            <Progress value={(atsAnalysis.keyword_score / 25) * 100} className="h-2" />
-          </div>
 
-          <div>
-            <div className="flex justify-between text-sm mb-2">
-              <span>Section Organization</span>
-              <span className="font-semibold">{Math.round(atsAnalysis.structure_score)}/25</span>
+            <div className="group hover:bg-primary/5 p-3 rounded-lg transition-all">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <Layout className="w-4 h-4 text-green-600" />
+                  <span className="text-sm font-medium">Section Organization</span>
+                </div>
+                <span className="font-bold text-sm">{Math.round(atsAnalysis.structure_score)}/25</span>
+              </div>
+              <div className="relative h-2 bg-gray-200 rounded-full overflow-hidden">
+                <div 
+                  className={`absolute h-full ${getProgressColor(atsAnalysis.structure_score, 25)} transition-all duration-1000 ease-out rounded-full`}
+                  style={{ width: `${(atsAnalysis.structure_score / 25) * 100}%` }}
+                ></div>
+              </div>
             </div>
-            <Progress value={(atsAnalysis.structure_score / 25) * 100} className="h-2" />
-          </div>
 
-          <div>
-            <div className="flex justify-between text-sm mb-2">
-              <span>Completeness</span>
-              <span className="font-semibold">{Math.round(atsAnalysis.completeness_score)}/25</span>
+            <div className="group hover:bg-primary/5 p-3 rounded-lg transition-all">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <List className="w-4 h-4 text-orange-600" />
+                  <span className="text-sm font-medium">Completeness</span>
+                </div>
+                <span className="font-bold text-sm">{Math.round(atsAnalysis.completeness_score)}/25</span>
+              </div>
+              <div className="relative h-2 bg-gray-200 rounded-full overflow-hidden">
+                <div 
+                  className={`absolute h-full ${getProgressColor(atsAnalysis.completeness_score, 25)} transition-all duration-1000 ease-out rounded-full`}
+                  style={{ width: `${(atsAnalysis.completeness_score / 25) * 100}%` }}
+                ></div>
+              </div>
             </div>
-            <Progress value={(atsAnalysis.completeness_score / 25) * 100} className="h-2" />
           </div>
         </div>
 
