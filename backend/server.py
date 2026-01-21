@@ -227,6 +227,11 @@ async def analyze_resume(resume_id: str, current_user: User = Depends(verify_tok
     
     try:
         analysis_data = json.loads(response)
+        
+        # Calculate detailed ATS score
+        ats_breakdown = calculate_ats_score(raw_text, analysis_data)
+        analysis_data['ats_analysis'] = ats_breakdown
+        
         analysis = ResumeAnalysis(**analysis_data)
         
         await db.resumes.update_one(
@@ -237,6 +242,161 @@ async def analyze_resume(resume_id: str, current_user: User = Depends(verify_tok
         return analysis
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to parse AI response: {str(e)}")
+
+def calculate_ats_score(raw_text: str, analysis_data: dict) -> dict:
+    """Calculate detailed ATS compatibility score based on multiple factors"""
+    
+    issues = []
+    recommendations = []
+    scores = {
+        'format_score': 0,
+        'keyword_score': 0,
+        'structure_score': 0,
+        'completeness_score': 0
+    }
+    
+    text_lower = raw_text.lower()
+    
+    # 1. FORMAT SCORE (25 points)
+    format_score = 25
+    
+    # Check for problematic characters/formatting
+    if len(raw_text.strip()) < 200:
+        format_score -= 10
+        issues.append("Resume is too short (less than 200 characters)")
+        recommendations.append("Expand your resume with more detailed descriptions")
+    
+    if len(raw_text) > 10000:
+        format_score -= 5
+        issues.append("Resume is too long (over 2 pages)")
+        recommendations.append("Condense your resume to 1-2 pages")
+    
+    # Check for standard sections
+    has_contact = any(keyword in text_lower for keyword in ['email', '@', 'phone', 'linkedin'])
+    if has_contact:
+        format_score += 5
+    else:
+        issues.append("Missing contact information")
+        recommendations.append("Add email, phone, and LinkedIn profile")
+    
+    scores['format_score'] = max(0, min(25, format_score))
+    
+    # 2. KEYWORD SCORE (25 points)
+    keyword_score = 0
+    
+    technical_skills = analysis_data.get('technical_skills', [])
+    tools_frameworks = analysis_data.get('tools_and_frameworks', [])
+    total_keywords = len(technical_skills) + len(tools_frameworks)
+    
+    if total_keywords >= 15:
+        keyword_score = 25
+    elif total_keywords >= 10:
+        keyword_score = 20
+    elif total_keywords >= 5:
+        keyword_score = 15
+    else:
+        keyword_score = 10
+        issues.append(f"Limited technical keywords ({total_keywords} found)")
+        recommendations.append("Add more relevant technical skills and tools to match job requirements")
+    
+    scores['keyword_score'] = keyword_score
+    
+    # 3. STRUCTURE SCORE (25 points)
+    structure_score = 0
+    
+    # Check for standard section headers
+    standard_sections = {
+        'experience': ['experience', 'work history', 'employment', 'professional experience'],
+        'education': ['education', 'academic', 'degree'],
+        'skills': ['skills', 'technical skills', 'competencies'],
+        'summary': ['summary', 'profile', 'objective', 'about']
+    }
+    
+    sections_found = 0
+    for section_name, keywords in standard_sections.items():
+        if any(keyword in text_lower for keyword in keywords):
+            sections_found += 1
+            structure_score += 6
+    
+    if sections_found < 3:
+        issues.append(f"Missing standard sections (found {sections_found}/4)")
+        recommendations.append("Include clear sections: Summary, Experience, Education, Skills")
+    
+    # Check for bullet points (indicators of good formatting)
+    bullet_indicators = ['•', '●', '◦', '- ', '* ', '✓']
+    has_bullets = any(indicator in raw_text for indicator in bullet_indicators)
+    if has_bullets:
+        structure_score += 1
+    else:
+        issues.append("No bullet points detected")
+        recommendations.append("Use bullet points to list achievements and responsibilities")
+    
+    scores['structure_score'] = min(25, structure_score)
+    
+    # 4. COMPLETENESS SCORE (25 points)
+    completeness_score = 0
+    
+    # Check years of experience
+    years_exp = analysis_data.get('years_of_experience', 0)
+    if years_exp and years_exp > 0:
+        completeness_score += 8
+    else:
+        issues.append("Years of experience not clearly stated")
+        recommendations.append("Clearly indicate years of experience for each role")
+    
+    # Check education
+    education = analysis_data.get('education', [])
+    if len(education) > 0:
+        completeness_score += 8
+    else:
+        issues.append("Education section missing or incomplete")
+        recommendations.append("Add education details with degree and institution")
+    
+    # Check certifications
+    certifications = analysis_data.get('certifications', [])
+    if len(certifications) > 0:
+        completeness_score += 4
+    
+    # Check for quantifiable achievements (numbers)
+    numbers_found = sum(1 for char in raw_text if char.isdigit())
+    if numbers_found >= 10:
+        completeness_score += 5
+        if numbers_found >= 20:
+            completeness_score += 5  # Bonus for metrics-rich resume
+    else:
+        issues.append("Lack of quantifiable achievements")
+        recommendations.append("Add numbers and metrics (e.g., 'Increased sales by 25%', 'Managed team of 10')")
+    
+    scores['completeness_score'] = min(25, completeness_score)
+    
+    # Calculate overall score
+    overall_score = sum(scores.values())
+    
+    # Additional recommendations based on score
+    if overall_score < 60:
+        recommendations.insert(0, "⚠️ CRITICAL: Your resume needs major improvements to pass ATS systems")
+    elif overall_score < 75:
+        recommendations.insert(0, "⚠️ WARNING: Your resume may not pass many ATS systems - improvements needed")
+    elif overall_score >= 85:
+        recommendations.insert(0, "✅ EXCELLENT: Your resume is well-optimized for ATS systems")
+    
+    # Add specific ATS optimization tips
+    if 'http://' in text_lower or 'https://' in text_lower:
+        issues.append("Contains URLs which may confuse ATS systems")
+        recommendations.append("Remove or shorten URLs - use text like 'LinkedIn' instead of full URL")
+    
+    if any(char in raw_text for char in ['#', '@', '&']):
+        recommendations.append("Minimize special characters - use words instead (e.g., 'and' instead of '&')")
+    
+    return {
+        'overall_score': round(overall_score, 1),
+        'format_score': round(scores['format_score'], 1),
+        'keyword_score': round(scores['keyword_score'], 1),
+        'structure_score': round(scores['structure_score'], 1),
+        'completeness_score': round(scores['completeness_score'], 1),
+        'issues': issues,
+        'recommendations': recommendations
+    }
 
 @api_router.get("/resumes", response_model=List[Resume])
 async def get_resumes(current_user: User = Depends(verify_token)):
