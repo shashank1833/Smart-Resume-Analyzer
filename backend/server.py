@@ -1,72 +1,376 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, UploadFile, File, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
+from typing import List, Optional, Dict, Any
 import uuid
-from datetime import datetime, timezone
-
+from datetime import datetime, timezone, timedelta
+import bcrypt
+import jwt
+from PyPDF2 import PdfReader
+import io
+from emergentintegrations.llm.chat import LlmChat, UserMessage
+import json
+import requests
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
-# MongoDB connection
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
+JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key')
+JWT_ALGORITHM = 'HS256'
+JWT_EXPIRATION_HOURS = 24 * 7
+
+EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
+JSEARCH_API_KEY = os.environ.get('JSEARCH_API_KEY')
+
 app = FastAPI()
-
-# Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
+security = HTTPBearer()
 
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str
+    name: str
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+class User(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    email: str
+    name: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class TokenResponse(BaseModel):
+    token: str
+    user: User
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+class Resume(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    filename: str
+    upload_date: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    raw_text: str
+    analysis_data: Optional[Dict[str, Any]] = None
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
+class ResumeAnalysis(BaseModel):
+    technical_skills: List[str]
+    soft_skills: List[str]
+    certifications: List[str]
+    tools_and_frameworks: List[str]
+    years_of_experience: Optional[float]
+    education: List[Dict[str, str]]
+    domain_expertise: List[str]
+    summary: str
+
+class JobMatch(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    resume_id: str
+    job_data: Dict[str, Any]
+    match_score: float
+    skill_gaps: List[str]
+    matched_skills: List[str]
+    recommendations: List[str]
+    ats_score: float
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+async def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    try:
+        token = credentials.credentials
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        user_id = payload.get('user_id')
+        if not user_id:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+        user = await db.users.find_one({"id": user_id}, {"_id": 0})
+        if not user:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
+        return User(**user)
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token expired")
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+
+@api_router.post("/auth/register", response_model=TokenResponse)
+async def register(user_data: UserCreate):
+    existing = await db.users.find_one({"email": user_data.email}, {"_id": 0})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email already registered")
     
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
+    password_hash = bcrypt.hashpw(user_data.password.encode('utf-8'), bcrypt.gensalt())
     
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+    user = User(email=user_data.email, name=user_data.name)
+    user_dict = user.model_dump()
+    user_dict['password_hash'] = password_hash.decode('utf-8')
+    user_dict['created_at'] = user_dict['created_at'].isoformat()
+    
+    await db.users.insert_one(user_dict)
+    
+    token_payload = {
+        'user_id': user.id,
+        'email': user.email,
+        'exp': datetime.now(timezone.utc) + timedelta(hours=JWT_EXPIRATION_HOURS)
+    }
+    token = jwt.encode(token_payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+    
+    return TokenResponse(token=token, user=user)
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+@api_router.post("/auth/login", response_model=TokenResponse)
+async def login(credentials: UserLogin):
+    user_dict = await db.users.find_one({"email": credentials.email}, {"_id": 0})
+    if not user_dict:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    if not bcrypt.checkpw(credentials.password.encode('utf-8'), user_dict['password_hash'].encode('utf-8')):
+        raise HTTPException(status_code=401, detail="Invalid credentials")
     
-    return status_checks
+    if isinstance(user_dict['created_at'], str):
+        user_dict['created_at'] = datetime.fromisoformat(user_dict['created_at'])
+    
+    user = User(**user_dict)
+    
+    token_payload = {
+        'user_id': user.id,
+        'email': user.email,
+        'exp': datetime.now(timezone.utc) + timedelta(hours=JWT_EXPIRATION_HOURS)
+    }
+    token = jwt.encode(token_payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+    
+    return TokenResponse(token=token, user=user)
 
-# Include the router in the main app
+@api_router.get("/auth/me", response_model=User)
+async def get_current_user(current_user: User = Depends(verify_token)):
+    return current_user
+
+@api_router.post("/resumes/upload", response_model=Resume)
+async def upload_resume(file: UploadFile = File(...), current_user: User = Depends(verify_token)):
+    if not file.filename.endswith('.pdf'):
+        raise HTTPException(status_code=400, detail="Only PDF files are supported")
+    
+    contents = await file.read()
+    
+    try:
+        pdf_reader = PdfReader(io.BytesIO(contents))
+        text = ""
+        for page in pdf_reader.pages:
+            text += page.extract_text()
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Failed to parse PDF: {str(e)}")
+    
+    resume = Resume(
+        user_id=current_user.id,
+        filename=file.filename,
+        raw_text=text
+    )
+    
+    resume_dict = resume.model_dump()
+    resume_dict['upload_date'] = resume_dict['upload_date'].isoformat()
+    
+    await db.resumes.insert_one(resume_dict)
+    
+    return resume
+
+@api_router.post("/resumes/{resume_id}/analyze", response_model=ResumeAnalysis)
+async def analyze_resume(resume_id: str, current_user: User = Depends(verify_token)):
+    resume_dict = await db.resumes.find_one({"id": resume_id, "user_id": current_user.id}, {"_id": 0})
+    if not resume_dict:
+        raise HTTPException(status_code=404, detail="Resume not found")
+    
+    raw_text = resume_dict['raw_text']
+    
+    chat = LlmChat(
+        api_key=EMERGENT_LLM_KEY,
+        session_id=f"resume_analysis_{resume_id}",
+        system_message="You are an expert resume analyzer. Extract structured information from resumes."
+    ).with_model("openai", "gpt-5.2")
+    
+    prompt = f"""Analyze this resume and extract the following information in JSON format:
+    - technical_skills: list of technical skills
+    - soft_skills: list of soft skills
+    - certifications: list of certifications
+    - tools_and_frameworks: list of tools and frameworks
+    - years_of_experience: estimated years of professional experience (number)
+    - education: list of education entries with 'degree' and 'institution'
+    - domain_expertise: list of domain areas
+    - summary: brief professional summary (2-3 sentences)
+    
+    Resume text:
+    {raw_text}
+    
+    Return ONLY valid JSON, no markdown or explanations."""
+    
+    user_message = UserMessage(text=prompt)
+    response = await chat.send_message(user_message)
+    
+    try:
+        analysis_data = json.loads(response)
+        analysis = ResumeAnalysis(**analysis_data)
+        
+        await db.resumes.update_one(
+            {"id": resume_id},
+            {"$set": {"analysis_data": analysis.model_dump()}}
+        )
+        
+        return analysis
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to parse AI response: {str(e)}")
+
+@api_router.get("/resumes", response_model=List[Resume])
+async def get_resumes(current_user: User = Depends(verify_token)):
+    resumes = await db.resumes.find({"user_id": current_user.id}, {"_id": 0}).to_list(100)
+    
+    for resume in resumes:
+        if isinstance(resume['upload_date'], str):
+            resume['upload_date'] = datetime.fromisoformat(resume['upload_date'])
+    
+    return resumes
+
+@api_router.get("/resumes/{resume_id}", response_model=Resume)
+async def get_resume(resume_id: str, current_user: User = Depends(verify_token)):
+    resume_dict = await db.resumes.find_one({"id": resume_id, "user_id": current_user.id}, {"_id": 0})
+    if not resume_dict:
+        raise HTTPException(status_code=404, detail="Resume not found")
+    
+    if isinstance(resume_dict['upload_date'], str):
+        resume_dict['upload_date'] = datetime.fromisoformat(resume_dict['upload_date'])
+    
+    return Resume(**resume_dict)
+
+@api_router.get("/jobs/search")
+async def search_jobs(query: str, num_pages: int = 1, current_user: User = Depends(verify_token)):
+    if not JSEARCH_API_KEY or JSEARCH_API_KEY == "your-jsearch-api-key-here":
+        return {
+            "data": [
+                {
+                    "job_id": "mock_1",
+                    "job_title": "Senior Software Engineer",
+                    "employer_name": "Tech Corp",
+                    "job_description": "Looking for experienced software engineer with Python, React, AWS skills. 5+ years experience required.",
+                    "job_required_skills": ["Python", "React", "AWS", "Docker", "PostgreSQL"],
+                    "job_city": "San Francisco",
+                    "job_country": "US"
+                },
+                {
+                    "job_id": "mock_2",
+                    "job_title": "Full Stack Developer",
+                    "employer_name": "StartupXYZ",
+                    "job_description": "Full stack developer needed for fast-growing startup. Must know Node.js, React, MongoDB.",
+                    "job_required_skills": ["Node.js", "React", "MongoDB", "TypeScript", "REST APIs"],
+                    "job_city": "Remote",
+                    "job_country": "US"
+                },
+                {
+                    "job_id": "mock_3",
+                    "job_title": "Data Scientist",
+                    "employer_name": "AI Solutions Inc",
+                    "job_description": "Data scientist with ML expertise. Python, TensorFlow, scikit-learn required. 3+ years experience.",
+                    "job_required_skills": ["Python", "Machine Learning", "TensorFlow", "SQL", "Statistics"],
+                    "job_city": "New York",
+                    "job_country": "US"
+                }
+            ]
+        }
+    
+    try:
+        url = "https://jsearch.p.rapidapi.com/search"
+        headers = {
+            "X-RapidAPI-Key": JSEARCH_API_KEY,
+            "X-RapidAPI-Host": "jsearch.p.rapidapi.com"
+        }
+        params = {
+            "query": query,
+            "num_pages": num_pages
+        }
+        response = requests.get(url, headers=headers, params=params, timeout=10)
+        response.raise_for_status()
+        return response.json()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to fetch jobs: {str(e)}")
+
+@api_router.post("/jobs/match", response_model=JobMatch)
+async def match_job(resume_id: str, job_data: Dict[str, Any], current_user: User = Depends(verify_token)):
+    resume_dict = await db.resumes.find_one({"id": resume_id, "user_id": current_user.id}, {"_id": 0})
+    if not resume_dict:
+        raise HTTPException(status_code=404, detail="Resume not found")
+    
+    if not resume_dict.get('analysis_data'):
+        raise HTTPException(status_code=400, detail="Resume not analyzed yet. Please analyze first.")
+    
+    analysis = resume_dict['analysis_data']
+    
+    chat = LlmChat(
+        api_key=EMERGENT_LLM_KEY,
+        session_id=f"job_match_{resume_id}",
+        system_message="You are an expert job matching system. Compare resumes with job descriptions."
+    ).with_model("openai", "gpt-5.2")
+    
+    prompt = f"""Compare this resume analysis with the job description and provide:
+    - match_score: percentage match (0-100)
+    - skill_gaps: list of required skills the candidate lacks
+    - matched_skills: list of skills the candidate has that match the job
+    - recommendations: list of specific recommendations to improve match
+    - ats_score: ATS compatibility score (0-100)
+    
+    Resume Analysis:
+    {json.dumps(analysis)}
+    
+    Job Description:
+    {json.dumps(job_data)}
+    
+    Return ONLY valid JSON with these exact fields."""
+    
+    user_message = UserMessage(text=prompt)
+    response = await chat.send_message(user_message)
+    
+    try:
+        match_data = json.loads(response)
+        
+        job_match = JobMatch(
+            user_id=current_user.id,
+            resume_id=resume_id,
+            job_data=job_data,
+            match_score=match_data['match_score'],
+            skill_gaps=match_data['skill_gaps'],
+            matched_skills=match_data['matched_skills'],
+            recommendations=match_data['recommendations'],
+            ats_score=match_data['ats_score']
+        )
+        
+        match_dict = job_match.model_dump()
+        match_dict['created_at'] = match_dict['created_at'].isoformat()
+        
+        await db.job_matches.insert_one(match_dict)
+        
+        return job_match
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to match job: {str(e)}")
+
+@api_router.get("/matches/{resume_id}")
+async def get_matches(resume_id: str, current_user: User = Depends(verify_token)):
+    matches = await db.job_matches.find(
+        {"resume_id": resume_id, "user_id": current_user.id},
+        {"_id": 0}
+    ).sort("match_score", -1).to_list(100)
+    
+    for match in matches:
+        if isinstance(match['created_at'], str):
+            match['created_at'] = datetime.fromisoformat(match['created_at'])
+    
+    return matches
+
 app.include_router(api_router)
 
 app.add_middleware(
@@ -77,7 +381,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
