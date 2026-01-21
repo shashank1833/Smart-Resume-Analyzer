@@ -59,11 +59,9 @@ export const JobsPage = () => {
         job_country: job.job_country
       };
 
-      const response = await axios.post(`${API}/jobs/match`, null, {
-        params: { resume_id: resumeId, job_data: JSON.stringify(jobData) }
-      });
+      const response = await axios.post(`${API}/jobs/match?resume_id=${resumeId}`, jobData);
 
-      navigate(`/match/${response.data.id}`);
+      navigate(`/match/${resumeId}`);
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Failed to match job');
     } finally {
