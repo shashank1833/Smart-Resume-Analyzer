@@ -1,0 +1,98 @@
+{
+  "timestamp": "2026-01-21T04:52:31.284308",
+  "total_tests": 15,
+  "passed_tests": 13,
+  "success_rate": 86.66666666666667,
+  "test_details": [
+    {
+      "test": "User Registration",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-21T04:52:28.426778"
+    },
+    {
+      "test": "User Login",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-21T04:52:28.686276"
+    },
+    {
+      "test": "Get Current User",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-21T04:52:28.729758"
+    },
+    {
+      "test": "Unauthorized Access Protection",
+      "success": false,
+      "details": "Expected 401, got 403 - Not authenticated",
+      "timestamp": "2026-01-21T04:52:28.768073"
+    },
+    {
+      "test": "Resume Upload",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-21T04:52:28.832046"
+    },
+    {
+      "test": "Resume AI Analysis",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-21T04:52:31.093695"
+    },
+    {
+      "test": "Resume Analysis Structure",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-21T04:52:31.094322"
+    },
+    {
+      "test": "Get User Resumes",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-21T04:52:31.133929"
+    },
+    {
+      "test": "Resume List Format",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-21T04:52:31.134439"
+    },
+    {
+      "test": "Get Single Resume",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-21T04:52:31.169491"
+    },
+    {
+      "test": "Job Search",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-21T04:52:31.206938"
+    },
+    {
+      "test": "Job Search Data Structure",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-21T04:52:31.207490"
+    },
+    {
+      "test": "Job Matching",
+      "success": false,
+      "details": "Expected 200, got 422 - [{'type': 'missing', 'loc': ['body'], 'msg': 'Field required', 'input': None, 'url': 'https://errors.pydantic.dev/2.12/v/missing'}]",
+      "timestamp": "2026-01-21T04:52:31.244903"
+    },
+    {
+      "test": "Get Job Matches",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-21T04:52:31.283804"
+    },
+    {
+      "test": "Job Matches List Format",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-01-21T04:52:31.284293"
+    }
+  ]
+}
