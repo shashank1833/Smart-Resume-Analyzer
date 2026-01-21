@@ -188,44 +188,50 @@ export const ATSScoreCard = ({ atsAnalysis }) => {
           </div>
         </div>
 
-        {/* Issues */}
+        {/* Issues - Enhanced */}
         {atsAnalysis.issues && atsAnalysis.issues.length > 0 && (
-          <div className="space-y-2">
-            <h4 className="font-semibold text-sm flex items-center text-red-600">
-              <AlertCircle className="w-4 h-4 mr-2" />
+          <div className="space-y-3 bg-red-50/50 p-4 rounded-xl border border-red-200">
+            <h4 className="font-semibold text-sm flex items-center text-red-700">
+              <div className="w-6 h-6 bg-red-500 rounded-full flex items-center justify-center mr-2">
+                <AlertCircle className="w-4 h-4 text-white" />
+              </div>
               Issues Found ({atsAnalysis.issues.length})
             </h4>
             <div className="space-y-2">
               {atsAnalysis.issues.map((issue, idx) => (
                 <div 
                   key={idx} 
-                  className="flex items-start space-x-2 p-3 bg-red-50 rounded-lg text-sm"
+                  className="flex items-start space-x-3 p-3 bg-white rounded-lg border border-red-200 hover:border-red-300 transition-all group"
                   data-testid={`ats-issue-${idx}`}
                 >
-                  <AlertCircle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
-                  <span className="text-red-800">{issue}</span>
+                  <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
+                  <span className="text-sm text-red-900">{issue}</span>
                 </div>
               ))}
             </div>
           </div>
         )}
 
-        {/* Recommendations */}
+        {/* Recommendations - Enhanced */}
         {atsAnalysis.recommendations && atsAnalysis.recommendations.length > 0 && (
-          <div className="space-y-2">
+          <div className="space-y-3 bg-primary/5 p-4 rounded-xl border border-primary/20">
             <h4 className="font-semibold text-sm flex items-center text-primary">
-              <TrendingUp className="w-4 h-4 mr-2" />
+              <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center mr-2">
+                <TrendingUp className="w-4 h-4 text-white" />
+              </div>
               Optimization Tips ({atsAnalysis.recommendations.length})
             </h4>
             <div className="space-y-2">
               {atsAnalysis.recommendations.map((rec, idx) => (
                 <div 
                   key={idx} 
-                  className="flex items-start space-x-2 p-3 bg-primary/5 rounded-lg text-sm"
+                  className="flex items-start space-x-3 p-3 bg-white rounded-lg border border-primary/20 hover:border-primary/40 hover:shadow-md transition-all group"
                   data-testid={`ats-recommendation-${idx}`}
                 >
-                  <CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
-                  <span>{rec}</span>
+                  <div className="w-5 h-5 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <CheckCircle className="w-3 h-3 text-white" />
+                  </div>
+                  <span className="text-sm font-medium group-hover:text-primary transition-colors">{rec}</span>
                 </div>
               ))}
             </div>
