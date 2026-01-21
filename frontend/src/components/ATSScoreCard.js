@@ -2,7 +2,7 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
 import { Progress } from './ui/progress';
 import { Badge } from './ui/badge';
-import { AlertCircle, CheckCircle, TrendingUp, Award } from 'lucide-react';
+import { AlertCircle, CheckCircle, TrendingUp, Award, Zap, FileCheck, Layout, List } from 'lucide-react';
 
 export const ATSScoreCard = ({ atsAnalysis }) => {
   if (!atsAnalysis) return null;
@@ -14,9 +14,15 @@ export const ATSScoreCard = ({ atsAnalysis }) => {
   };
 
   const getScoreBgColor = (score) => {
-    if (score >= 85) return 'bg-green-100';
-    if (score >= 70) return 'bg-yellow-100';
-    return 'bg-red-100';
+    if (score >= 85) return 'bg-gradient-to-br from-green-100 to-emerald-100';
+    if (score >= 70) return 'bg-gradient-to-br from-yellow-100 to-amber-100';
+    return 'bg-gradient-to-br from-red-100 to-rose-100';
+  };
+
+  const getScoreRingColor = (score) => {
+    if (score >= 85) return 'border-green-500';
+    if (score >= 70) return 'border-yellow-500';
+    return 'border-red-500';
   };
 
   const getScoreLabel = (score) => {
@@ -26,18 +32,28 @@ export const ATSScoreCard = ({ atsAnalysis }) => {
     return 'Needs Improvement';
   };
 
+  const getProgressColor = (score, max) => {
+    const percentage = (score / max) * 100;
+    if (percentage >= 85) return 'bg-green-500';
+    if (percentage >= 70) return 'bg-yellow-500';
+    return 'bg-red-500';
+  };
+
   return (
-    <Card className="border-2" data-testid="ats-score-card">
-      <CardHeader>
+    <Card className="border-2 border-primary/20 shadow-xl hover:shadow-2xl transition-all duration-300 overflow-hidden" data-testid="ats-score-card">
+      <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-primary/5 to-accent/5 rounded-full -mr-16 -mt-16"></div>
+      <CardHeader className="relative bg-gradient-to-r from-primary/5 via-accent/5 to-primary/5">
         <CardTitle className="flex items-center font-heading">
-          <Award className="mr-2 w-5 h-5" />
-          ATS Compatibility Score
+          <div className="w-10 h-10 bg-gradient-to-br from-primary to-accent rounded-lg flex items-center justify-center mr-3 shadow-lg">
+            <Award className="w-5 h-5 text-white" />
+          </div>
+          ATS Compatibility
         </CardTitle>
-        <CardDescription>
-          Applicant Tracking System optimization analysis
+        <CardDescription className="ml-13">
+          Applicant Tracking System score
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-6 pt-6">
         {/* Overall Score */}
         <div className="text-center pb-6 border-b">
           <div className={`inline-flex items-center justify-center w-32 h-32 rounded-full ${getScoreBgColor(atsAnalysis.overall_score)}`}>
