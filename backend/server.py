@@ -300,8 +300,17 @@ async def search_jobs(query: str, num_pages: int = 1, current_user: User = Depen
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to fetch jobs: {str(e)}")
 
+class JobMatchRequest(BaseModel):
+    job_id: str
+    job_title: str
+    employer_name: str
+    job_description: str
+    job_required_skills: List[str] = []
+    job_city: Optional[str] = None
+    job_country: Optional[str] = None
+
 @api_router.post("/jobs/match", response_model=JobMatch)
-async def match_job(resume_id: str, job_data: Dict[str, Any], current_user: User = Depends(verify_token)):
+async def match_job(resume_id: str, job_data: JobMatchRequest, current_user: User = Depends(verify_token)):
     resume_dict = await db.resumes.find_one({"id": resume_id, "user_id": current_user.id}, {"_id": 0})
     if not resume_dict:
         raise HTTPException(status_code=404, detail="Resume not found")
