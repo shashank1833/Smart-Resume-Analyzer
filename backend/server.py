@@ -352,7 +352,7 @@ async def match_job(resume_id: str, job_data: JobMatchRequest, current_user: Use
         job_match = JobMatch(
             user_id=current_user.id,
             resume_id=resume_id,
-            job_data=job_data,
+            job_data=job_data_dict,
             match_score=match_data['match_score'],
             skill_gaps=match_data['skill_gaps'],
             matched_skills=match_data['matched_skills'],
