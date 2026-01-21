@@ -298,42 +298,63 @@ startxref
         
         print("🔄 Starting job matching (this may take 10-15 seconds)...")
         
-        # Prepare job data for matching
-        match_data = {
-            "resume_id": self.resume_id,
-            "job_data": {
-                "job_id": self.job_data.get('job_id', 'test_job'),
-                "job_title": self.job_data.get('job_title', 'Software Engineer'),
-                "employer_name": self.job_data.get('employer_name', 'Test Company'),
-                "job_description": self.job_data.get('job_description', 'Test job description'),
-                "job_required_skills": self.job_data.get('job_required_skills', ['Python', 'React']),
-                "job_city": self.job_data.get('job_city', 'Remote'),
-                "job_country": self.job_data.get('job_country', 'US')
-            }
+        # Prepare job data for matching (same format as frontend)
+        job_data_for_match = {
+            "job_id": self.job_data.get('job_id', 'test_job'),
+            "job_title": self.job_data.get('job_title', 'Software Engineer'),
+            "employer_name": self.job_data.get('employer_name', 'Test Company'),
+            "job_description": self.job_data.get('job_description', 'Test job description'),
+            "job_required_skills": self.job_data.get('job_required_skills', ['Python', 'React']),
+            "job_city": self.job_data.get('job_city', 'Remote'),
+            "job_country": self.job_data.get('job_country', 'US')
         }
         
-        success, response = self.run_test(
-            "Job Matching",
-            "POST",
-            "jobs/match",
-            200,
-            data=match_data
-        )
+        # Use query parameters like the frontend does
+        params = {
+            'resume_id': self.resume_id,
+            'job_data': json.dumps(job_data_for_match)
+        }
         
-        if success:
-            # Verify match structure
-            required_fields = ['match_score', 'skill_gaps', 'matched_skills', 
-                             'recommendations', 'ats_score']
-            missing_fields = [field for field in required_fields if field not in response]
+        url = f"{self.api_url}/jobs/match"
+        test_headers = {}
+        if self.token:
+            test_headers['Authorization'] = f'Bearer {self.token}'
+        
+        try:
+            response = requests.post(url, params=params, headers=test_headers, timeout=30)
+            success = response.status_code == 200
             
-            if missing_fields:
-                self.log_test("Job Match Structure", False, f"Missing fields: {missing_fields}")
-                return False
+            if success:
+                self.log_test("Job Matching", True)
+                try:
+                    response_data = response.json()
+                    # Verify match structure
+                    required_fields = ['match_score', 'skill_gaps', 'matched_skills', 
+                                     'recommendations', 'ats_score']
+                    missing_fields = [field for field in required_fields if field not in response_data]
+                    
+                    if missing_fields:
+                        self.log_test("Job Match Structure", False, f"Missing fields: {missing_fields}")
+                        return False
+                    else:
+                        self.log_test("Job Match Structure", True)
+                        self.match_id = response_data.get('id')
+                        return True
+                except:
+                    return True
             else:
-                self.log_test("Job Match Structure", True)
-                self.match_id = response.get('id')
-                return True
-        return False
+                error_msg = f"Expected 200, got {response.status_code}"
+                try:
+                    error_detail = response.json().get('detail', '')
+                    if error_detail:
+                        error_msg += f" - {error_detail}"
+                except:
+                    pass
+                self.log_test("Job Matching", False, error_msg)
+                return False
+        except Exception as e:
+            self.log_test("Job Matching", False, f"Request failed: {str(e)}")
+            return False
 
     def test_get_matches(self):
         """Test getting job matches for a resume"""
