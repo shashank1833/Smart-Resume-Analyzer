@@ -300,20 +300,24 @@ startxref
         
         # Prepare job data for matching
         match_data = {
-            "job_id": self.job_data.get('job_id', 'test_job'),
-            "job_title": self.job_data.get('job_title', 'Software Engineer'),
-            "employer_name": self.job_data.get('employer_name', 'Test Company'),
-            "job_description": self.job_data.get('job_description', 'Test job description'),
-            "job_required_skills": self.job_data.get('job_required_skills', ['Python', 'React']),
-            "job_city": self.job_data.get('job_city', 'Remote'),
-            "job_country": self.job_data.get('job_country', 'US')
+            "resume_id": self.resume_id,
+            "job_data": {
+                "job_id": self.job_data.get('job_id', 'test_job'),
+                "job_title": self.job_data.get('job_title', 'Software Engineer'),
+                "employer_name": self.job_data.get('employer_name', 'Test Company'),
+                "job_description": self.job_data.get('job_description', 'Test job description'),
+                "job_required_skills": self.job_data.get('job_required_skills', ['Python', 'React']),
+                "job_city": self.job_data.get('job_city', 'Remote'),
+                "job_country": self.job_data.get('job_country', 'US')
+            }
         }
         
         success, response = self.run_test(
             "Job Matching",
             "POST",
-            f"jobs/match?resume_id={self.resume_id}&job_data={json.dumps(match_data)}",
-            200
+            "jobs/match",
+            200,
+            data=match_data
         )
         
         if success:
