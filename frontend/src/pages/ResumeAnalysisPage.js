@@ -4,7 +4,7 @@ import axios from 'axios';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
-import { Progress } from '../components/ui/progress';
+import { ATSScoreCard } from '../components/ATSScoreCard';
 import { ArrowLeft, Briefcase, Award, Code, Users, GraduationCap, Target, TrendingUp } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -175,6 +175,11 @@ export const ResumeAnalysisPage = () => {
                 </div>
               </CardContent>
             </Card>
+
+            {/* ATS Score Card */}
+            {analysis.ats_analysis && (
+              <ATSScoreCard atsAnalysis={analysis.ats_analysis} />
+            )}
 
             <Card data-testid="certifications-card">
               <CardHeader>
