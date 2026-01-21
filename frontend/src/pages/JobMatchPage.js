@@ -188,6 +188,29 @@ export const JobMatchPage = () => {
               </div>
             </CardContent>
           </Card>
+
+          {match.ats_tips && match.ats_tips.length > 0 && (
+            <Card className="lg:col-span-2" data-testid="ats-tips-card">
+              <CardHeader>
+                <CardTitle className="flex items-center font-heading">
+                  <Target className="mr-2 w-5 h-5 text-green-600" />
+                  ATS Optimization Tips for This Job
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {match.ats_tips.map((tip, idx) => (
+                    <div key={idx} className="flex items-start space-x-3 p-3 bg-green-50 rounded-lg" data-testid={`ats-tip-${idx}`}>
+                      <div className="w-6 h-6 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <CheckCircle className="w-4 h-4 text-white" />
+                      </div>
+                      <p className="text-sm text-green-900">{tip}</p>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
     </div>
