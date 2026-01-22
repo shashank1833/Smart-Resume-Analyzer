@@ -3,8 +3,18 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { Upload, FileText, TrendingUp, Target, Loader2 } from 'lucide-react';
+import { Upload, FileText, TrendingUp, Target, Loader2, AlertTriangle, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '../components/ui/alert-dialog';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -13,6 +23,8 @@ export const Dashboard = () => {
   const [resumes, setResumes] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [analyzing, setAnalyzing] = useState(null);
+  const [duplicateDialog, setDuplicateDialog] = useState(null);
+  const [pendingFile, setPendingFile] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -50,9 +62,67 @@ export const Dashboard = () => {
       
       await handleAnalyze(response.data.id);
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Failed to upload resume');
+      if (error.response?.status === 409) {
+        // Duplicate file detected
+        const detail = error.response.data.detail;
+        setPendingFile(file);
+        setDuplicateDialog({
+          filename: detail.filename,
+          existingResumeId: detail.existing_resume_id
+        });
+      } else {
+        toast.error(error.response?.data?.detail || 'Failed to upload resume');
+      }
     } finally {
       setUploading(false);
+      e.target.value = ''; // Reset file input
+    }
+  };
+
+  const handleReplaceResume = async () => {
+    if (!pendingFile || !duplicateDialog) return;
+
+    setUploading(true);
+    const formData = new FormData();
+    formData.append('file', pendingFile);
+
+    try {
+      const response = await axios.post(
+        `${API}/resumes/replace/${duplicateDialog.existingResumeId}`,
+        formData,
+        { headers: { 'Content-Type': 'multipart/form-data' } }
+      );
+      
+      toast.success('Resume replaced successfully!');
+      setDuplicateDialog(null);
+      setPendingFile(null);
+      await fetchResumes();
+      
+      await handleAnalyze(response.data.id);
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to replace resume');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleKeepBoth = () => {
+    setDuplicateDialog(null);
+    setPendingFile(null);
+    toast.info('Upload cancelled. Please rename your file to upload both resumes.');
+  };
+
+  const handleDeleteResume = async (resumeId) => {
+    if (!window.confirm('Are you sure you want to delete this resume? This action cannot be undone.')) {
+      return;
+    }
+
+    try {
+      await axios.delete(`${API}/resumes/${resumeId}`);
+      toast.success('Resume deleted successfully');
+      await fetchResumes();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to delete resume');
     }
   };
 
