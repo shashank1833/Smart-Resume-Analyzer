@@ -171,6 +171,22 @@ async def upload_resume(file: UploadFile = File(...), current_user: User = Depen
     if not file.filename.endswith('.pdf'):
         raise HTTPException(status_code=400, detail="Only PDF files are supported")
     
+    # Check if resume with same filename already exists
+    existing_resume = await db.resumes.find_one(
+        {"user_id": current_user.id, "filename": file.filename},
+        {"_id": 0}
+    )
+    
+    if existing_resume:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "message": "A resume with this filename already exists",
+                "existing_resume_id": existing_resume['id'],
+                "filename": file.filename
+            }
+        )
+    
     contents = await file.read()
     
     try:
@@ -193,6 +209,61 @@ async def upload_resume(file: UploadFile = File(...), current_user: User = Depen
     await db.resumes.insert_one(resume_dict)
     
     return resume
+
+@api_router.post("/resumes/replace/{resume_id}")
+async def replace_resume(resume_id: str, file: UploadFile = File(...), current_user: User = Depends(verify_token)):
+    """Replace an existing resume"""
+    if not file.filename.endswith('.pdf'):
+        raise HTTPException(status_code=400, detail="Only PDF files are supported")
+    
+    # Check if the resume to replace exists
+    existing = await db.resumes.find_one(
+        {"id": resume_id, "user_id": current_user.id},
+        {"_id": 0}
+    )
+    
+    if not existing:
+        raise HTTPException(status_code=404, detail="Resume not found")
+    
+    contents = await file.read()
+    
+    try:
+        pdf_reader = PdfReader(io.BytesIO(contents))
+        text = ""
+        for page in pdf_reader.pages:
+            text += page.extract_text()
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Failed to parse PDF: {str(e)}")
+    
+    # Delete the old resume
+    await db.resumes.delete_one({"id": resume_id})
+    
+    # Create new resume with same filename
+    resume = Resume(
+        user_id=current_user.id,
+        filename=file.filename,
+        raw_text=text
+    )
+    
+    resume_dict = resume.model_dump()
+    resume_dict['upload_date'] = resume_dict['upload_date'].isoformat()
+    
+    await db.resumes.insert_one(resume_dict)
+    
+    return resume
+
+@api_router.delete("/resumes/{resume_id}")
+async def delete_resume(resume_id: str, current_user: User = Depends(verify_token)):
+    """Delete a resume"""
+    result = await db.resumes.delete_one({"id": resume_id, "user_id": current_user.id})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Resume not found")
+    
+    # Also delete associated job matches
+    await db.job_matches.delete_many({"resume_id": resume_id, "user_id": current_user.id})
+    
+    return {"message": "Resume deleted successfully", "id": resume_id}
 
 @api_router.post("/resumes/{resume_id}/analyze", response_model=ResumeAnalysis)
 async def analyze_resume(resume_id: str, current_user: User = Depends(verify_token)):
