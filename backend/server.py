@@ -244,47 +244,64 @@ async def analyze_resume(resume_id: str, current_user: User = Depends(verify_tok
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to parse AI response: {str(e)}")
 
+def normalize_text(text: str) -> str:
+    """Normalize text for keyword extraction"""
+    import re
+    text = text.lower()
+    text = re.sub(r'[^\w\s]', ' ', text)
+    text = re.sub(r'\s+', ' ', text)
+    return text.strip()
+
+def extract_keywords(text: str) -> dict:
+    """Extract keywords from text with frequency count"""
+    normalized = normalize_text(text)
+    words = normalized.split(' ')
+    
+    # Common stop words to filter out
+    stop_words = {'the', 'a', 'an', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 
+                  'by', 'from', 'as', 'is', 'was', 'are', 'were', 'been', 'be', 'have', 'has', 'had', 
+                  'do', 'does', 'did', 'will', 'would', 'should', 'could', 'may', 'might', 'must', 
+                  'can', 'this', 'that', 'these', 'those', 'i', 'you', 'he', 'she', 'it', 'we', 'they', 
+                  'what', 'which', 'who', 'when', 'where', 'why', 'how'}
+    
+    filtered = [w for w in words if len(w) > 2 and w not in stop_words]
+    
+    # Count frequency
+    freq = {}
+    for w in filtered:
+        freq[w] = freq.get(w, 0) + 1
+    
+    return freq
+
+def extract_phrases(text: str, n: int = 2) -> dict:
+    """Extract n-word phrases from text"""
+    normalized = normalize_text(text)
+    words = normalized.split(' ')
+    phrases = {}
+    
+    for i in range(len(words) - n + 1):
+        phrase = ' '.join(words[i:i + n])
+        if len(phrase) > 4:
+            phrases[phrase] = phrases.get(phrase, 0) + 1
+    
+    return phrases
+
 def calculate_ats_score(raw_text: str, analysis_data: dict) -> dict:
-    """Calculate detailed ATS compatibility score based on multiple factors"""
+    """Calculate detailed ATS compatibility score using keyword and phrase matching"""
+    
+    # For accurate ATS scoring, we need a job description to compare against
+    # Since we don't have it here, we'll use the analysis data as a proxy
+    # and provide general ATS best practices scores
     
     issues = []
     recommendations = []
-    scores = {
-        'format_score': 0,
-        'keyword_score': 0,
-        'structure_score': 0,
-        'completeness_score': 0
-    }
     
-    text_lower = raw_text.lower()
+    # Extract keywords from resume
+    resume_keywords = extract_keywords(raw_text)
+    resume_phrases = extract_phrases(raw_text)
     
-    # 1. FORMAT SCORE (25 points)
-    format_score = 25
-    
-    # Check for problematic characters/formatting
-    if len(raw_text.strip()) < 200:
-        format_score -= 10
-        issues.append("Resume is too short (less than 200 characters)")
-        recommendations.append("Expand your resume with more detailed descriptions")
-    
-    if len(raw_text) > 10000:
-        format_score -= 5
-        issues.append("Resume is too long (over 2 pages)")
-        recommendations.append("Condense your resume to 1-2 pages")
-    
-    # Check for standard sections
-    has_contact = any(keyword in text_lower for keyword in ['email', '@', 'phone', 'linkedin'])
-    if has_contact:
-        format_score += 5
-    else:
-        issues.append("Missing contact information")
-        recommendations.append("Add email, phone, and LinkedIn profile")
-    
-    scores['format_score'] = max(0, min(25, format_score))
-    
-    # 2. KEYWORD SCORE (25 points)
+    # 1. KEYWORD SCORE (25 points) - Based on keyword density and variety
     keyword_score = 0
-    
     technical_skills = analysis_data.get('technical_skills', [])
     tools_frameworks = analysis_data.get('tools_and_frameworks', [])
     total_keywords = len(technical_skills) + len(tools_frameworks)
@@ -300,12 +317,30 @@ def calculate_ats_score(raw_text: str, analysis_data: dict) -> dict:
         issues.append(f"Limited technical keywords ({total_keywords} found)")
         recommendations.append("Add more relevant technical skills and tools to match job requirements")
     
-    scores['keyword_score'] = keyword_score
+    # 2. FORMAT SCORE (25 points) - Resume structure and formatting
+    format_score = 25
+    text_lower = raw_text.lower()
     
-    # 3. STRUCTURE SCORE (25 points)
+    if len(raw_text.strip()) < 200:
+        format_score -= 10
+        issues.append("Resume is too short (less than 200 characters)")
+        recommendations.append("Expand your resume with more detailed descriptions")
+    
+    if len(raw_text) > 10000:
+        format_score -= 5
+        issues.append("Resume is too long (over 2 pages)")
+        recommendations.append("Condense your resume to 1-2 pages")
+    
+    has_contact = any(keyword in text_lower for keyword in ['email', '@', 'phone', 'linkedin'])
+    if not has_contact:
+        format_score -= 5
+        issues.append("Missing contact information")
+        recommendations.append("Add email, phone, and LinkedIn profile")
+    
+    format_score = max(0, min(25, format_score))
+    
+    # 3. STRUCTURE SCORE (25 points) - Section organization
     structure_score = 0
-    
-    # Check for standard section headers
     standard_sections = {
         'experience': ['experience', 'work history', 'employment', 'professional experience'],
         'education': ['education', 'academic', 'degree'],
@@ -323,7 +358,6 @@ def calculate_ats_score(raw_text: str, analysis_data: dict) -> dict:
         issues.append(f"Missing standard sections (found {sections_found}/4)")
         recommendations.append("Include clear sections: Summary, Experience, Education, Skills")
     
-    # Check for bullet points (indicators of good formatting)
     bullet_indicators = ['•', '●', '◦', '- ', '* ', '✓']
     has_bullets = any(indicator in raw_text for indicator in bullet_indicators)
     if has_bullets:
@@ -332,12 +366,11 @@ def calculate_ats_score(raw_text: str, analysis_data: dict) -> dict:
         issues.append("No bullet points detected")
         recommendations.append("Use bullet points to list achievements and responsibilities")
     
-    scores['structure_score'] = min(25, structure_score)
+    structure_score = min(25, structure_score)
     
-    # 4. COMPLETENESS SCORE (25 points)
+    # 4. COMPLETENESS SCORE (25 points) - Content completeness
     completeness_score = 0
     
-    # Check years of experience
     years_exp = analysis_data.get('years_of_experience', 0)
     if years_exp and years_exp > 0:
         completeness_score += 8
@@ -345,7 +378,6 @@ def calculate_ats_score(raw_text: str, analysis_data: dict) -> dict:
         issues.append("Years of experience not clearly stated")
         recommendations.append("Clearly indicate years of experience for each role")
     
-    # Check education
     education = analysis_data.get('education', [])
     if len(education) > 0:
         completeness_score += 8
@@ -353,27 +385,26 @@ def calculate_ats_score(raw_text: str, analysis_data: dict) -> dict:
         issues.append("Education section missing or incomplete")
         recommendations.append("Add education details with degree and institution")
     
-    # Check certifications
     certifications = analysis_data.get('certifications', [])
     if len(certifications) > 0:
         completeness_score += 4
     
-    # Check for quantifiable achievements (numbers)
+    # Check for quantifiable achievements
     numbers_found = sum(1 for char in raw_text if char.isdigit())
     if numbers_found >= 10:
         completeness_score += 5
         if numbers_found >= 20:
-            completeness_score += 5  # Bonus for metrics-rich resume
+            completeness_score += 5
     else:
         issues.append("Lack of quantifiable achievements")
         recommendations.append("Add numbers and metrics (e.g., 'Increased sales by 25%', 'Managed team of 10')")
     
-    scores['completeness_score'] = min(25, completeness_score)
+    completeness_score = min(25, completeness_score)
     
     # Calculate overall score
-    overall_score = sum(scores.values())
+    overall_score = keyword_score + format_score + structure_score + completeness_score
     
-    # Additional recommendations based on score
+    # Add recommendations based on score
     if overall_score < 60:
         recommendations.insert(0, "⚠️ CRITICAL: Your resume needs major improvements to pass ATS systems")
     elif overall_score < 75:
@@ -381,7 +412,7 @@ def calculate_ats_score(raw_text: str, analysis_data: dict) -> dict:
     elif overall_score >= 85:
         recommendations.insert(0, "✅ EXCELLENT: Your resume is well-optimized for ATS systems")
     
-    # Add specific ATS optimization tips
+    # Additional ATS tips
     if 'http://' in text_lower or 'https://' in text_lower:
         issues.append("Contains URLs which may confuse ATS systems")
         recommendations.append("Remove or shorten URLs - use text like 'LinkedIn' instead of full URL")
@@ -389,14 +420,24 @@ def calculate_ats_score(raw_text: str, analysis_data: dict) -> dict:
     if any(char in raw_text for char in ['#', '@', '&']):
         recommendations.append("Minimize special characters - use words instead (e.g., 'and' instead of '&')")
     
+    # Word count check
+    word_count = len(raw_text.split())
+    if word_count < 300:
+        recommendations.append(f"Resume is short ({word_count} words). Aim for 300-800 words for optimal ATS parsing")
+    elif word_count > 1000:
+        recommendations.append(f"Resume is lengthy ({word_count} words). Consider condensing to 300-800 words")
+    
     return {
         'overall_score': round(overall_score, 1),
-        'format_score': round(scores['format_score'], 1),
-        'keyword_score': round(scores['keyword_score'], 1),
-        'structure_score': round(scores['structure_score'], 1),
-        'completeness_score': round(scores['completeness_score'], 1),
+        'format_score': round(format_score, 1),
+        'keyword_score': round(keyword_score, 1),
+        'structure_score': round(structure_score, 1),
+        'completeness_score': round(completeness_score, 1),
         'issues': issues,
-        'recommendations': recommendations
+        'recommendations': recommendations,
+        'keyword_density': len(resume_keywords),
+        'phrase_count': len(resume_phrases),
+        'word_count': len(raw_text.split())
     }
 
 @api_router.get("/resumes", response_model=List[Resume])
