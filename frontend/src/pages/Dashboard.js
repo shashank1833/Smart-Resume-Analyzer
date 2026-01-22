@@ -238,7 +238,7 @@ export const Dashboard = () => {
                     className="flex items-center justify-between p-4 border border-border rounded-lg hover:bg-secondary/50 transition-colors"
                     data-testid={`resume-item-${resume.id}`}
                   >
-                    <div className="flex items-center space-x-4">
+                    <div className="flex items-center space-x-4 flex-1">
                       <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
                         <FileText className="w-6 h-6 text-primary" />
                       </div>
@@ -276,6 +276,15 @@ export const Dashboard = () => {
                           {analyzing === resume.id ? 'Analyzing...' : 'Analyze'}
                         </Button>
                       )}
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleDeleteResume(resume.id)}
+                        className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                        data-testid={`delete-btn-${resume.id}`}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
                     </div>
                   </div>
                 ))}
@@ -284,6 +293,37 @@ export const Dashboard = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* Duplicate Resume Dialog */}
+      <AlertDialog open={!!duplicateDialog} onOpenChange={() => setDuplicateDialog(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5 text-yellow-600" />
+              Resume Already Exists
+            </AlertDialogTitle>
+            <AlertDialogDescription className="space-y-2">
+              <p>
+                A resume with the filename <span className="font-semibold text-foreground">"{duplicateDialog?.filename}"</span> already exists in your account.
+              </p>
+              <p>
+                Would you like to replace the old resume with the new one, or keep both?
+              </p>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={handleKeepBoth}>
+              Cancel Upload
+            </AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleReplaceResume}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Replace Old Resume
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
