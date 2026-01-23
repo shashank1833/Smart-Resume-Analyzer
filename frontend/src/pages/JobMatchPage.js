@@ -228,7 +228,113 @@ export const JobMatchPage = () => {
             <CardContent className="pt-6">
               {match.skill_gaps.length > 0 ? (
                 <div className="space-y-3">
-                  {/* Mandatory Skills */}
+                  {/* Priority-based missing skills with enhanced visuals */}
+                  {mandatory_gaps.length > 0 && (
+                    <div className="bg-white p-4 rounded-xl border-2 border-red-400 shadow-lg">
+                      <div className="flex items-center gap-2 mb-3">
+                        <AlertTriangle className="w-5 h-5 text-red-600 animate-bounce" />
+                        <h4 className="text-base font-bold text-red-900 uppercase tracking-wide">
+                          🚨 Critical - Must Learn ({mandatory_gaps.length})
+                        </h4>
+                      </div>
+                      <div className="space-y-3">
+                        {mandatory_gaps.map((gap, idx) => (
+                          <div key={idx} className="p-4 rounded-lg bg-red-100 border-2 border-red-400 hover:shadow-lg transition-all">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="flex-1">
+                                <div className="flex items-center gap-2 mb-2">
+                                  <div className="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center">
+                                    <span className="text-white font-bold text-sm">{idx + 1}</span>
+                                  </div>
+                                  <h5 className="text-lg font-bold text-red-900">{gap.skill}</h5>
+                                  <Badge className="bg-red-600 text-white">REQUIRED</Badge>
+                                </div>
+                                <p className="text-sm text-red-800 font-medium mb-2 pl-10">{gap.reason}</p>
+                                {gap.learning_resources && (
+                                  <div className="flex items-start gap-2 pl-10 mt-2 p-2 bg-white rounded border border-red-300">
+                                    <BookOpen className="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0" />
+                                    <p className="text-sm text-red-700"><span className="font-semibold">Learn:</span> {gap.learning_resources}</p>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {recommended_gaps.length > 0 && (
+                    <div className="bg-white p-4 rounded-xl border-2 border-yellow-400 shadow-lg">
+                      <div className="flex items-center gap-2 mb-3">
+                        <AlertCircle className="w-5 h-5 text-yellow-600" />
+                        <h4 className="text-base font-bold text-yellow-900 uppercase tracking-wide">
+                          ⚡ Important - Highly Recommended ({recommended_gaps.length})
+                        </h4>
+                      </div>
+                      <div className="space-y-3">
+                        {recommended_gaps.map((gap, idx) => (
+                          <div key={idx} className="p-4 rounded-lg bg-yellow-50 border-2 border-yellow-300 hover:shadow-md transition-all">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="flex-1">
+                                <div className="flex items-center gap-2 mb-2">
+                                  <div className="w-7 h-7 bg-yellow-500 rounded-full flex items-center justify-center">
+                                    <AlertCircle className="w-4 h-4 text-white" />
+                                  </div>
+                                  <h5 className="text-base font-bold text-yellow-900">{gap.skill}</h5>
+                                  <Badge className="bg-yellow-500 text-white">IMPORTANT</Badge>
+                                </div>
+                                <p className="text-sm text-yellow-800 mb-2 pl-9">{gap.reason}</p>
+                                {gap.learning_resources && (
+                                  <div className="flex items-start gap-2 pl-9 mt-2 p-2 bg-white rounded border border-yellow-300">
+                                    <BookOpen className="w-4 h-4 text-yellow-600 mt-0.5 flex-shrink-0" />
+                                    <p className="text-sm text-yellow-700"><span className="font-semibold">Learn:</span> {gap.learning_resources}</p>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {optional_gaps.length > 0 && (
+                    <div className="bg-white p-4 rounded-xl border border-blue-300">
+                      <div className="flex items-center gap-2 mb-3">
+                        <Lightbulb className="w-5 h-5 text-blue-600" />
+                        <h4 className="text-sm font-bold text-blue-900 uppercase tracking-wide">
+                          💡 Nice to Have - Bonus Skills ({optional_gaps.length})
+                        </h4>
+                      </div>
+                      <div className="grid md:grid-cols-2 gap-2">
+                        {optional_gaps.map((gap, idx) => (
+                          <div key={idx} className="p-3 rounded-lg bg-blue-50 border border-blue-200">
+                            <h5 className="text-sm font-semibold text-blue-900">{gap.skill}</h5>
+                            <p className="text-xs text-blue-700 mt-1">{gap.reason}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Simple fallback if no detailed data */}
+                  {skill_gap_details.length === 0 && (
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                      {match.skill_gaps.map((skill, idx) => (
+                        <div key={idx} className="p-3 rounded-lg bg-red-100 border-2 border-red-400 text-center">
+                          <AlertTriangle className="w-5 h-5 text-red-600 mx-auto mb-1" />
+                          <span className="text-sm font-bold text-red-900">{skill}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Matched Skills */}
                   {mandatory_gaps.length > 0 && (
                     <div>
                       <h4 className="text-sm font-semibold text-red-700 mb-2 flex items-center gap-2">
