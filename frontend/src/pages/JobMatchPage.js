@@ -171,7 +171,27 @@ export const JobMatchPage = () => {
         </div>
 
         <div className="grid lg:grid-cols-2 gap-6">
-          {/* Matched Skills */}
+          {/* Missing Skills Spotlight - NEW PROMINENT SECTION */}
+          {match.skill_gaps.length > 0 && (
+            <Card className="lg:col-span-2 border-2 border-red-300 bg-gradient-to-r from-red-50 to-rose-50 shadow-xl" data-testid="missing-skills-spotlight">
+              <CardHeader className="bg-gradient-to-r from-red-100 to-rose-100 border-b-2 border-red-200">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="flex items-center font-heading text-red-900">
+                    <div className="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center mr-3 animate-pulse">
+                      <AlertCircle className="w-6 h-6 text-white" />
+                    </div>
+                    🎯 Missing Skills Spotlight
+                  </CardTitle>
+                  <Badge variant="destructive" className="text-lg px-4 py-2">
+                    {match.skill_gaps.length} Gap{match.skill_gaps.length > 1 ? 's' : ''}
+                  </Badge>
+                </div>
+                <CardDescription className="text-red-700 font-medium mt-2">
+                  Focus on these skills to dramatically improve your chances for this role
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="pt-6">
+                <div className="space-y-4">{/* Matched Skills */}
           <Card className="border-2 hover:shadow-xl transition-shadow" data-testid="matched-skills-card">
             <CardHeader className="bg-gradient-to-r from-green-50 to-emerald-50">
               <CardTitle className="flex items-center font-heading">
