@@ -196,7 +196,7 @@ export const JobMatchPage = () => {
                   {mandatory_gaps.length > 0 && (
                     <div className="bg-white p-4 rounded-xl border-2 border-red-400 shadow-lg">
                       <div className="flex items-center gap-2 mb-3">
-                        <AlertTriangle className="w-5 h-5 text-red-600 animate-bounce" />
+                        <AlertTriangle className="w-5 h-5 text-red-600" />
                         <h4 className="text-base font-bold text-red-900 uppercase tracking-wide">
                           🚨 Critical - Must Learn ({mandatory_gaps.length})
                         </h4>
