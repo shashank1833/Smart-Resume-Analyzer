@@ -238,7 +238,7 @@ export const JobsPage = () => {
                                 variant={hasSkill ? "default" : isMissing ? "destructive" : "secondary"}
                                 className={`
                                   ${hasSkill ? 'bg-green-100 text-green-800 border-green-300 hover:bg-green-200' : ''}
-                                  ${isMissing ? 'bg-red-100 text-red-800 border-red-300 hover:bg-red-200 animate-pulse' : ''}
+                                  ${isMissing ? 'bg-red-100 text-red-800 border-red-300 hover:bg-red-200' : ''}
                                   transition-all duration-300 border
                                 `}
                                 data-testid={`job-skill-${idx}-${skillIdx}`}
