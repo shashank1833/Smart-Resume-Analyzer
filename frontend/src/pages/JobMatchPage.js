@@ -177,7 +177,7 @@ export const JobMatchPage = () => {
               <CardHeader className="bg-gradient-to-r from-red-100 to-rose-100 border-b-2 border-red-200">
                 <div className="flex items-center justify-between">
                   <CardTitle className="flex items-center font-heading text-red-900">
-                    <div className="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center mr-3 animate-pulse">
+                    <div className="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center mr-3">
                       <AlertCircle className="w-6 h-6 text-white" />
                     </div>
                     🎯 Missing Skills Spotlight
