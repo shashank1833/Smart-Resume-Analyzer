@@ -715,6 +715,19 @@ startxref
             self.log_test("Advanced Job Matching", False, "Missing enhanced resume or job data")
             return False
         
+        # First ensure the enhanced resume is analyzed
+        print("🔄 Ensuring enhanced resume is analyzed...")
+        analyze_success, _ = self.run_test(
+            "Enhanced Resume Analysis (for matching)",
+            "POST",
+            f"resumes/{self.enhanced_resume_id}/analyze",
+            200
+        )
+        
+        if not analyze_success:
+            self.log_test("Advanced Job Matching", False, "Failed to analyze enhanced resume")
+            return False
+        
         print("🔄 Starting advanced job matching...")
         
         # Use enhanced job data
@@ -755,6 +768,19 @@ startxref
         """Test bulk job matching"""
         if not hasattr(self, 'enhanced_resume_id'):
             self.log_test("Bulk Job Matching", False, "No enhanced resume available")
+            return False
+        
+        # First ensure the enhanced resume is analyzed
+        print("🔄 Ensuring enhanced resume is analyzed for bulk matching...")
+        analyze_success, _ = self.run_test(
+            "Enhanced Resume Analysis (for bulk matching)",
+            "POST",
+            f"resumes/{self.enhanced_resume_id}/analyze",
+            200
+        )
+        
+        if not analyze_success:
+            self.log_test("Bulk Job Matching", False, "Failed to analyze enhanced resume")
             return False
         
         print("🔄 Starting bulk job matching (this may take 30+ seconds)...")
