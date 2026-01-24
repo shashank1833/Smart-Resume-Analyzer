@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Depends, UploadFile, File, status
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, UploadFile, File, status, BackgroundTasks
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
@@ -12,11 +12,19 @@ import uuid
 from datetime import datetime, timezone, timedelta
 import bcrypt
 import jwt
-from PyPDF2 import PdfReader
 import io
 from emergentintegrations.llm.chat import LlmChat, UserMessage
 import json
 import requests
+import asyncio
+
+# Import new middleware and services
+from middleware.logging_middleware import RequestLoggingMiddleware, setup_structured_logging
+from middleware.rate_limit import RateLimitMiddleware
+from middleware.metrics import MetricsMiddleware, metrics_endpoint, RESUME_UPLOADS, RESUME_ANALYSIS, JOB_MATCHES, BULK_MATCHES, ATS_SCORE_DISTRIBUTION, MATCH_SCORE_DISTRIBUTION
+from utils.pdf_extractor import pdf_extractor
+from services.version_control import ResumeVersionControl
+from services.matching_algorithm import job_matcher
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
