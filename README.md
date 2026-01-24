@@ -127,174 +127,36 @@ yarn start
 
 ## 🛠️ Tech Stack
 
-### Backend
-- **FastAPI** 0.110 - High-performance async web framework
-- **Motor** 3.3 - Async MongoDB driver
-- **MongoDB** 7.0+ - Document database
-- **pypdf** 5.1 + **pdfminer.six** - PDF text extraction
-- **Redis** 5.2 - Rate limiting & caching
-- **Prometheus Client** - Metrics collection
-- **emergentintegrations** - AI/LLM integration
-- **bcrypt** - Password hashing
-- **PyJWT** - JWT authentication
-
-### Frontend
-- **React** 19.0 - UI library
-- **Tailwind CSS** 3.4 - Utility-first CSS
-- **Radix UI** - Accessible component primitives
-- **Recharts** 3.6 - Data visualization
-- **Axios** - HTTP client
-- **React Router** 7.5 - Routing
-
-### DevOps & Monitoring
-- **Kubernetes** - Container orchestration
-- **Prometheus** - Metrics aggregation
-- **Grafana** - Visualization & dashboards
-- **Supervisor** - Process management
-- **Nginx** - Reverse proxy
+**Backend**: FastAPI 0.110, Motor (async MongoDB), Redis, Prometheus Client, emergentintegrations  
+**Frontend**: React 19, Tailwind CSS 3.4, Recharts 3.6, Radix UI, Axios  
+**Database**: MongoDB 7.0, Redis 7.0  
+**AI**: GPT-5.2 (via Emergent LLM)  
+**PDF**: pypdf 5.1 + pdfminer.six  
+**Monitoring**: Prometheus + Grafana
 
 ---
 
-## 📦 Installation
+## 📊 Monitoring Setup
 
-### Prerequisites
+See [MONITORING_GUIDE.md](monitoring/MONITORING_GUIDE.md) for detailed setup.
 
+**Quick Start:**
 ```bash
-- Python 3.10+
-- Node.js 18+
-- MongoDB 7.0+
-- Redis 7.0+ (optional, for rate limiting)
-- Yarn 1.22+
-```
-
-### Quick Start
-
-```bash
-# 1. Clone repository
-git clone <your-repo>
-cd ai-resume-screening
-
-# 2. Backend setup
-cd backend
-pip install -r requirements.txt
-
-# Configure environment
-cp .env.example .env
-# Edit .env with your keys:
-#   - EMERGENT_LLM_KEY
-#   - MONGO_URL
-#   - REDIS_URL (if using Redis)
-
-# 3. Frontend setup
-cd ../frontend
-yarn install
-
-# Configure environment
-cp .env.example .env
-# Edit .env with backend URL
-
-# 4. Start services
-# Backend
-cd ../backend
-uvicorn server:app --host 0.0.0.0 --port 8001 --reload
-
-# Frontend
-cd ../frontend
-yarn start
-
-# 5. (Optional) Start monitoring
-cd ../monitoring
-docker-compose up -d
-```
-
-### Docker Deployment
-
-```bash
-# Build images
-docker build -t resume-backend:v2 ./backend
-docker build -t resume-frontend:v2 ./frontend
-
-# Run with compose
-docker-compose up -d
-```
-
-### Kubernetes Deployment
-
-```bash
-# Deploy backend
-kubectl apply -f k8s/backend-deployment.yaml
-
-# Deploy monitoring
+# Deploy monitoring stack (Kubernetes)
 kubectl apply -f monitoring/kubernetes-deployment.yaml
 
-# Check status
-kubectl get pods
+# Access dashboards
+# Grafana: http://localhost:3000 (admin/admin123)
+# Prometheus: http://localhost:9090
 ```
 
----
+**Metrics Collected:**
+- HTTP requests, latency, errors
+- Resume uploads, analysis success rate
+- Job match scores, bulk session status
+- ATS score distributions
 
-## 📚 API Reference
-
-**Base URL**: `https://your-domain.com/api` | **Docs**: `/docs` (Swagger UI)
-
-### Authentication
-All endpoints require JWT token: `Authorization: Bearer <token>`
-
-```bash
-# Register
-POST /api/auth/register
-{"email": "user@example.com", "password": "secure_pass", "name": "John Doe"}
-
-# Login
-POST /api/auth/login
-{"email": "user@example.com", "password": "secure_pass"}
-```
-
-### Core Endpoints
-
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/api/resumes/upload` | POST | Upload PDF resume |
-| `/api/resumes/{id}/analyze` | POST | Analyze resume with AI |
-| `/api/resumes/{id}/update` | POST | Upload new version |
-| `/api/resumes/{id}/versions` | GET | Get version history |
-| `/api/resumes/versions/compare` | POST | Compare two versions |
-| `/api/jobs/match` | POST | Match resume to single job |
-| `/api/jobs/bulk-match` | POST | Match to multiple jobs |
-| `/api/jobs/bulk-match/{session_id}` | GET | Check bulk match status |
-| `/api/health` | GET | Health check |
-| `/api/metrics-backend` | GET | Prometheus metrics |
-
-**Full API documentation with request/response examples**: See [API_DOCS.md](docs/API_DOCS.md) or visit `/docs` endpoint.
-
----
-
-## 📊 Monitoring
-
-See [MONITORING_GUIDE.md](monitoring/MONITORING_GUIDE.md) for detailed setup instructions.
-
-### Quick Setup
-
-1. **Deploy Prometheus + Grafana:**
-```bash
-kubectl apply -f monitoring/kubernetes-deployment.yaml
-```
-
-2. **Access Dashboards:**
-- Grafana: `http://localhost:3000` (admin/admin123)
-- Prometheus: `http://localhost:9090`
-
-3. **Import Dashboard:**
-- Upload `monitoring/grafana-dashboard.json`
-
-### Key Metrics
-
-- **HTTP Metrics**: Request rate, latency, error rate
-- **Resume Uploads**: Success/failure rate
-- **Resume Analysis**: Processing time, success rate
-- **Job Matches**: Match rate, score distribution
-- **Bulk Matching**: Session completion rate
-- **ATS Scores**: Score distribution histogram
+**Import Pre-configured Dashboard:** Upload `monitoring/grafana-dashboard.json` to Grafana
 
 ---
 
