@@ -21,6 +21,7 @@ export const JobsPage = () => {
   const [resumeData, setResumeData] = useState(null);
   const resumeId = searchParams.get('resume');
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     const initializePage = async () => {
       if (searchQuery) {
@@ -31,7 +32,6 @@ export const JobsPage = () => {
       }
     };
     initializePage();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resumeId]);
 
   const fetchResumeData = async () => {
