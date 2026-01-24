@@ -97,63 +97,31 @@ yarn start
 
 ---
 
-## 🏗️ Architecture
+## 🏗️ System Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                      KUBERNETES CLUSTER                          │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                   │
-│  ┌──────────────┐  HTTPS   ┌──────────────┐    ┌──────────────┐│
-│  │   FRONTEND   │◀────────▶│   BACKEND    │───▶│   MongoDB    ││
-│  │  React +  TW │          │   FastAPI    │    │  (Primary)   ││
-│  │  Port: 3000  │          │  Port: 8001  │    │              ││
-│  └──────┬───────┘          └───────┬──────┘    └──────────────┘│
-│         │                          │                             │
-│         │                  ┌───────┴────────┐                   │
-│         │                  │                │                   │
-│         │           ┌──────▼─────┐  ┌──────▼──────┐           │
-│         │           │   REDIS    │  │  SendGrid   │           │
-│         │           │ Rate Limit │  │   (Email)   │           │
-│         │           │ & Cache    │  │             │           │
-│         │           └────────────┘  └─────────────┘           │
-│         │                                                       │
-│         │  ┌─────────────────────────────────────────────────┐│
-│         └─▶│       MONITORING (External Deployment)          ││
-│            │  Prometheus ──▶ Grafana ──▶ Dashboards         ││
-│            │  Scrapes /api/metrics-backend from FastAPI     ││
-│            └─────────────────────────────────────────────────┘│
-└─────────────────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────┐
+│              Production Stack                       │
+├────────────────────────────────────────────────────┤
+│                                                     │
+│  Frontend (React) ──▶ Backend (FastAPI) ──▶ MongoDB│
+│       :3000              :8001                      │
+│                            │                        │
+│                     ┌──────┴──────┐                │
+│                     │             │                │
+│                   Redis      Prometheus            │
+│                (Rate Limit)   (Metrics)            │
+│                                                     │
+│  Monitoring: Grafana ──▶ Dashboards               │
+└────────────────────────────────────────────────────┘
 ```
 
-### Request Flow
-
-```
-User → Frontend → Nginx → Backend → MongoDB
-                                   ↓
-                            Redis (rate limit)
-                                   ↓
-                            Prometheus (metrics)
-```
-
-### Data Flow
-
-```
-PDF Upload → Advanced Extractor (pypdf/pdfminer)
-           → Quality Assessment
-           → Version Creation
-           → MongoDB Storage
-
-Resume Analysis → GPT-5.2 (via Emergent LLM)
-                → ATS Scoring Algorithm
-                → Metrics Recording
-                → Database Update
-
-Job Matching → Advanced Algorithm (6-factor)
-             → AI Recommendations
-             → Score Distribution
-             → Match Storage
-```
+**Key Components:**
+- **Frontend**: React 19 with Tailwind CSS, Recharts for analytics
+- **Backend**: FastAPI with async MongoDB (Motor), Redis caching
+- **AI**: GPT-5.2 via Emergent LLM for resume analysis
+- **Monitoring**: Prometheus metrics + Grafana dashboards
+- **Storage**: MongoDB for data, Redis for rate limiting
 
 ---
 
