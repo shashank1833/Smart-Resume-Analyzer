@@ -145,7 +145,7 @@ class ResumeAITester:
 
     def test_resume_upload(self):
         """Test resume upload with a sample PDF"""
-        # Create a simple PDF content for testing
+        # Create a more substantial PDF content for testing
         pdf_content = b"""%PDF-1.4
 1 0 obj
 <<
@@ -173,13 +173,47 @@ endobj
 
 4 0 obj
 <<
-/Length 44
+/Length 300
 >>
 stream
 BT
 /F1 12 Tf
 72 720 Td
-(Sample Resume Content) Tj
+(JOHN DOE - SOFTWARE ENGINEER) Tj
+0 -30 Td
+(Email: john.doe@example.com | Phone: (555) 123-4567) Tj
+0 -30 Td
+(LinkedIn: linkedin.com/in/johndoe) Tj
+0 -40 Td
+(PROFESSIONAL SUMMARY) Tj
+0 -20 Td
+(Experienced software engineer with 5+ years in full-stack development.) Tj
+0 -20 Td
+(Proficient in Python, JavaScript, React, and cloud technologies.) Tj
+0 -40 Td
+(TECHNICAL SKILLS) Tj
+0 -20 Td
+(Languages: Python, JavaScript, Java, SQL) Tj
+0 -20 Td
+(Frameworks: React, Django, Flask, Node.js) Tj
+0 -20 Td
+(Tools: Docker, AWS, Git, Jenkins) Tj
+0 -40 Td
+(WORK EXPERIENCE) Tj
+0 -20 Td
+(Senior Software Engineer - Tech Corp (2020-Present)) Tj
+0 -20 Td
+(- Led development of microservices architecture) Tj
+0 -20 Td
+(- Improved system performance by 40%) Tj
+0 -20 Td
+(- Mentored junior developers) Tj
+0 -40 Td
+(EDUCATION) Tj
+0 -20 Td
+(Bachelor of Science in Computer Science) Tj
+0 -20 Td
+(University of Technology, 2018) Tj
 ET
 endstream
 endobj
@@ -197,7 +231,7 @@ trailer
 /Root 1 0 R
 >>
 startxref
-297
+850
 %%EOF"""
         
         files = {'file': ('test_resume.pdf', pdf_content, 'application/pdf')}
