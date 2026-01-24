@@ -1146,6 +1146,7 @@ async def metrics():
 
 app.include_router(api_router)
 
+# Add middleware (order matters - last added is executed first)
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
@@ -1154,12 +1155,20 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
+# Add custom middleware
+app.add_middleware(RequestLoggingMiddleware)
+app.add_middleware(MetricsMiddleware)
+
+# Add rate limiting middleware (comment out if Redis is not available)
+try:
+    app.add_middleware(RateLimitMiddleware, redis_url=REDIS_URL)
+    logger.info("Rate limiting middleware enabled")
+except Exception as e:
+    logger.warning(f"Rate limiting middleware disabled: {e}")
+
+logger.info("Application started with enhanced middleware")
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()
+    logger.info("Database connection closed")
