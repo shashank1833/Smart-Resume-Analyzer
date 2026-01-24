@@ -25,14 +25,7 @@ export const VersionControlPage = () => {
   const [comparing, setComparing] = useState(false);
   const [uploading, setUploading] = useState(false);
 
-  useEffect(() => {
-    const loadVersions = async () => {
-      await fetchVersions();
-    };
-    loadVersions();
-  }, [id]);
-
-  const fetchVersions = async () => {
+  const fetchVersions = useCallback(async () => {
     try {
       const response = await axios.get(`${API}/resumes/${id}/versions`);
       setVersions(response.data.versions);
@@ -47,7 +40,11 @@ export const VersionControlPage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
+
+  useEffect(() => {
+    fetchVersions();
+  }, [fetchVersions]);
 
   const handleCompare = async () => {
     if (!selectedVersion1 || !selectedVersion2) {
