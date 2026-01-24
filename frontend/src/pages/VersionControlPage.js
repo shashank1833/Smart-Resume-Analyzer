@@ -26,7 +26,10 @@ export const VersionControlPage = () => {
   const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
-    fetchVersions();
+    const loadVersions = async () => {
+      await fetchVersions();
+    };
+    loadVersions();
   }, [id]);
 
   const fetchVersions = async () => {

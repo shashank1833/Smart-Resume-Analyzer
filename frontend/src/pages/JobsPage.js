@@ -22,12 +22,15 @@ export const JobsPage = () => {
   const resumeId = searchParams.get('resume');
 
   useEffect(() => {
-    if (searchQuery) {
-      searchJobs();
-    }
-    if (resumeId) {
-      fetchResumeData();
-    }
+    const initializePage = async () => {
+      if (searchQuery) {
+        await searchJobs();
+      }
+      if (resumeId) {
+        await fetchResumeData();
+      }
+    };
+    initializePage();
   }, [resumeId]);
 
   const fetchResumeData = async () => {

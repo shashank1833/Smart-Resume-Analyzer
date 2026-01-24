@@ -18,7 +18,10 @@ export const ResumeAnalysisPage = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchResume();
+    const loadResume = async () => {
+      await fetchResume();
+    };
+    loadResume();
   }, [id]);
 
   const fetchResume = async () => {
