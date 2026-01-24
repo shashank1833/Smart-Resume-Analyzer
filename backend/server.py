@@ -1149,9 +1149,10 @@ async def health_check():
         "timestamp": datetime.now(timezone.utc).isoformat()
     }
 
-@app.get("/metrics")
-async def metrics():
-    """Prometheus metrics endpoint"""
+# Metrics endpoint at root level (not under /api prefix)
+@app.get("/api/metrics-backend")
+async def backend_metrics():
+    """Prometheus metrics endpoint - accessible at /api/metrics-backend"""
     return metrics_endpoint()
 
 app.include_router(api_router)
