@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { Upload, FileText, TrendingUp, Target, Loader2, AlertTriangle, Trash2 } from 'lucide-react';
+import { Upload, FileText, TrendingUp, Target, Loader2, AlertTriangle, Trash2, BarChart3, GitBranch, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   AlertDialog,
