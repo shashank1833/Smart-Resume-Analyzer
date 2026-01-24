@@ -233,295 +233,39 @@ kubectl get pods
 
 ---
 
-## 📚 API Documentation
+## 📚 API Reference
 
-### Base URL
-```
-Production: https://your-domain.com/api
-Development: http://localhost:8001/api
-```
+**Base URL**: `https://your-domain.com/api` | **Docs**: `/docs` (Swagger UI)
 
 ### Authentication
+All endpoints require JWT token: `Authorization: Bearer <token>`
 
-All protected endpoints require JWT token in Authorization header:
-```
-Authorization: Bearer <your-jwt-token>
+```bash
+# Register
+POST /api/auth/register
+{"email": "user@example.com", "password": "secure_pass", "name": "John Doe"}
+
+# Login
+POST /api/auth/login
+{"email": "user@example.com", "password": "secure_pass"}
 ```
 
 ### Core Endpoints
 
-#### **Authentication**
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/resumes/upload` | POST | Upload PDF resume |
+| `/api/resumes/{id}/analyze` | POST | Analyze resume with AI |
+| `/api/resumes/{id}/update` | POST | Upload new version |
+| `/api/resumes/{id}/versions` | GET | Get version history |
+| `/api/resumes/versions/compare` | POST | Compare two versions |
+| `/api/jobs/match` | POST | Match resume to single job |
+| `/api/jobs/bulk-match` | POST | Match to multiple jobs |
+| `/api/jobs/bulk-match/{session_id}` | GET | Check bulk match status |
+| `/api/health` | GET | Health check |
+| `/api/metrics-backend` | GET | Prometheus metrics |
 
-```http
-POST /api/auth/register
-Content-Type: application/json
-
-{
-  "email": "user@example.com",
-  "password": "secure_password",
-  "name": "John Doe"
-}
-
-Response: {
-  "token": "eyJ0eXAiOiJKV1QiLCJhbGc...",
-  "user": {
-    "id": "uuid",
-    "email": "user@example.com",
-    "name": "John Doe"
-  }
-}
-```
-
-```http
-POST /api/auth/login
-Content-Type: application/json
-
-{
-  "email": "user@example.com",
-  "password": "secure_password"
-}
-
-Response: 200 OK (same as register)
-```
-
-```http
-GET /api/auth/me
-Authorization: Bearer <token>
-
-Response: {
-  "id": "uuid",
-  "email": "user@example.com",
-  "name": "John Doe",
-  "created_at": "2025-01-24T12:00:00Z"
-}
-```
-
-#### **Resume Management**
-
-```http
-POST /api/resumes/upload
-Authorization: Bearer <token>
-Content-Type: multipart/form-data
-
-file: resume.pdf
-
-Response: {
-  "id": "uuid",
-  "user_id": "uuid",
-  "filename": "resume.pdf",
-  "upload_date": "2025-01-24T12:00:00Z",
-  "raw_text": "extracted text...",
-  "current_version": 1,
-  "extraction_metadata": {
-    "text": "...",
-    "page_count": 2,
-    "extraction_method": "pypdf",
-    "quality_score": 95.5
-  }
-}
-```
-
-```http
-POST /api/resumes/{resume_id}/analyze
-Authorization: Bearer <token>
-
-Response: {
-  "technical_skills": ["Python", "React", "AWS"],
-  "soft_skills": ["Leadership", "Communication"],
-  "certifications": ["AWS Certified"],
-  "tools_and_frameworks": ["FastAPI", "MongoDB"],
-  "years_of_experience": 5.5,
-  "education": [
-    {"degree": "BS Computer Science", "institution": "MIT"}
-  ],
-  "domain_expertise": ["Web Development", "Cloud Architecture"],
-  "summary": "Experienced full-stack developer...",
-  "ats_analysis": {
-    "overall_score": 87.5,
-    "format_score": 23.0,
-    "keyword_score": 22.5,
-    "structure_score": 22.0,
-    "completeness_score": 20.0,
-    "issues": ["Missing contact info"],
-    "recommendations": ["Add LinkedIn profile"]
-  }
-}
-```
-
-#### **Version Control**
-
-```http
-POST /api/resumes/{resume_id}/update
-Authorization: Bearer <token>
-Content-Type: multipart/form-data
-
-file: resume_v2.pdf
-
-Response: Resume object with current_version incremented
-```
-
-```http
-GET /api/resumes/{resume_id}/versions
-Authorization: Bearer <token>
-
-Response: {
-  "versions": [
-    {
-      "id": "resume_id_v2",
-      "version_number": 2,
-      "created_at": "2025-01-24T14:00:00Z",
-      "change_summary": "+50 words, +3 lines, ~2 lines modified"
-    },
-    {
-      "id": "resume_id_v1",
-      "version_number": 1,
-      "created_at": "2025-01-24T12:00:00Z",
-      "change_summary": "Initial version"
-    }
-  ],
-  "count": 2
-}
-```
-
-```http
-POST /api/resumes/versions/compare?version1_id=v1&version2_id=v2
-Authorization: Bearer <token>
-
-Response: {
-  "version1": {...},
-  "version2": {...},
-  "text_diff": [
-    {"type": "unchanged", "content": "John Doe"},
-    {"type": "removed", "content": "Old experience"},
-    {"type": "added", "content": "New experience"}
-  ],
-  "analysis_diff": {
-    "skills_added": ["Kubernetes", "Docker"],
-    "skills_removed": [],
-    "ats_score_change": +5.5,
-    "ats_score_v1": 82.0,
-    "ats_score_v2": 87.5
-  },
-  "change_stats": {
-    "lines_added": 5,
-    "lines_removed": 2,
-    "lines_modified": 3,
-    "similarity_percentage": 92.5
-  }
-}
-```
-
-#### **Job Matching**
-
-```http
-POST /api/jobs/match?resume_id=uuid
-Authorization: Bearer <token>
-Content-Type: application/json
-
-{
-  "job_id": "job_123",
-  "job_title": "Senior Full Stack Developer",
-  "employer_name": "TechCorp",
-  "job_description": "We are looking for...",
-  "job_required_skills": ["Python", "React", "AWS"],
-  "job_city": "San Francisco",
-  "job_country": "US"
-}
-
-Response: {
-  "id": "match_uuid",
-  "match_score": 87.5,
-  "role_weighted_breakdown": {
-    "mandatory_skills": 85.0,
-    "preferred_skills": 90.0,
-    "experience_level": 100.0,
-    "soft_skills": 75.0,
-    "domain_expertise": 80.0,
-    "certifications": 100.0
-  },
-  "skill_gaps": ["Kubernetes"],
-  "matched_skills": ["Python", "React", "AWS"],
-  "critical_gaps_detailed": [
-    {
-      "skill": "Kubernetes",
-      "priority": "recommended",
-      "reason": "Preferred by employer",
-      "impact": "Would strengthen your application"
-    }
-  ],
-  "recommendations": [
-    "Strong technical skills match!",
-    "Consider obtaining Kubernetes certification"
-  ],
-  "ats_score": 87.5,
-  "ats_tips": [
-    "Use exact keywords from job description",
-    "Highlight relevant project experience"
-  ]
-}
-```
-
-#### **Bulk Matching**
-
-```http
-POST /api/jobs/bulk-match
-Authorization: Bearer <token>
-Content-Type: application/json
-
-{
-  "resume_id": "uuid",
-  "job_query": "software engineer python",
-  "num_jobs": 20
-}
-
-Response: {
-  "session_id": "bulk_session_uuid",
-  "status": "processing",
-  "total_jobs": 20,
-  "message": "Bulk matching started. Use session_id to check progress."
-}
-```
-
-```http
-GET /api/jobs/bulk-match/{session_id}
-Authorization: Bearer <token>
-
-Response: {
-  "id": "bulk_session_uuid",
-  "status": "completed",
-  "total_jobs": 20,
-  "matches": ["match_id_1", "match_id_2", ...],
-  "top_matches": [
-    {
-      "job_title": "Senior Software Engineer",
-      "employer": "Google",
-      "match_score": 95.5,
-      "match_id": "match_id_1"
-    },
-    ...
-  ]
-}
-```
-
-### Monitoring Endpoints
-
-```http
-GET /api/health
-Response: {
-  "status": "healthy",
-  "version": "2.0.0",
-  "timestamp": "2025-01-24T12:00:00Z"
-}
-```
-
-```http
-GET /api/metrics-backend
-Response: Prometheus metrics format
-# HELP http_requests_total Total HTTP requests
-# TYPE http_requests_total counter
-http_requests_total{method="POST",endpoint="/api/resumes/upload",status_code="200"} 150
-...
-```
+**Full API documentation with request/response examples**: See [API_DOCS.md](docs/API_DOCS.md) or visit `/docs` endpoint.
 
 ---
 
