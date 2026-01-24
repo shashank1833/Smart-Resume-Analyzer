@@ -57,64 +57,43 @@ yarn start
 
 ---
 
-## ✨ Features
+## ✨ Core Features
 
-### Phase 1 (Implemented) ✅
+### 🎯 Smart Resume Analysis
+- **Advanced PDF Extraction**: Hybrid pypdf + pdfminer.six with quality assessment
+- **ATS Scoring**: 4-factor breakdown (Format 25%, Keywords 25%, Structure 25%, Completeness 25%)
+- **Skills Extraction**: Automatic identification of technical, soft skills, tools, and frameworks
+- **AI-Powered Insights**: GPT-5.2 analysis via Emergent LLM
 
-#### 🔄 **Resume Version Control**
-- Track all resume changes with automatic versioning
-- Compare different versions side-by-side
-- Generate detailed diffs showing additions/deletions
-- Metadata tracking for each version (word count, sections changed, etc.)
+### 🔄 Version Control (NEW)
+- Track all resume changes automatically
+- Side-by-side version comparison
+- Detailed diff visualization (added/removed/modified lines)
+- ATS score impact analysis between versions
 
-#### 🎯 **Advanced Job Matching Algorithm**
-- **Role-Weighted Scoring** (6-factor analysis):
-  - Mandatory Skills: 40% weight
-  - Preferred Skills: 20% weight
-  - Experience Level: 15% weight
-  - Soft Skills: 10% weight
-  - Domain Expertise: 10% weight
-  - Certifications: 5% weight
-- Context-aware keyword extraction
-- Soft-skill evaluation from resume text
-- Detailed gap analysis with priority ratings
+### 📊 Analytics Dashboard (NEW)
+- ATS score timeline charts
+- Top skills density visualization
+- Job match distribution analysis
+- Strength/weakness radar charts
 
-#### ⚡ **Bulk Job Matching**
-- Match 1 resume against up to 50 jobs simultaneously
-- Background processing with session tracking
-- Ranked results with top 5 recommendations
-- Progress monitoring via session API
+### ⚡ Job Matching
+- **Single Match**: Detailed 6-factor weighted scoring
+- **Bulk Match** (NEW): Process up to 50 jobs simultaneously with background processing
+- Context-aware skill gap analysis
+- AI-generated recommendations
 
-#### 📄 **Advanced PDF Extraction**
-- Hybrid approach: pypdf + pdfminer.six
-- Quality assessment (0-100 score)
-- Automatic fallback strategies
-- Noise removal and text cleaning
-- Support for text-based and complex PDFs
+### 🔒 Enterprise Security
+- Redis-based distributed rate limiting
+- JWT authentication with secure expiry
+- bcrypt password hashing
+- Configurable per-endpoint limits
 
-#### 📊 **Production Monitoring**
+### 📈 Production Monitoring
 - Structured JSON logging
 - Prometheus metrics instrumentation
-- Grafana dashboards (pre-configured)
+- Pre-configured Grafana dashboards
 - Request tracking with unique IDs
-- Performance metrics (latency, throughput)
-
-#### 🔒 **Security & Rate Limiting**
-- Redis-based distributed rate limiting
-- Per-endpoint configurable limits
-- Graceful fallback when Redis unavailable
-- JWT authentication with token expiry
-- Secure password hashing (bcrypt)
-
-#### 📈 **ATS Score Analysis**
-- 4-factor scoring:
-  - Format Score (25%)
-  - Keyword Score (25%)
-  - Structure Score (25%)
-  - Completeness Score (25%)
-- Detailed issues and recommendations
-- Keyword density analysis
-- Section completeness checks
 
 ---
 
