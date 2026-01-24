@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
@@ -25,24 +25,7 @@ export const BulkMatchingPage = () => {
   const [polling, setPolling] = useState(false);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const loadData = async () => {
-      await fetchResumes();
-    };
-    loadData();
-  }, []);
-
-  useEffect(() => {
-    let interval;
-    if (session && session.status === 'processing' && polling) {
-      interval = setInterval(() => checkSessionStatus(), 2000);
-    }
-    return () => {
-      if (interval) clearInterval(interval);
-    };
-  }, [session, polling]);
-
-  const fetchResumes = async () => {
+  const fetchResumes = useCallback(async () => {
     try {
       const response = await axios.get(`${API}/resumes`);
       const analyzed = response.data.filter(r => r.analysis_data);
@@ -53,7 +36,40 @@ export const BulkMatchingPage = () => {
     } catch (error) {
       toast.error('Failed to fetch resumes');
     }
-  };
+  }, [selectedResume]);
+
+  const checkSessionStatus = useCallback(async () => {
+    if (!session) return;
+
+    try {
+      const response = await axios.get(`${API}/jobs/bulk-match/${session.session_id}`);
+      setSession(response.data);
+
+      if (response.data.status === 'completed') {
+        setPolling(false);
+        toast.success(`Bulk matching complete! Matched ${response.data.total_jobs} jobs`);
+      } else if (response.data.status === 'failed') {
+        setPolling(false);
+        toast.error('Bulk matching failed. Please try again.');
+      }
+    } catch (error) {
+      console.error('Failed to check session status:', error);
+    }
+  }, [session]);
+
+  useEffect(() => {
+    fetchResumes();
+  }, [fetchResumes]);
+
+  useEffect(() => {
+    let interval;
+    if (session && session.status === 'processing' && polling) {
+      interval = setInterval(() => checkSessionStatus(), 2000);
+    }
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [session, polling, checkSessionStatus]);
 
   const handleStartBulkMatch = async () => {
     if (!selectedResume) {
