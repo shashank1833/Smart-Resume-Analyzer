@@ -299,6 +299,14 @@ export const Dashboard = () => {
                             View Analysis
                           </Button>
                           <Button
+                            variant="outline"
+                            onClick={() => navigate(`/versions/${resume.id}`)}
+                            className="gap-1"
+                          >
+                            <GitBranch className="w-4 h-4" />
+                            Versions
+                          </Button>
+                          <Button
                             onClick={() => navigate(`/jobs?resume=${resume.id}`)}
                             data-testid={`find-jobs-btn-${resume.id}`}
                           >
