@@ -17,6 +17,11 @@ from emergentintegrations.llm.chat import LlmChat, UserMessage
 import json
 import requests
 import asyncio
+import pydantic
+from bson import ObjectId
+
+# Fix MongoDB ObjectId JSON serialization globally
+pydantic.json.ENCODERS_BY_TYPE[ObjectId] = str
 
 # Import new middleware and services
 from middleware.logging_middleware import RequestLoggingMiddleware, setup_structured_logging
