@@ -56,6 +56,30 @@ function App() {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/analytics"
+              element={
+                <ProtectedRoute>
+                  <AnalyticsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/versions/:id"
+              element={
+                <ProtectedRoute>
+                  <VersionControlPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/bulk-match"
+              element={
+                <ProtectedRoute>
+                  <BulkMatchingPage />
+                </ProtectedRoute>
+              }
+            />
           </Routes>
           <Toaster />
         </div>
