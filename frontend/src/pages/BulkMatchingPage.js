@@ -26,13 +26,16 @@ export const BulkMatchingPage = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetchResumes();
+    const loadData = async () => {
+      await fetchResumes();
+    };
+    loadData();
   }, []);
 
   useEffect(() => {
     let interval;
     if (session && session.status === 'processing' && polling) {
-      interval = setInterval(checkSessionStatus, 2000);
+      interval = setInterval(() => checkSessionStatus(), 2000);
     }
     return () => {
       if (interval) clearInterval(interval);
