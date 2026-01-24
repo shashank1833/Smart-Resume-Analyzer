@@ -30,7 +30,7 @@
 
 #### Frontend (.env)
 ```bash
-✅ REACT_APP_BACKEND_URL=https://resume-pipeline-1.preview.emergentagent.com
+✅ REACT_APP_BACKEND_URL=https://your-production-domain.com
 ✅ WDS_SOCKET_PORT=443
 ✅ ENABLE_HEALTH_CHECK=false
 ```
@@ -309,7 +309,7 @@ spec:
 | **Frontend Build** | ✅ Ready | Production bundle created |
 | **Database** | ✅ Ready | MongoDB connected |
 | **Authentication** | ✅ Ready | JWT auth working |
-| **AI Integration** | ✅ Ready | Emergent LLM key valid |
+| **AI Integration** | ✅ Ready | LLM API key valid |
 | **Monitoring** | ✅ Ready | Metrics exposed |
 | **Rate Limiting** | ⚠️ Fallback | Works without Redis |
 | **Logging** | ✅ Ready | Structured JSON logs |
