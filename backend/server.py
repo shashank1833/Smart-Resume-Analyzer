@@ -668,122 +668,114 @@ async def match_job(resume_id: str, job_data: JobMatchRequest, current_user: Use
     if not resume_dict.get('analysis_data'):
         raise HTTPException(status_code=400, detail="Resume not analyzed yet. Please analyze first.")
     
-    analysis = resume_dict['analysis_data']
-    job_data_dict = job_data.model_dump()
-    
-    # Extract all skills from resume
-    resume_skills = set()
-    resume_skills.update([s.lower() for s in analysis.get('technical_skills', [])])
-    resume_skills.update([s.lower() for s in analysis.get('soft_skills', [])])
-    resume_skills.update([s.lower() for s in analysis.get('tools_and_frameworks', [])])
-    
-    # Extract job required skills
-    job_skills = set([s.lower() for s in job_data_dict.get('job_required_skills', [])])
-    
-    # Calculate matches and gaps
-    matched_skills = list(resume_skills.intersection(job_skills))
-    skill_gaps = list(job_skills - resume_skills)
-    
-    # Calculate match score based on skill overlap
-    if len(job_skills) > 0:
-        skill_match_percentage = (len(matched_skills) / len(job_skills)) * 100
-    else:
-        skill_match_percentage = 50  # Default if no specific skills listed
-    
-    # Adjust score based on experience
-    years_exp = analysis.get('years_of_experience', 0)
-    experience_bonus = min(years_exp * 2, 15)  # Up to 15% bonus
-    
-    # Calculate final match score
-    base_score = skill_match_percentage
-    final_match_score = min(base_score + experience_bonus, 100)
-    
-    # Use AI to generate detailed recommendations and skill priorities
-    chat = LlmChat(
-        api_key=EMERGENT_LLM_KEY,
-        session_id=f"job_match_{resume_id}",
-        system_message="You are an expert career advisor analyzing job matches."
-    ).with_model("openai", "gpt-5.2")
-    
-    prompt = f"""Analyze this resume vs job match and provide detailed insights in JSON format:
-
-Resume Analysis:
-{json.dumps(analysis)}
-
-Job Details:
-{json.dumps(job_data_dict)}
-
-Matched Skills: {matched_skills}
-Missing Skills: {skill_gaps}
-Match Score: {final_match_score:.1f}%
-
-Provide the following in valid JSON format:
-- recommendations: List of 5-7 specific actionable recommendations to improve candidacy
-- ats_tips: List of 5 specific ATS optimization tips for this job application
-- skill_gap_details: Array of objects for EACH missing skill with:
-  {{
-    "skill": "skill name",
-    "priority": "mandatory" or "recommended" or "optional",
-    "reason": "why this skill matters for the role",
-    "learning_resources": "brief suggestion on how to learn it"
-  }}
-
-Return ONLY valid JSON."""
-    
-    user_message = UserMessage(text=prompt)
-    response = await chat.send_message(user_message)
-    
     try:
-        ai_insights = json.loads(response)
+        analysis = resume_dict['analysis_data']
+        job_data_dict = job_data.model_dump()
+        
+        # Use advanced matching algorithm
+        match_result = job_matcher.calculate_role_weighted_score(
+            resume_analysis=analysis,
+            job_data=job_data_dict,
+            resume_text=resume_dict['raw_text']
+        )
+        
+        # Extract all skills from resume (for backward compatibility)
+        resume_skills = set()
+        resume_skills.update([s.lower() for s in analysis.get('technical_skills', [])])
+        resume_skills.update([s.lower() for s in analysis.get('soft_skills', [])])
+        resume_skills.update([s.lower() for s in analysis.get('tools_and_frameworks', [])])
+        
+        # Extract job required skills
+        job_skills = set([s.lower() for s in job_data_dict.get('job_required_skills', [])])
+        
+        # Calculate matches and gaps
+        matched_skills = list(resume_skills.intersection(job_skills))
+        skill_gaps = list(job_skills - resume_skills)
         
         # Use the detailed ATS score from resume analysis if available
         base_ats_score = 75
         if analysis.get('ats_analysis'):
             base_ats_score = analysis['ats_analysis']['overall_score']
         
-        job_match = JobMatch(
-            user_id=current_user.id,
-            resume_id=resume_id,
-            job_data=job_data_dict,
-            match_score=round(final_match_score, 1),
-            skill_gaps=skill_gaps,
-            matched_skills=matched_skills,
-            recommendations=ai_insights.get('recommendations', []),
-            ats_score=base_ats_score,
-            ats_tips=ai_insights.get('ats_tips', [])
-        )
+        # Generate ATS tips using AI
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=f"job_match_{resume_id}_{job_data_dict.get('job_id', 'unknown')}",
+            system_message="You are an expert career advisor analyzing job matches."
+        ).with_model("openai", "gpt-5.2")
         
-        match_dict = job_match.model_dump()
-        match_dict['created_at'] = match_dict['created_at'].isoformat()
-        match_dict['skill_gap_details'] = ai_insights.get('skill_gap_details', [])
+        prompt = f"""Generate 5 specific ATS optimization tips for this job application.
+
+Job Title: {job_data_dict.get('job_title')}
+Job Description: {job_data_dict.get('job_description')[:500]}
+Match Score: {match_result['overall_score']:.1f}%
+Missing Skills: {', '.join(match_result['critical_gaps'][:5])}
+
+Provide actionable ATS tips as a JSON array of strings."""
         
-        await db.job_matches.insert_one(match_dict)
+        user_message = UserMessage(text=prompt)
+        ats_response = await chat.send_message(user_message)
         
-        return job_match
-    except Exception as e:
-        # Fallback if AI parsing fails
-        job_match = JobMatch(
-            user_id=current_user.id,
-            resume_id=resume_id,
-            job_data=job_data_dict,
-            match_score=round(final_match_score, 1),
-            skill_gaps=skill_gaps,
-            matched_skills=matched_skills,
-            recommendations=[
-                f"Learn the missing skills: {', '.join(skill_gaps[:3])}",
-                "Highlight your matching skills prominently in your resume",
-                "Add quantifiable achievements related to this role",
-                "Tailor your resume summary to match job requirements",
-                "Get certifications in key areas mentioned in the job description"
-            ],
-            ats_score=base_ats_score if analysis.get('ats_analysis') else 75,
-            ats_tips=[
+        try:
+            ats_tips = json.loads(ats_response)
+            if not isinstance(ats_tips, list):
+                ats_tips = [
+                    "Use exact keywords from the job description",
+                    "Match your job titles to the posting when possible",
+                    "Include relevant metrics and achievements",
+                    "Format dates consistently (MM/YYYY)",
+                    "Save resume as 'FirstName_LastName_Resume.pdf'"
+                ]
+        except:
+            ats_tips = [
                 "Use exact keywords from the job description",
                 "Match your job titles to the posting when possible",
                 "Include relevant metrics and achievements",
                 "Format dates consistently (MM/YYYY)",
                 "Save resume as 'FirstName_LastName_Resume.pdf'"
             ]
+        
+        job_match = JobMatch(
+            user_id=current_user.id,
+            resume_id=resume_id,
+            job_data=job_data_dict,
+            match_score=round(match_result['overall_score'], 1),
+            skill_gaps=skill_gaps,
+            matched_skills=matched_skills,
+            recommendations=match_result['recommendations'],
+            ats_score=base_ats_score,
+            ats_tips=ats_tips
+        )
+        
+        match_dict = job_match.model_dump()
+        match_dict['created_at'] = match_dict['created_at'].isoformat()
+        match_dict['role_weighted_breakdown'] = match_result['breakdown']
+        match_dict['critical_gaps_detailed'] = match_result['critical_gaps']
+        
+        await db.job_matches.insert_one(match_dict)
+        
+        # Record metrics
+        JOB_MATCHES.labels(status='success').inc()
+        MATCH_SCORE_DISTRIBUTION.observe(match_result['overall_score'])
+        
+        return job_match
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        JOB_MATCHES.labels(status='failed').inc()
+        logger.error(f"Job matching failed: {str(e)}", exc_info=True)
+        # Fallback to basic matching
+        job_match = JobMatch(
+            user_id=current_user.id,
+            resume_id=resume_id,
+            job_data=job_data_dict,
+            match_score=50.0,
+            skill_gaps=[],
+            matched_skills=[],
+            recommendations=["Error occurred during matching. Please try again."],
+            ats_score=base_ats_score if analysis.get('ats_analysis') else 75,
+            ats_tips=[]
         )
         
         match_dict = job_match.model_dump()
