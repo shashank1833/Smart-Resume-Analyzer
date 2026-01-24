@@ -806,6 +806,352 @@ async def get_matches(resume_id: str, current_user: User = Depends(verify_token)
     
     return matches
 
+# ==================== VERSION CONTROL ENDPOINTS ====================
+
+@api_router.get("/resumes/{resume_id}/versions")
+async def get_resume_versions(resume_id: str, current_user: User = Depends(verify_token)):
+    """Get all versions of a resume"""
+    versions = await version_control.get_version_history(resume_id, current_user.id)
+    return {"versions": versions, "count": len(versions)}
+
+@api_router.get("/resumes/versions/{version_id}")
+async def get_resume_version(version_id: str, current_user: User = Depends(verify_token)):
+    """Get a specific version"""
+    version = await version_control.get_version(version_id, current_user.id)
+    if not version:
+        raise HTTPException(status_code=404, detail="Version not found")
+    return version
+
+@api_router.post("/resumes/versions/compare")
+async def compare_resume_versions(
+    version1_id: str,
+    version2_id: str,
+    current_user: User = Depends(verify_token)
+):
+    """Compare two resume versions"""
+    comparison = await version_control.compare_versions(
+        version1_id,
+        version2_id,
+        current_user.id
+    )
+    
+    if not comparison:
+        raise HTTPException(status_code=404, detail="One or both versions not found")
+    
+    return comparison
+
+@api_router.post("/resumes/{resume_id}/update")
+async def update_resume_version(
+    resume_id: str,
+    file: UploadFile = File(...),
+    current_user: User = Depends(verify_token)
+):
+    """Upload a new version of an existing resume"""
+    
+    if not file.filename.endswith('.pdf'):
+        raise HTTPException(status_code=400, detail="Only PDF files are supported")
+    
+    # Check if resume exists
+    existing_resume = await db.resumes.find_one(
+        {"id": resume_id, "user_id": current_user.id},
+        {"_id": 0}
+    )
+    
+    if not existing_resume:
+        raise HTTPException(status_code=404, detail="Resume not found")
+    
+    contents = await file.read()
+    
+    try:
+        # Extract text
+        extraction_result = pdf_extractor.extract_text_hybrid(contents)
+        text = extraction_result['text']
+        
+        if not text or len(text) < 50:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Failed to extract meaningful text from PDF"
+            )
+        
+        # Update resume
+        current_version = existing_resume.get('current_version', 1) + 1
+        
+        await db.resumes.update_one(
+            {"id": resume_id},
+            {
+                "$set": {
+                    "raw_text": text,
+                    "filename": file.filename,
+                    "upload_date": datetime.now(timezone.utc).isoformat(),
+                    "current_version": current_version,
+                    "extraction_metadata": extraction_result,
+                    "analysis_data": None  # Reset analysis for new version
+                }
+            }
+        )
+        
+        # Create new version
+        await version_control.create_version(
+            resume_id=resume_id,
+            user_id=current_user.id,
+            filename=file.filename,
+            raw_text=text,
+            analysis_data=None
+        )
+        
+        # Get updated resume
+        updated_resume = await db.resumes.find_one(
+            {"id": resume_id},
+            {"_id": 0}
+        )
+        
+        if isinstance(updated_resume['upload_date'], str):
+            updated_resume['upload_date'] = datetime.fromisoformat(updated_resume['upload_date'])
+        
+        return Resume(**updated_resume)
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Resume update failed: {str(e)}", exc_info=True)
+        raise HTTPException(status_code=400, detail=f"Failed to update resume: {str(e)}")
+
+# ==================== BULK MATCHING ENDPOINTS ====================
+
+class BulkMatchRequest(BaseModel):
+    resume_id: str
+    job_query: str
+    num_jobs: int = Field(default=20, le=50)  # Max 50 jobs
+
+@api_router.post("/jobs/bulk-match")
+async def bulk_match_jobs(
+    request: BulkMatchRequest,
+    background_tasks: BackgroundTasks,
+    current_user: User = Depends(verify_token)
+):
+    """Match a resume against multiple jobs at once"""
+    
+    # Verify resume exists
+    resume_dict = await db.resumes.find_one(
+        {"id": request.resume_id, "user_id": current_user.id},
+        {"_id": 0}
+    )
+    
+    if not resume_dict:
+        raise HTTPException(status_code=404, detail="Resume not found")
+    
+    if not resume_dict.get('analysis_data'):
+        raise HTTPException(
+            status_code=400,
+            detail="Resume must be analyzed before bulk matching"
+        )
+    
+    try:
+        # Search for jobs
+        jobs_response = await search_jobs_internal(request.job_query, request.num_jobs // 10)
+        jobs = jobs_response.get('data', [])
+        
+        if not jobs:
+            raise HTTPException(status_code=404, detail="No jobs found for query")
+        
+        # Limit to requested number
+        jobs = jobs[:request.num_jobs]
+        
+        # Create bulk match session
+        session_id = str(uuid.uuid4())
+        session_doc = {
+            'id': session_id,
+            'user_id': current_user.id,
+            'resume_id': request.resume_id,
+            'total_jobs': len(jobs),
+            'status': 'processing',
+            'matches': [],
+            'top_matches': [],
+            'created_at': datetime.now(timezone.utc).isoformat()
+        }
+        
+        await db.bulk_match_sessions.insert_one(session_doc)
+        
+        # Process matches in background
+        background_tasks.add_task(
+            process_bulk_matches,
+            session_id,
+            request.resume_id,
+            current_user.id,
+            resume_dict,
+            jobs
+        )
+        
+        BULK_MATCHES.labels(status='started').inc()
+        
+        return {
+            "session_id": session_id,
+            "status": "processing",
+            "total_jobs": len(jobs),
+            "message": "Bulk matching started. Use session_id to check progress."
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Bulk match failed: {str(e)}", exc_info=True)
+        raise HTTPException(status_code=500, detail=f"Bulk matching failed: {str(e)}")
+
+@api_router.get("/jobs/bulk-match/{session_id}")
+async def get_bulk_match_status(session_id: str, current_user: User = Depends(verify_token)):
+    """Get bulk match session status and results"""
+    
+    session = await db.bulk_match_sessions.find_one(
+        {"id": session_id, "user_id": current_user.id},
+        {"_id": 0}
+    )
+    
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    
+    return session
+
+async def process_bulk_matches(
+    session_id: str,
+    resume_id: str,
+    user_id: str,
+    resume_dict: Dict,
+    jobs: List[Dict]
+):
+    """Background task to process bulk matches"""
+    
+    try:
+        analysis = resume_dict['analysis_data']
+        matches = []
+        
+        for job in jobs:
+            try:
+                # Use advanced matching algorithm
+                match_result = job_matcher.calculate_role_weighted_score(
+                    resume_analysis=analysis,
+                    job_data=job,
+                    resume_text=resume_dict['raw_text']
+                )
+                
+                # Create match record
+                job_match = {
+                    'id': str(uuid.uuid4()),
+                    'user_id': user_id,
+                    'resume_id': resume_id,
+                    'job_data': job,
+                    'match_score': match_result['overall_score'],
+                    'role_weighted_score': match_result['overall_score'],
+                    'skill_gaps': match_result['critical_gaps'],
+                    'matched_skills': [],
+                    'recommendations': match_result['recommendations'],
+                    'ats_score': analysis.get('ats_analysis', {}).get('overall_score', 75),
+                    'ats_tips': [],
+                    'created_at': datetime.now(timezone.utc).isoformat(),
+                    'breakdown': match_result['breakdown']
+                }
+                
+                # Save match
+                await db.job_matches.insert_one(job_match)
+                matches.append(job_match['id'])
+                
+                # Record metric
+                MATCH_SCORE_DISTRIBUTION.observe(match_result['overall_score'])
+                
+            except Exception as e:
+                logger.error(f"Failed to match job {job.get('job_id')}: {str(e)}")
+                continue
+        
+        # Sort matches by score and get top 5
+        all_matches = await db.job_matches.find(
+            {"id": {"$in": matches}},
+            {"_id": 0}
+        ).sort("match_score", -1).to_list(100)
+        
+        top_matches = []
+        for match in all_matches[:5]:
+            top_matches.append({
+                'job_title': match['job_data'].get('job_title'),
+                'employer': match['job_data'].get('employer_name'),
+                'match_score': match['match_score'],
+                'match_id': match['id']
+            })
+        
+        # Update session
+        await db.bulk_match_sessions.update_one(
+            {"id": session_id},
+            {
+                "$set": {
+                    "status": "completed",
+                    "matches": matches,
+                    "top_matches": top_matches
+                }
+            }
+        )
+        
+        BULK_MATCHES.labels(status='completed').inc()
+        JOB_MATCHES.labels(status='success').inc()
+        
+        logger.info(f"Bulk match completed: {len(matches)} matches for session {session_id}")
+        
+    except Exception as e:
+        logger.error(f"Bulk match processing failed: {str(e)}", exc_info=True)
+        await db.bulk_match_sessions.update_one(
+            {"id": session_id},
+            {"$set": {"status": "failed", "error": str(e)}}
+        )
+        BULK_MATCHES.labels(status='failed').inc()
+
+async def search_jobs_internal(query: str, num_pages: int = 1):
+    """Internal job search function"""
+    if not JSEARCH_API_KEY or JSEARCH_API_KEY == "your-jsearch-api-key-here":
+        return {
+            "data": [
+                {
+                    "job_id": f"mock_{i}",
+                    "job_title": ["Senior Software Engineer", "Full Stack Developer", "Data Scientist", "DevOps Engineer", "Product Manager"][i % 5],
+                    "employer_name": f"Tech Company {i}",
+                    "job_description": f"Looking for experienced professional with relevant skills. {i*2}+ years experience required.",
+                    "job_required_skills": ["Python", "React", "AWS", "Docker", "PostgreSQL", "Kubernetes", "TypeScript"],
+                    "job_city": ["San Francisco", "Remote", "New York", "Seattle", "Austin"][i % 5],
+                    "job_country": "US"
+                }
+                for i in range(20)
+            ]
+        }
+    
+    try:
+        url = "https://jsearch.p.rapidapi.com/search"
+        headers = {
+            "X-RapidAPI-Key": JSEARCH_API_KEY,
+            "X-RapidAPI-Host": "jsearch.p.rapidapi.com"
+        }
+        params = {
+            "query": query,
+            "num_pages": num_pages
+        }
+        response = requests.get(url, headers=headers, params=params, timeout=10)
+        response.raise_for_status()
+        return response.json()
+    except Exception as e:
+        logger.error(f"Job search failed: {str(e)}")
+        return {"data": []}
+
+# ==================== HEALTH & METRICS ENDPOINTS ====================
+
+@api_router.get("/health")
+async def health_check():
+    """Health check endpoint"""
+    return {
+        "status": "healthy",
+        "version": "2.0.0",
+        "timestamp": datetime.now(timezone.utc).isoformat()
+    }
+
+@app.get("/metrics")
+async def metrics():
+    """Prometheus metrics endpoint"""
+    return metrics_endpoint()
+
 app.include_router(api_router)
 
 app.add_middleware(
