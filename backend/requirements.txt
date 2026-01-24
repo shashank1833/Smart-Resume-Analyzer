@@ -84,8 +84,14 @@ Pygments==2.19.2
 PyJWT==2.10.1
 pymongo==4.5.0
 pyparsing==3.3.1
-PyPDF2==3.0.1
+pypdf==5.1.0
+pdfminer.six==20231228
 pytest==9.0.2
+redis==5.2.1
+prometheus-client==0.21.0
+sendgrid==6.11.0
+slowapi==0.1.9
+difflib
 python-dateutil==2.9.0.post0
 python-dotenv==1.2.1
 python-jose==3.5.0
