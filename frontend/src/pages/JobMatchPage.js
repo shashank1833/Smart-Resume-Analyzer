@@ -18,7 +18,10 @@ export const JobMatchPage = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchMatch();
+    const loadMatch = async () => {
+      await fetchMatch();
+    };
+    loadMatch();
   }, [id]);
 
   const fetchMatch = async () => {
