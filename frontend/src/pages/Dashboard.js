@@ -188,6 +188,45 @@ export const Dashboard = () => {
           </Card>
         </div>
 
+        {/* Quick Actions - New Features */}
+        <div className="grid md:grid-cols-3 gap-6 mb-8">
+          <Card className="hover:shadow-lg transition-all cursor-pointer border-2 border-primary/20 hover:border-primary" onClick={() => navigate('/analytics')}>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <BarChart3 className="w-5 h-5 text-primary" />
+                Portfolio Analytics
+              </CardTitle>
+              <CardDescription>
+                Visualize your resume performance with charts and insights
+              </CardDescription>
+            </CardHeader>
+          </Card>
+
+          <Card className="hover:shadow-lg transition-all cursor-pointer border-2 border-purple-200 hover:border-purple-500" onClick={() => resumes.length > 0 && navigate(`/versions/${resumes[0].id}`)}>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <GitBranch className="w-5 h-5 text-purple-600" />
+                Version Control
+              </CardTitle>
+              <CardDescription>
+                Track changes and compare different resume versions
+              </CardDescription>
+            </CardHeader>
+          </Card>
+
+          <Card className="hover:shadow-lg transition-all cursor-pointer border-2 border-yellow-200 hover:border-yellow-500" onClick={() => navigate('/bulk-match')}>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <Zap className="w-5 h-5 text-yellow-600" />
+                Bulk Job Matching
+              </CardTitle>
+              <CardDescription>
+                Match your resume against multiple jobs at once
+              </CardDescription>
+            </CardHeader>
+          </Card>
+        </div>
+
         <Card className="mb-8">
           <CardHeader>
             <CardTitle className="font-heading">Upload Resume</CardTitle>
