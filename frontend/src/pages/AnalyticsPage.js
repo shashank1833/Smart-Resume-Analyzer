@@ -1,0 +1,508 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
+import { Button } from '../components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
+import { 
+  LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, 
+  XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, 
+  RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar,
+  Area, AreaChart
+} from 'recharts';
+import { 
+  TrendingUp, Award, Target, Calendar, BarChart3, 
+  ArrowLeft, Star, Zap, Users, Clock, Activity
+} from 'lucide-react';
+import { toast } from 'sonner';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+const COLORS = ['#6366f1', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#3b82f6'];
+
+export const AnalyticsPage = () => {
+  const [resumes, setResumes] = useState([]);
+  const [matches, setMatches] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    fetchAnalyticsData();
+  }, []);
+
+  const fetchAnalyticsData = async () => {
+    try {
+      const [resumesRes] = await Promise.all([
+        axios.get(`${API}/resumes`)
+      ]);
+      
+      setResumes(resumesRes.data);
+
+      // Fetch all matches for all resumes
+      const allMatches = [];
+      for (const resume of resumesRes.data) {
+        try {
+          const matchesRes = await axios.get(`${API}/matches/${resume.id}`);
+          allMatches.push(...matchesRes.data);
+        } catch (err) {
+          // Skip if no matches found
+        }
+      }
+      setMatches(allMatches);
+      
+    } catch (error) {
+      toast.error('Failed to load analytics data');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Calculate analytics metrics
+  const getATSTimeline = () => {
+    const analyzed = resumes.filter(r => r.analysis_data?.ats_analysis);
+    return analyzed.map(r => ({
+      name: r.filename.slice(0, 15) + '...',
+      score: r.analysis_data.ats_analysis.overall_score,
+      format: r.analysis_data.ats_analysis.format_score,
+      keywords: r.analysis_data.ats_analysis.keyword_score,
+      structure: r.analysis_data.ats_analysis.structure_score,
+      completeness: r.analysis_data.ats_analysis.completeness_score,
+      date: new Date(r.upload_date).toLocaleDateString()
+    }));
+  };
+
+  const getSkillDensity = () => {
+    const allSkills = {};
+    resumes.forEach(r => {
+      if (r.analysis_data) {
+        const skills = [
+          ...(r.analysis_data.technical_skills || []),
+          ...(r.analysis_data.tools_and_frameworks || [])
+        ];
+        skills.forEach(skill => {
+          allSkills[skill] = (allSkills[skill] || 0) + 1;
+        });
+      }
+    });
+
+    return Object.entries(allSkills)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 10)
+      .map(([name, count]) => ({ name, count }));
+  };
+
+  const getMatchScoreDistribution = () => {
+    const distribution = {
+      'Excellent (90-100)': 0,
+      'Great (80-89)': 0,
+      'Good (70-79)': 0,
+      'Fair (60-69)': 0,
+      'Poor (0-59)': 0
+    };
+
+    matches.forEach(match => {
+      const score = match.match_score;
+      if (score >= 90) distribution['Excellent (90-100)']++;
+      else if (score >= 80) distribution['Great (80-89)']++;
+      else if (score >= 70) distribution['Good (70-79)']++;
+      else if (score >= 60) distribution['Fair (60-69)']++;
+      else distribution['Poor (0-59)']++;
+    });
+
+    return Object.entries(distribution).map(([name, value]) => ({ name, value }));
+  };
+
+  const getStrengthsWeaknesses = () => {
+    if (resumes.length === 0) return { strengths: [], weaknesses: [] };
+
+    const latestResume = resumes
+      .filter(r => r.analysis_data?.ats_analysis)
+      .sort((a, b) => new Date(b.upload_date) - new Date(a.upload_date))[0];
+
+    if (!latestResume) return { strengths: [], weaknesses: [] };
+
+    const ats = latestResume.analysis_data.ats_analysis;
+    const scores = {
+      'Format': ats.format_score,
+      'Keywords': ats.keyword_score,
+      'Structure': ats.structure_score,
+      'Completeness': ats.completeness_score
+    };
+
+    return Object.entries(scores).map(([category, score]) => ({
+      category,
+      score,
+      fullMark: 25
+    }));
+  };
+
+  const getAverageMatchScore = () => {
+    if (matches.length === 0) return 0;
+    return (matches.reduce((sum, m) => sum + m.match_score, 0) / matches.length).toFixed(1);
+  };
+
+  const getBestMatch = () => {
+    if (matches.length === 0) return null;
+    return matches.reduce((best, m) => m.match_score > best.match_score ? m : best);
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-primary mx-auto"></div>
+          <p className="text-muted-foreground">Loading analytics...</p>
+        </div>
+      </div>
+    );
+  }
+
+  const atsTimeline = getATSTimeline();
+  const skillDensity = getSkillDensity();
+  const matchDistribution = getMatchScoreDistribution();
+  const strengthsWeaknesses = getStrengthsWeaknesses();
+  const avgMatchScore = getAverageMatchScore();
+  const bestMatch = getBestMatch();
+
+  return (
+    <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-indigo-50 via-white to-violet-50">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="mb-8">
+          <Button
+            variant="ghost"
+            onClick={() => navigate('/dashboard')}
+            className="mb-4"
+          >
+            <ArrowLeft className="mr-2 w-4 h-4" />
+            Back to Dashboard
+          </Button>
+          
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-12 h-12 bg-gradient-to-br from-primary to-accent rounded-xl flex items-center justify-center">
+              <BarChart3 className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <h1 className="text-4xl font-heading font-bold text-foreground">Portfolio Analytics</h1>
+              <p className="text-muted-foreground">Comprehensive insights into your resume performance</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Key Metrics */}
+        <div className="grid md:grid-cols-4 gap-4 mb-8">
+          <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-blue-700 font-medium">Total Resumes</p>
+                  <p className="text-3xl font-bold text-blue-900">{resumes.length}</p>
+                </div>
+                <Target className="w-10 h-10 text-blue-500" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-green-700 font-medium">Avg Match Score</p>
+                  <p className="text-3xl font-bold text-green-900">{avgMatchScore}%</p>
+                </div>
+                <Star className="w-10 h-10 text-green-500" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-purple-700 font-medium">Job Matches</p>
+                  <p className="text-3xl font-bold text-purple-900">{matches.length}</p>
+                </div>
+                <Zap className="w-10 h-10 text-purple-500" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-orange-50 to-orange-100 border-orange-200">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-orange-700 font-medium">Analyzed</p>
+                  <p className="text-3xl font-bold text-orange-900">
+                    {resumes.filter(r => r.analysis_data).length}
+                  </p>
+                </div>
+                <Activity className="w-10 h-10 text-orange-500" />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Main Analytics */}
+        <Tabs defaultValue="ats-timeline" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="ats-timeline">ATS Timeline</TabsTrigger>
+            <TabsTrigger value="skills">Skills Analysis</TabsTrigger>
+            <TabsTrigger value="matches">Match Performance</TabsTrigger>
+            <TabsTrigger value="strengths">Strengths/Gaps</TabsTrigger>
+          </TabsList>
+
+          {/* ATS Timeline Chart */}
+          <TabsContent value="ats-timeline" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <TrendingUp className="w-5 h-5 text-primary" />
+                  ATS Score Timeline
+                </CardTitle>
+                <CardDescription>
+                  Track how your ATS scores evolve across different resume versions
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {atsTimeline.length > 0 ? (
+                  <ResponsiveContainer width="100%" height={400}>
+                    <AreaChart data={atsTimeline}>
+                      <defs>
+                        <linearGradient id="colorScore" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#6366f1" stopOpacity={0.8}/>
+                          <stop offset="95%" stopColor="#6366f1" stopOpacity={0}/>
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="date" />
+                      <YAxis domain={[0, 100]} />
+                      <Tooltip />
+                      <Legend />
+                      <Area 
+                        type="monotone" 
+                        dataKey="score" 
+                        stroke="#6366f1" 
+                        fillOpacity={1} 
+                        fill="url(#colorScore)" 
+                        name="Overall Score"
+                      />
+                      <Line type="monotone" dataKey="format" stroke="#10b981" name="Format" />
+                      <Line type="monotone" dataKey="keywords" stroke="#f59e0b" name="Keywords" />
+                      <Line type="monotone" dataKey="structure" stroke="#ec4899" name="Structure" />
+                      <Line type="monotone" dataKey="completeness" stroke="#8b5cf6" name="Completeness" />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="text-center py-12 text-muted-foreground">
+                    No analyzed resumes yet. Upload and analyze a resume to see timeline.
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Skills Density Chart */}
+          <TabsContent value="skills" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Award className="w-5 h-5 text-primary" />
+                  Top Skills Across Portfolio
+                </CardTitle>
+                <CardDescription>
+                  Most frequently mentioned skills in your resumes
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {skillDensity.length > 0 ? (
+                  <ResponsiveContainer width="100%" height={400}>
+                    <BarChart data={skillDensity} layout="vertical">
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis type="number" />
+                      <YAxis dataKey="name" type="category" width={120} />
+                      <Tooltip />
+                      <Bar dataKey="count" fill="#6366f1">
+                        {skillDensity.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="text-center py-12 text-muted-foreground">
+                    No skills data available. Analyze your resumes to see skill distribution.
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Match Score Distribution */}
+          <TabsContent value="matches" className="space-y-4">
+            <div className="grid md:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Target className="w-5 h-5 text-primary" />
+                    Match Score Distribution
+                  </CardTitle>
+                  <CardDescription>
+                    How your applications rank against job postings
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {matchDistribution.some(d => d.value > 0) ? (
+                    <ResponsiveContainer width="100%" height={300}>
+                      <PieChart>
+                        <Pie
+                          data={matchDistribution.filter(d => d.value > 0)}
+                          cx="50%"
+                          cy="50%"
+                          labelLine={false}
+                          label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                          outerRadius={100}
+                          fill="#8884d8"
+                          dataKey="value"
+                        >
+                          {matchDistribution.map((entry, index) => (
+                            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                          ))}
+                        </Pie>
+                        <Tooltip />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  ) : (
+                    <div className="text-center py-12 text-muted-foreground">
+                      No job matches yet. Match your resume with jobs to see distribution.
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Best Match Card */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Star className="w-5 h-5 text-yellow-500" />
+                    Best Match
+                  </CardTitle>
+                  <CardDescription>
+                    Your highest scoring job match
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {bestMatch ? (
+                    <div className="space-y-4">
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <h3 className="font-semibold text-lg">{bestMatch.job_data.job_title}</h3>
+                          <p className="text-sm text-muted-foreground">{bestMatch.job_data.employer_name}</p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            {bestMatch.job_data.job_city}, {bestMatch.job_data.job_country}
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-3xl font-bold text-green-600">
+                            {bestMatch.match_score}%
+                          </div>
+                          <p className="text-xs text-muted-foreground">Match Score</p>
+                        </div>
+                      </div>
+                      
+                      <div className="pt-4 border-t">
+                        <p className="text-sm font-medium mb-2">Matched Skills:</p>
+                        <div className="flex flex-wrap gap-2">
+                          {bestMatch.matched_skills.slice(0, 5).map(skill => (
+                            <span key={skill} className="text-xs px-2 py-1 bg-green-100 text-green-700 rounded">
+                              {skill}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                      
+                      <Button 
+                        className="w-full" 
+                        onClick={() => navigate('/jobs')}
+                      >
+                        View All Matches
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="text-center py-12 text-muted-foreground">
+                      No matches yet. Start matching your resume with jobs!
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* Strengths & Weaknesses Radar */}
+          <TabsContent value="strengths" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Users className="w-5 h-5 text-primary" />
+                  Resume Strength Analysis
+                </CardTitle>
+                <CardDescription>
+                  Radar chart showing your resume's performance across key ATS factors
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {strengthsWeaknesses.length > 0 ? (
+                  <div className="grid md:grid-cols-2 gap-8">
+                    <ResponsiveContainer width="100%" height={300}>
+                      <RadarChart data={strengthsWeaknesses}>
+                        <PolarGrid />
+                        <PolarAngleAxis dataKey="category" />
+                        <PolarRadiusAxis domain={[0, 25]} />
+                        <Radar name="Score" dataKey="score" stroke="#6366f1" fill="#6366f1" fillOpacity={0.6} />
+                        <Tooltip />
+                      </RadarChart>
+                    </ResponsiveContainer>
+
+                    <div className="space-y-4">
+                      <div>
+                        <h4 className="font-semibold text-green-700 mb-2">Strengths</h4>
+                        <div className="space-y-2">
+                          {strengthsWeaknesses
+                            .filter(s => s.score >= 20)
+                            .map(s => (
+                              <div key={s.category} className="flex items-center justify-between p-2 bg-green-50 rounded">
+                                <span className="text-sm">{s.category}</span>
+                                <span className="font-bold text-green-700">{s.score}/25</span>
+                              </div>
+                            ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <h4 className="font-semibold text-orange-700 mb-2">Areas to Improve</h4>
+                        <div className="space-y-2">
+                          {strengthsWeaknesses
+                            .filter(s => s.score < 20)
+                            .map(s => (
+                              <div key={s.category} className="flex items-center justify-between p-2 bg-orange-50 rounded">
+                                <span className="text-sm">{s.category}</span>
+                                <span className="font-bold text-orange-700">{s.score}/25</span>
+                              </div>
+                            ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center py-12 text-muted-foreground">
+                    No data available. Analyze your resume to see strength analysis.
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+};
