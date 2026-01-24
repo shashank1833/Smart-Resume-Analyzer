@@ -1,0 +1,47 @@
+# Prometheus Configuration for AI Resume Screening System
+#
+# This configuration file should be deployed separately in your Kubernetes cluster
+# or on a monitoring server.
+#
+# Deploy with: kubectl apply -f prometheus-config.yaml
+# Or run locally: prometheus --config.file=prometheus.yml
+
+global:
+  scrape_interval: 15s      # Scrape targets every 15 seconds
+  evaluation_interval: 15s  # Evaluate rules every 15 seconds
+  external_labels:
+    cluster: 'ai-resume-screening'
+    environment: 'production'
+
+# Alerting configuration (optional)
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          # - alertmanager:9093  # Uncomment if using Alertmanager
+
+# Load rules once and periodically evaluate them
+rule_files:
+  # - "alert_rules.yml"
+
+# Scrape configurations
+scrape_configs:
+  # Backend API metrics
+  - job_name: 'resume-screening-backend'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['backend:8001']  # Update with your backend service name/IP
+    scrape_interval: 10s
+    scrape_timeout: 5s
+
+  # Prometheus self-monitoring
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+# Example remote write configuration (for long-term storage)
+# remote_write:
+#   - url: "https://your-remote-storage-endpoint/api/v1/write"
+#     basic_auth:
+#       username: your_username
+#       password: your_password
