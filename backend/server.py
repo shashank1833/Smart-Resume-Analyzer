@@ -763,7 +763,12 @@ Provide actionable ATS tips as a JSON array of strings."""
         JOB_MATCHES.labels(status='success').inc()
         MATCH_SCORE_DISTRIBUTION.observe(match_result['overall_score'])
         
-        return job_match
+        # Return with additional fields
+        response = job_match.model_dump()
+        response['role_weighted_breakdown'] = match_result['breakdown']
+        response['critical_gaps_detailed'] = match_result['critical_gaps']
+        
+        return response
         
     except HTTPException:
         raise
