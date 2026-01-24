@@ -1,26 +1,59 @@
 # 🚀 AI Resume Screening System v2.0 - Enterprise Edition
 
-<img src="https://img.shields.io/badge/version-2.0.0-blue" alt="version" />
-<img src="https://img.shields.io/badge/status-production--ready-green" alt="status" />
-<img src="https://img.shields.io/badge/FastAPI-0.110-009688?logo=fastapi" alt="FastAPI" />
-<img src="https://img.shields.io/badge/React-19.0-61DAFB?logo=react" alt="React" />
-<img src="https://img.shields.io/badge/MongoDB-7.0-47A248?logo=mongodb" alt="MongoDB" />
+**Transform your resume into your competitive advantage**
 
-Production-grade AI-powered resume screening and job matching platform with enterprise features including version control, advanced matching algorithms, bulk processing, and comprehensive monitoring.
+<div align="center">
+
+![Version](https://img.shields.io/badge/version-2.0.0-blue)
+![Status](https://img.shields.io/badge/status-production--ready-green)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.110-009688?logo=fastapi)
+![React](https://img.shields.io/badge/React-19.0-61DAFB?logo=react)
+![MongoDB](https://img.shields.io/badge/MongoDB-7.0-47A248?logo=mongodb)
+
+</div>
 
 ---
 
-## 📋 Table of Contents
+## 🎯 What This Does
 
-- [Features](#-features)
-- [Architecture](#-architecture)
-- [Tech Stack](#-tech-stack)
-- [Installation](#-installation)
-- [API Documentation](#-api-documentation)
-- [Monitoring](#-monitoring)
-- [Database Schema](#-database-schema)
-- [Configuration](#-configuration)
-- [Deployment](#-deployment)
+An AI-powered platform that helps you:
+- **Optimize resumes** for Applicant Tracking Systems (ATS) with detailed scoring
+- **Match jobs intelligently** using advanced 6-factor weighted algorithms  
+- **Track resume evolution** with version control and comparison tools
+- **Visualize performance** through comprehensive analytics dashboards
+- **Scale efficiently** with bulk matching for up to 50 jobs at once
+
+Built for job seekers, career coaches, and recruiters who need production-grade tools.
+
+---
+
+## ⚡ Quick Start (5 minutes)
+
+```bash
+# 1. Clone and setup
+git clone <your-repo>
+cd ai-resume-screening
+
+# 2. Backend
+cd backend
+pip install -r requirements.txt
+cp .env.example .env  # Add your EMERGENT_LLM_KEY
+uvicorn server:app --host 0.0.0.0 --port 8001 --reload
+
+# 3. Frontend (new terminal)
+cd frontend
+yarn install
+yarn start
+
+# 4. Access
+# Frontend: http://localhost:3000
+# Backend API: http://localhost:8001
+# API Docs: http://localhost:8001/docs
+```
+
+**Need MongoDB?** `docker run -d -p 27017:27017 mongo:7.0`
+
+**Need Redis?** `docker run -d -p 6379:6379 redis:7.0` (optional for rate limiting)
 
 ---
 
