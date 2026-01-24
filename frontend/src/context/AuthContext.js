@@ -20,15 +20,24 @@ export const AuthProvider = ({ children }) => {
   const API = `${BACKEND_URL}/api`;
 
   useEffect(() => {
-    const storedToken = localStorage.getItem('token');
-    if (storedToken) {
-      setToken(storedToken);
-      axios.defaults.headers.common['Authorization'] = `Bearer ${storedToken}`;
-      fetchCurrentUser(storedToken);
+    const fetchCurrentUser = async () => {
+      try {
+        const response = await axios.get(`${API}/auth/me`);
+        setUser(response.data);
+      } catch (error) {
+        console.error('Not authenticated');
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (token) {
+      fetchCurrentUser();
     } else {
       setLoading(false);
     }
-  }, []);
+  }, [token]);
 
   const fetchCurrentUser = async (authToken) => {
     try {
