@@ -81,6 +81,8 @@ class Resume(BaseModel):
     upload_date: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     raw_text: str
     analysis_data: Optional[Dict[str, Any]] = None
+    current_version: int = Field(default=1)
+    extraction_metadata: Optional[Dict[str, Any]] = None
 
 class ATSScoreBreakdown(BaseModel):
     overall_score: float
