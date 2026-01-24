@@ -63,7 +63,7 @@ yarn start
 - **Advanced PDF Extraction**: Hybrid pypdf + pdfminer.six with quality assessment
 - **ATS Scoring**: 4-factor breakdown (Format 25%, Keywords 25%, Structure 25%, Completeness 25%)
 - **Skills Extraction**: Automatic identification of technical, soft skills, tools, and frameworks
-- **AI-Powered Insights**: GPT-5.2 analysis via Emergent LLM
+- **AI-Powered Insights**: GPT-5.2 analysis with advanced LLM integration
 
 ### 🔄 Version Control (NEW)
 - Track all resume changes automatically
@@ -119,7 +119,7 @@ yarn start
 **Key Components:**
 - **Frontend**: React 19 with Tailwind CSS, Recharts for analytics
 - **Backend**: FastAPI with async MongoDB (Motor), Redis caching
-- **AI**: GPT-5.2 via Emergent LLM for resume analysis
+- **AI**: GPT-5.2 for intelligent resume analysis
 - **Monitoring**: Prometheus metrics + Grafana dashboards
 - **Storage**: MongoDB for data, Redis for rate limiting
 
@@ -127,10 +127,10 @@ yarn start
 
 ## 🛠️ Tech Stack
 
-**Backend**: FastAPI 0.110, Motor (async MongoDB), Redis, Prometheus Client, emergentintegrations  
+**Backend**: FastAPI 0.110, Motor (async MongoDB), Redis, Prometheus Client, AI integrations  
 **Frontend**: React 19, Tailwind CSS 3.4, Recharts 3.6, Radix UI, Axios  
 **Database**: MongoDB 7.0, Redis 7.0  
-**AI**: GPT-5.2 (via Emergent LLM)  
+**AI**: GPT-5.2 with advanced LLM capabilities  
 **PDF**: pypdf 5.1 + pdfminer.six  
 **Monitoring**: Prometheus + Grafana
 
