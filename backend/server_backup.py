@@ -1,0 +1,760 @@
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, UploadFile, File, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from dotenv import load_dotenv
+from starlette.middleware.cors import CORSMiddleware
+from motor.motor_asyncio import AsyncIOMotorClient
+import os
+import logging
+from pathlib import Path
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
+from typing import List, Optional, Dict, Any
+import uuid
+from datetime import datetime, timezone, timedelta
+import bcrypt
+import jwt
+from PyPDF2 import PdfReader
+import io
+from emergentintegrations.llm.chat import LlmChat, UserMessage
+import json
+import requests
+
+ROOT_DIR = Path(__file__).parent
+load_dotenv(ROOT_DIR / '.env')
+
+mongo_url = os.environ['MONGO_URL']
+client = AsyncIOMotorClient(mongo_url)
+db = client[os.environ['DB_NAME']]
+
+JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key')
+JWT_ALGORITHM = 'HS256'
+JWT_EXPIRATION_HOURS = 24 * 7
+
+EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
+JSEARCH_API_KEY = os.environ.get('JSEARCH_API_KEY')
+
+app = FastAPI()
+api_router = APIRouter(prefix="/api")
+security = HTTPBearer()
+
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str
+    name: str
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+class User(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    email: str
+    name: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class TokenResponse(BaseModel):
+    token: str
+    user: User
+
+class Resume(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    filename: str
+    upload_date: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    raw_text: str
+    analysis_data: Optional[Dict[str, Any]] = None
+
+class ATSScoreBreakdown(BaseModel):
+    overall_score: float
+    format_score: float
+    keyword_score: float
+    structure_score: float
+    completeness_score: float
+    issues: List[str]
+    recommendations: List[str]
+
+class ResumeAnalysis(BaseModel):
+    technical_skills: List[str]
+    soft_skills: List[str]
+    certifications: List[str]
+    tools_and_frameworks: List[str]
+    years_of_experience: Optional[float]
+    education: List[Dict[str, str]]
+    domain_expertise: List[str]
+    summary: str
+    ats_analysis: Optional[ATSScoreBreakdown] = None
+
+class JobMatch(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    resume_id: str
+    job_data: Dict[str, Any]
+    match_score: float
+    skill_gaps: List[str]
+    matched_skills: List[str]
+    recommendations: List[str]
+    ats_score: float
+    ats_tips: List[str]
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+async def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    try:
+        token = credentials.credentials
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        user_id = payload.get('user_id')
+        if not user_id:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+        user = await db.users.find_one({"id": user_id}, {"_id": 0})
+        if not user:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
+        return User(**user)
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token expired")
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+
+@api_router.post("/auth/register", response_model=TokenResponse)
+async def register(user_data: UserCreate):
+    existing = await db.users.find_one({"email": user_data.email}, {"_id": 0})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    
+    password_hash = bcrypt.hashpw(user_data.password.encode('utf-8'), bcrypt.gensalt())
+    
+    user = User(email=user_data.email, name=user_data.name)
+    user_dict = user.model_dump()
+    user_dict['password_hash'] = password_hash.decode('utf-8')
+    user_dict['created_at'] = user_dict['created_at'].isoformat()
+    
+    await db.users.insert_one(user_dict)
+    
+    token_payload = {
+        'user_id': user.id,
+        'email': user.email,
+        'exp': datetime.now(timezone.utc) + timedelta(hours=JWT_EXPIRATION_HOURS)
+    }
+    token = jwt.encode(token_payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+    
+    return TokenResponse(token=token, user=user)
+
+@api_router.post("/auth/login", response_model=TokenResponse)
+async def login(credentials: UserLogin):
+    user_dict = await db.users.find_one({"email": credentials.email}, {"_id": 0})
+    if not user_dict:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    
+    if not bcrypt.checkpw(credentials.password.encode('utf-8'), user_dict['password_hash'].encode('utf-8')):
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    
+    if isinstance(user_dict['created_at'], str):
+        user_dict['created_at'] = datetime.fromisoformat(user_dict['created_at'])
+    
+    user = User(**user_dict)
+    
+    token_payload = {
+        'user_id': user.id,
+        'email': user.email,
+        'exp': datetime.now(timezone.utc) + timedelta(hours=JWT_EXPIRATION_HOURS)
+    }
+    token = jwt.encode(token_payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+    
+    return TokenResponse(token=token, user=user)
+
+@api_router.get("/auth/me", response_model=User)
+async def get_current_user(current_user: User = Depends(verify_token)):
+    return current_user
+
+@api_router.post("/resumes/upload", response_model=Resume)
+async def upload_resume(file: UploadFile = File(...), current_user: User = Depends(verify_token)):
+    if not file.filename.endswith('.pdf'):
+        raise HTTPException(status_code=400, detail="Only PDF files are supported")
+    
+    # Check if resume with same filename already exists
+    existing_resume = await db.resumes.find_one(
+        {"user_id": current_user.id, "filename": file.filename},
+        {"_id": 0}
+    )
+    
+    if existing_resume:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "message": "A resume with this filename already exists",
+                "existing_resume_id": existing_resume['id'],
+                "filename": file.filename
+            }
+        )
+    
+    contents = await file.read()
+    
+    try:
+        pdf_reader = PdfReader(io.BytesIO(contents))
+        text = ""
+        for page in pdf_reader.pages:
+            text += page.extract_text()
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Failed to parse PDF: {str(e)}")
+    
+    resume = Resume(
+        user_id=current_user.id,
+        filename=file.filename,
+        raw_text=text
+    )
+    
+    resume_dict = resume.model_dump()
+    resume_dict['upload_date'] = resume_dict['upload_date'].isoformat()
+    
+    await db.resumes.insert_one(resume_dict)
+    
+    return resume
+
+@api_router.post("/resumes/replace/{resume_id}")
+async def replace_resume(resume_id: str, file: UploadFile = File(...), current_user: User = Depends(verify_token)):
+    """Replace an existing resume"""
+    if not file.filename.endswith('.pdf'):
+        raise HTTPException(status_code=400, detail="Only PDF files are supported")
+    
+    # Check if the resume to replace exists
+    existing = await db.resumes.find_one(
+        {"id": resume_id, "user_id": current_user.id},
+        {"_id": 0}
+    )
+    
+    if not existing:
+        raise HTTPException(status_code=404, detail="Resume not found")
+    
+    contents = await file.read()
+    
+    try:
+        pdf_reader = PdfReader(io.BytesIO(contents))
+        text = ""
+        for page in pdf_reader.pages:
+            text += page.extract_text()
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Failed to parse PDF: {str(e)}")
+    
+    # Delete the old resume
+    await db.resumes.delete_one({"id": resume_id})
+    
+    # Create new resume with same filename
+    resume = Resume(
+        user_id=current_user.id,
+        filename=file.filename,
+        raw_text=text
+    )
+    
+    resume_dict = resume.model_dump()
+    resume_dict['upload_date'] = resume_dict['upload_date'].isoformat()
+    
+    await db.resumes.insert_one(resume_dict)
+    
+    return resume
+
+@api_router.delete("/resumes/{resume_id}")
+async def delete_resume(resume_id: str, current_user: User = Depends(verify_token)):
+    """Delete a resume"""
+    result = await db.resumes.delete_one({"id": resume_id, "user_id": current_user.id})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Resume not found")
+    
+    # Also delete associated job matches
+    await db.job_matches.delete_many({"resume_id": resume_id, "user_id": current_user.id})
+    
+    return {"message": "Resume deleted successfully", "id": resume_id}
+
+@api_router.post("/resumes/{resume_id}/analyze", response_model=ResumeAnalysis)
+async def analyze_resume(resume_id: str, current_user: User = Depends(verify_token)):
+    resume_dict = await db.resumes.find_one({"id": resume_id, "user_id": current_user.id}, {"_id": 0})
+    if not resume_dict:
+        raise HTTPException(status_code=404, detail="Resume not found")
+    
+    raw_text = resume_dict['raw_text']
+    
+    chat = LlmChat(
+        api_key=EMERGENT_LLM_KEY,
+        session_id=f"resume_analysis_{resume_id}",
+        system_message="You are an expert resume analyzer. Extract structured information from resumes."
+    ).with_model("openai", "gpt-5.2")
+    
+    prompt = f"""Analyze this resume and extract the following information in JSON format:
+    - technical_skills: list of technical skills
+    - soft_skills: list of soft skills
+    - certifications: list of certifications
+    - tools_and_frameworks: list of tools and frameworks
+    - years_of_experience: estimated years of professional experience (number)
+    - education: list of education entries with 'degree' and 'institution'
+    - domain_expertise: list of domain areas
+    - summary: brief professional summary (2-3 sentences)
+    
+    Resume text:
+    {raw_text}
+    
+    Return ONLY valid JSON, no markdown or explanations."""
+    
+    user_message = UserMessage(text=prompt)
+    response = await chat.send_message(user_message)
+    
+    try:
+        analysis_data = json.loads(response)
+        
+        # Calculate detailed ATS score
+        ats_breakdown = calculate_ats_score(raw_text, analysis_data)
+        analysis_data['ats_analysis'] = ats_breakdown
+        
+        analysis = ResumeAnalysis(**analysis_data)
+        
+        await db.resumes.update_one(
+            {"id": resume_id},
+            {"$set": {"analysis_data": analysis.model_dump()}}
+        )
+        
+        return analysis
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to parse AI response: {str(e)}")
+
+def normalize_text(text: str) -> str:
+    """Normalize text for keyword extraction"""
+    import re
+    text = text.lower()
+    text = re.sub(r'[^\w\s]', ' ', text)
+    text = re.sub(r'\s+', ' ', text)
+    return text.strip()
+
+def extract_keywords(text: str) -> dict:
+    """Extract keywords from text with frequency count"""
+    normalized = normalize_text(text)
+    words = normalized.split(' ')
+    
+    # Common stop words to filter out
+    stop_words = {'the', 'a', 'an', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 
+                  'by', 'from', 'as', 'is', 'was', 'are', 'were', 'been', 'be', 'have', 'has', 'had', 
+                  'do', 'does', 'did', 'will', 'would', 'should', 'could', 'may', 'might', 'must', 
+                  'can', 'this', 'that', 'these', 'those', 'i', 'you', 'he', 'she', 'it', 'we', 'they', 
+                  'what', 'which', 'who', 'when', 'where', 'why', 'how'}
+    
+    filtered = [w for w in words if len(w) > 2 and w not in stop_words]
+    
+    # Count frequency
+    freq = {}
+    for w in filtered:
+        freq[w] = freq.get(w, 0) + 1
+    
+    return freq
+
+def extract_phrases(text: str, n: int = 2) -> dict:
+    """Extract n-word phrases from text"""
+    normalized = normalize_text(text)
+    words = normalized.split(' ')
+    phrases = {}
+    
+    for i in range(len(words) - n + 1):
+        phrase = ' '.join(words[i:i + n])
+        if len(phrase) > 4:
+            phrases[phrase] = phrases.get(phrase, 0) + 1
+    
+    return phrases
+
+def calculate_ats_score(raw_text: str, analysis_data: dict) -> dict:
+    """Calculate detailed ATS compatibility score using keyword and phrase matching"""
+    
+    # For accurate ATS scoring, we need a job description to compare against
+    # Since we don't have it here, we'll use the analysis data as a proxy
+    # and provide general ATS best practices scores
+    
+    issues = []
+    recommendations = []
+    
+    # Extract keywords from resume
+    resume_keywords = extract_keywords(raw_text)
+    resume_phrases = extract_phrases(raw_text)
+    
+    # 1. KEYWORD SCORE (25 points) - Based on keyword density and variety
+    keyword_score = 0
+    technical_skills = analysis_data.get('technical_skills', [])
+    tools_frameworks = analysis_data.get('tools_and_frameworks', [])
+    total_keywords = len(technical_skills) + len(tools_frameworks)
+    
+    if total_keywords >= 15:
+        keyword_score = 25
+    elif total_keywords >= 10:
+        keyword_score = 20
+    elif total_keywords >= 5:
+        keyword_score = 15
+    else:
+        keyword_score = 10
+        issues.append(f"Limited technical keywords ({total_keywords} found)")
+        recommendations.append("Add more relevant technical skills and tools to match job requirements")
+    
+    # 2. FORMAT SCORE (25 points) - Resume structure and formatting
+    format_score = 25
+    text_lower = raw_text.lower()
+    
+    if len(raw_text.strip()) < 200:
+        format_score -= 10
+        issues.append("Resume is too short (less than 200 characters)")
+        recommendations.append("Expand your resume with more detailed descriptions")
+    
+    if len(raw_text) > 10000:
+        format_score -= 5
+        issues.append("Resume is too long (over 2 pages)")
+        recommendations.append("Condense your resume to 1-2 pages")
+    
+    has_contact = any(keyword in text_lower for keyword in ['email', '@', 'phone', 'linkedin'])
+    if not has_contact:
+        format_score -= 5
+        issues.append("Missing contact information")
+        recommendations.append("Add email, phone, and LinkedIn profile")
+    
+    format_score = max(0, min(25, format_score))
+    
+    # 3. STRUCTURE SCORE (25 points) - Section organization
+    structure_score = 0
+    standard_sections = {
+        'experience': ['experience', 'work history', 'employment', 'professional experience'],
+        'education': ['education', 'academic', 'degree'],
+        'skills': ['skills', 'technical skills', 'competencies'],
+        'summary': ['summary', 'profile', 'objective', 'about']
+    }
+    
+    sections_found = 0
+    for section_name, keywords in standard_sections.items():
+        if any(keyword in text_lower for keyword in keywords):
+            sections_found += 1
+            structure_score += 6
+    
+    if sections_found < 3:
+        issues.append(f"Missing standard sections (found {sections_found}/4)")
+        recommendations.append("Include clear sections: Summary, Experience, Education, Skills")
+    
+    bullet_indicators = ['•', '●', '◦', '- ', '* ', '✓']
+    has_bullets = any(indicator in raw_text for indicator in bullet_indicators)
+    if has_bullets:
+        structure_score += 1
+    else:
+        issues.append("No bullet points detected")
+        recommendations.append("Use bullet points to list achievements and responsibilities")
+    
+    structure_score = min(25, structure_score)
+    
+    # 4. COMPLETENESS SCORE (25 points) - Content completeness
+    completeness_score = 0
+    
+    years_exp = analysis_data.get('years_of_experience', 0)
+    if years_exp and years_exp > 0:
+        completeness_score += 8
+    else:
+        issues.append("Years of experience not clearly stated")
+        recommendations.append("Clearly indicate years of experience for each role")
+    
+    education = analysis_data.get('education', [])
+    if len(education) > 0:
+        completeness_score += 8
+    else:
+        issues.append("Education section missing or incomplete")
+        recommendations.append("Add education details with degree and institution")
+    
+    certifications = analysis_data.get('certifications', [])
+    if len(certifications) > 0:
+        completeness_score += 4
+    
+    # Check for quantifiable achievements
+    numbers_found = sum(1 for char in raw_text if char.isdigit())
+    if numbers_found >= 10:
+        completeness_score += 5
+        if numbers_found >= 20:
+            completeness_score += 5
+    else:
+        issues.append("Lack of quantifiable achievements")
+        recommendations.append("Add numbers and metrics (e.g., 'Increased sales by 25%', 'Managed team of 10')")
+    
+    completeness_score = min(25, completeness_score)
+    
+    # Calculate overall score
+    overall_score = keyword_score + format_score + structure_score + completeness_score
+    
+    # Add recommendations based on score
+    if overall_score < 60:
+        recommendations.insert(0, "⚠️ CRITICAL: Your resume needs major improvements to pass ATS systems")
+    elif overall_score < 75:
+        recommendations.insert(0, "⚠️ WARNING: Your resume may not pass many ATS systems - improvements needed")
+    elif overall_score >= 85:
+        recommendations.insert(0, "✅ EXCELLENT: Your resume is well-optimized for ATS systems")
+    
+    # Additional ATS tips
+    if 'http://' in text_lower or 'https://' in text_lower:
+        issues.append("Contains URLs which may confuse ATS systems")
+        recommendations.append("Remove or shorten URLs - use text like 'LinkedIn' instead of full URL")
+    
+    if any(char in raw_text for char in ['#', '@', '&']):
+        recommendations.append("Minimize special characters - use words instead (e.g., 'and' instead of '&')")
+    
+    # Word count check
+    word_count = len(raw_text.split())
+    if word_count < 300:
+        recommendations.append(f"Resume is short ({word_count} words). Aim for 300-800 words for optimal ATS parsing")
+    elif word_count > 1000:
+        recommendations.append(f"Resume is lengthy ({word_count} words). Consider condensing to 300-800 words")
+    
+    return {
+        'overall_score': round(overall_score, 1),
+        'format_score': round(format_score, 1),
+        'keyword_score': round(keyword_score, 1),
+        'structure_score': round(structure_score, 1),
+        'completeness_score': round(completeness_score, 1),
+        'issues': issues,
+        'recommendations': recommendations,
+        'keyword_density': len(resume_keywords),
+        'phrase_count': len(resume_phrases),
+        'word_count': len(raw_text.split())
+    }
+
+@api_router.get("/resumes", response_model=List[Resume])
+async def get_resumes(current_user: User = Depends(verify_token)):
+    resumes = await db.resumes.find({"user_id": current_user.id}, {"_id": 0}).to_list(100)
+    
+    for resume in resumes:
+        if isinstance(resume['upload_date'], str):
+            resume['upload_date'] = datetime.fromisoformat(resume['upload_date'])
+    
+    return resumes
+
+@api_router.get("/resumes/{resume_id}", response_model=Resume)
+async def get_resume(resume_id: str, current_user: User = Depends(verify_token)):
+    resume_dict = await db.resumes.find_one({"id": resume_id, "user_id": current_user.id}, {"_id": 0})
+    if not resume_dict:
+        raise HTTPException(status_code=404, detail="Resume not found")
+    
+    if isinstance(resume_dict['upload_date'], str):
+        resume_dict['upload_date'] = datetime.fromisoformat(resume_dict['upload_date'])
+    
+    return Resume(**resume_dict)
+
+@api_router.get("/jobs/search")
+async def search_jobs(query: str, num_pages: int = 1, current_user: User = Depends(verify_token)):
+    if not JSEARCH_API_KEY or JSEARCH_API_KEY == "your-jsearch-api-key-here":
+        return {
+            "data": [
+                {
+                    "job_id": "mock_1",
+                    "job_title": "Senior Software Engineer",
+                    "employer_name": "Tech Corp",
+                    "job_description": "Looking for experienced software engineer with Python, React, AWS skills. 5+ years experience required.",
+                    "job_required_skills": ["Python", "React", "AWS", "Docker", "PostgreSQL"],
+                    "job_city": "San Francisco",
+                    "job_country": "US"
+                },
+                {
+                    "job_id": "mock_2",
+                    "job_title": "Full Stack Developer",
+                    "employer_name": "StartupXYZ",
+                    "job_description": "Full stack developer needed for fast-growing startup. Must know Node.js, React, MongoDB.",
+                    "job_required_skills": ["Node.js", "React", "MongoDB", "TypeScript", "REST APIs"],
+                    "job_city": "Remote",
+                    "job_country": "US"
+                },
+                {
+                    "job_id": "mock_3",
+                    "job_title": "Data Scientist",
+                    "employer_name": "AI Solutions Inc",
+                    "job_description": "Data scientist with ML expertise. Python, TensorFlow, scikit-learn required. 3+ years experience.",
+                    "job_required_skills": ["Python", "Machine Learning", "TensorFlow", "SQL", "Statistics"],
+                    "job_city": "New York",
+                    "job_country": "US"
+                }
+            ]
+        }
+    
+    try:
+        url = "https://jsearch.p.rapidapi.com/search"
+        headers = {
+            "X-RapidAPI-Key": JSEARCH_API_KEY,
+            "X-RapidAPI-Host": "jsearch.p.rapidapi.com"
+        }
+        params = {
+            "query": query,
+            "num_pages": num_pages
+        }
+        response = requests.get(url, headers=headers, params=params, timeout=10)
+        response.raise_for_status()
+        return response.json()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to fetch jobs: {str(e)}")
+
+class JobMatchRequest(BaseModel):
+    job_id: str
+    job_title: str
+    employer_name: str
+    job_description: str
+    job_required_skills: List[str] = []
+    job_city: Optional[str] = None
+    job_country: Optional[str] = None
+
+@api_router.post("/jobs/match", response_model=JobMatch)
+async def match_job(resume_id: str, job_data: JobMatchRequest, current_user: User = Depends(verify_token)):
+    resume_dict = await db.resumes.find_one({"id": resume_id, "user_id": current_user.id}, {"_id": 0})
+    if not resume_dict:
+        raise HTTPException(status_code=404, detail="Resume not found")
+    
+    if not resume_dict.get('analysis_data'):
+        raise HTTPException(status_code=400, detail="Resume not analyzed yet. Please analyze first.")
+    
+    analysis = resume_dict['analysis_data']
+    job_data_dict = job_data.model_dump()
+    
+    # Extract all skills from resume
+    resume_skills = set()
+    resume_skills.update([s.lower() for s in analysis.get('technical_skills', [])])
+    resume_skills.update([s.lower() for s in analysis.get('soft_skills', [])])
+    resume_skills.update([s.lower() for s in analysis.get('tools_and_frameworks', [])])
+    
+    # Extract job required skills
+    job_skills = set([s.lower() for s in job_data_dict.get('job_required_skills', [])])
+    
+    # Calculate matches and gaps
+    matched_skills = list(resume_skills.intersection(job_skills))
+    skill_gaps = list(job_skills - resume_skills)
+    
+    # Calculate match score based on skill overlap
+    if len(job_skills) > 0:
+        skill_match_percentage = (len(matched_skills) / len(job_skills)) * 100
+    else:
+        skill_match_percentage = 50  # Default if no specific skills listed
+    
+    # Adjust score based on experience
+    years_exp = analysis.get('years_of_experience', 0)
+    experience_bonus = min(years_exp * 2, 15)  # Up to 15% bonus
+    
+    # Calculate final match score
+    base_score = skill_match_percentage
+    final_match_score = min(base_score + experience_bonus, 100)
+    
+    # Use AI to generate detailed recommendations and skill priorities
+    chat = LlmChat(
+        api_key=EMERGENT_LLM_KEY,
+        session_id=f"job_match_{resume_id}",
+        system_message="You are an expert career advisor analyzing job matches."
+    ).with_model("openai", "gpt-5.2")
+    
+    prompt = f"""Analyze this resume vs job match and provide detailed insights in JSON format:
+
+Resume Analysis:
+{json.dumps(analysis)}
+
+Job Details:
+{json.dumps(job_data_dict)}
+
+Matched Skills: {matched_skills}
+Missing Skills: {skill_gaps}
+Match Score: {final_match_score:.1f}%
+
+Provide the following in valid JSON format:
+- recommendations: List of 5-7 specific actionable recommendations to improve candidacy
+- ats_tips: List of 5 specific ATS optimization tips for this job application
+- skill_gap_details: Array of objects for EACH missing skill with:
+  {{
+    "skill": "skill name",
+    "priority": "mandatory" or "recommended" or "optional",
+    "reason": "why this skill matters for the role",
+    "learning_resources": "brief suggestion on how to learn it"
+  }}
+
+Return ONLY valid JSON."""
+    
+    user_message = UserMessage(text=prompt)
+    response = await chat.send_message(user_message)
+    
+    try:
+        ai_insights = json.loads(response)
+        
+        # Use the detailed ATS score from resume analysis if available
+        base_ats_score = 75
+        if analysis.get('ats_analysis'):
+            base_ats_score = analysis['ats_analysis']['overall_score']
+        
+        job_match = JobMatch(
+            user_id=current_user.id,
+            resume_id=resume_id,
+            job_data=job_data_dict,
+            match_score=round(final_match_score, 1),
+            skill_gaps=skill_gaps,
+            matched_skills=matched_skills,
+            recommendations=ai_insights.get('recommendations', []),
+            ats_score=base_ats_score,
+            ats_tips=ai_insights.get('ats_tips', [])
+        )
+        
+        match_dict = job_match.model_dump()
+        match_dict['created_at'] = match_dict['created_at'].isoformat()
+        match_dict['skill_gap_details'] = ai_insights.get('skill_gap_details', [])
+        
+        await db.job_matches.insert_one(match_dict)
+        
+        return job_match
+    except Exception as e:
+        # Fallback if AI parsing fails
+        job_match = JobMatch(
+            user_id=current_user.id,
+            resume_id=resume_id,
+            job_data=job_data_dict,
+            match_score=round(final_match_score, 1),
+            skill_gaps=skill_gaps,
+            matched_skills=matched_skills,
+            recommendations=[
+                f"Learn the missing skills: {', '.join(skill_gaps[:3])}",
+                "Highlight your matching skills prominently in your resume",
+                "Add quantifiable achievements related to this role",
+                "Tailor your resume summary to match job requirements",
+                "Get certifications in key areas mentioned in the job description"
+            ],
+            ats_score=base_ats_score if analysis.get('ats_analysis') else 75,
+            ats_tips=[
+                "Use exact keywords from the job description",
+                "Match your job titles to the posting when possible",
+                "Include relevant metrics and achievements",
+                "Format dates consistently (MM/YYYY)",
+                "Save resume as 'FirstName_LastName_Resume.pdf'"
+            ]
+        )
+        
+        match_dict = job_match.model_dump()
+        match_dict['created_at'] = match_dict['created_at'].isoformat()
+        
+        await db.job_matches.insert_one(match_dict)
+        
+        return job_match
+
+@api_router.get("/matches/{resume_id}")
+async def get_matches(resume_id: str, current_user: User = Depends(verify_token)):
+    matches = await db.job_matches.find(
+        {"resume_id": resume_id, "user_id": current_user.id},
+        {"_id": 0}
+    ).sort("match_score", -1).to_list(100)
+    
+    for match in matches:
+        if isinstance(match['created_at'], str):
+            match['created_at'] = datetime.fromisoformat(match['created_at'])
+    
+    return matches
+
+app.include_router(api_router)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_credentials=True,
+    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
+@app.on_event("shutdown")
+async def shutdown_db_client():
+    client.close()
