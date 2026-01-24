@@ -29,6 +29,10 @@ from services.matching_algorithm import job_matcher
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
+# Setup structured logging
+setup_structured_logging()
+logger = logging.getLogger(__name__)
+
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
@@ -39,8 +43,13 @@ JWT_EXPIRATION_HOURS = 24 * 7
 
 EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
 JSEARCH_API_KEY = os.environ.get('JSEARCH_API_KEY')
+SENDGRID_API_KEY = os.environ.get('SENDGRID_API_KEY')
+REDIS_URL = os.environ.get('REDIS_URL', 'redis://localhost:6379/0')
 
-app = FastAPI()
+# Initialize services
+version_control = ResumeVersionControl(db)
+
+app = FastAPI(title="AI Resume Screening System", version="2.0.0")
 api_router = APIRouter(prefix="/api")
 security = HTTPBearer()
 
