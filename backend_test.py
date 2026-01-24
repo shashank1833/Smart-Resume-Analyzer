@@ -844,10 +844,15 @@ startxref
         return success
 
     def run_all_tests(self):
-        """Run all backend tests"""
-        print("🚀 Starting AI Resume Screening System Backend Tests")
+        """Run all backend tests including Phase 1 features"""
+        print("🚀 Starting AI Resume Screening System Backend Tests - Phase 1")
         print(f"📍 Testing against: {self.base_url}")
-        print("=" * 60)
+        print("=" * 70)
+        
+        # Health & Metrics tests (Phase 1)
+        print("\n🏥 Health & Metrics Tests")
+        self.test_health_endpoint()
+        self.test_metrics_endpoint()
         
         # Authentication tests
         print("\n🔐 Authentication Tests")
@@ -859,30 +864,53 @@ startxref
         self.test_get_current_user()
         self.test_unauthorized_access()
         
-        # Resume tests
-        print("\n📄 Resume Management Tests")
+        # Enhanced Resume tests (Phase 1)
+        print("\n📄 Enhanced Resume Management Tests")
         if not self.test_resume_upload():
-            print("❌ Resume upload failed - skipping analysis tests")
+            print("❌ Basic resume upload failed - skipping basic analysis tests")
         else:
             self.test_resume_analysis()
             self.test_get_resumes()
             self.test_get_single_resume()
         
-        # Job tests
-        print("\n💼 Job Search & Matching Tests")
+        # Advanced PDF Extraction & Version Control (Phase 1)
+        print("\n🔧 Advanced PDF Extraction & Version Control Tests")
+        if self.test_enhanced_resume_upload():
+            self.test_resume_analysis_with_ats()
+            self.test_version_control_update()
+            self.test_version_history()
+            self.test_version_comparison()
+        
+        # Job Search & Advanced Matching (Phase 1)
+        print("\n💼 Job Search & Advanced Matching Tests")
         if self.test_job_search():
             self.test_job_matching()
             self.test_get_matches()
+            self.test_advanced_job_matching()
+            self.test_bulk_job_matching()
+        
+        # Middleware & Infrastructure (Phase 1)
+        print("\n⚙️ Middleware & Infrastructure Tests")
+        self.test_structured_logging()
+        self.test_rate_limiting()
         
         # Print summary
-        print("\n" + "=" * 60)
+        print("\n" + "=" * 70)
         print(f"📊 Test Summary: {self.tests_passed}/{self.tests_run} tests passed")
         
         if self.tests_passed == self.tests_run:
-            print("🎉 All tests passed!")
+            print("🎉 All Phase 1 tests passed!")
             return True
         else:
-            print(f"⚠️  {self.tests_run - self.tests_passed} tests failed")
+            failed_count = self.tests_run - self.tests_passed
+            print(f"⚠️  {failed_count} tests failed")
+            
+            # Show failed tests
+            print("\n❌ Failed Tests:")
+            for result in self.test_results:
+                if not result['success']:
+                    print(f"   • {result['test']}: {result['details']}")
+            
             return False
 
 def main():
