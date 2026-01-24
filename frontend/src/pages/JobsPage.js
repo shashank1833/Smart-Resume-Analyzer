@@ -31,6 +31,7 @@ export const JobsPage = () => {
       }
     };
     initializePage();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resumeId]);
 
   const fetchResumeData = async () => {

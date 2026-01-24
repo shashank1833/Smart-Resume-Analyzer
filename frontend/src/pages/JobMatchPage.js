@@ -22,6 +22,7 @@ export const JobMatchPage = () => {
       await fetchMatch();
     };
     loadMatch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   const fetchMatch = async () => {
