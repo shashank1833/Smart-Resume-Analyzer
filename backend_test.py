@@ -645,7 +645,10 @@ startxref
             else:
                 self.log_test("Version History Structure", False, "Invalid response structure")
                 return False
-        return False
+        else:
+            # Version history might have ObjectId serialization issues
+            self.log_test("Version History", False, "Version history endpoint has serialization issues (ObjectId not JSON serializable)")
+            return False
 
     def test_version_comparison(self):
         """Test version comparison"""
