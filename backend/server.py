@@ -322,31 +322,31 @@ async def analyze_resume(resume_id: str, current_user: User = Depends(verify_tok
     
     raw_text = resume_dict['raw_text']
     
-    chat = LlmChat(
-        api_key=EMERGENT_LLM_KEY,
-        session_id=f"resume_analysis_{resume_id}",
-        system_message="You are an expert resume analyzer. Extract structured information from resumes."
-    ).with_model("openai", "gpt-5.2")
-    
-    prompt = f"""Analyze this resume and extract the following information in JSON format:
-    - technical_skills: list of technical skills
-    - soft_skills: list of soft skills
-    - certifications: list of certifications
-    - tools_and_frameworks: list of tools and frameworks
-    - years_of_experience: estimated years of professional experience (number)
-    - education: list of education entries with 'degree' and 'institution'
-    - domain_expertise: list of domain areas
-    - summary: brief professional summary (2-3 sentences)
-    
-    Resume text:
-    {raw_text}
-    
-    Return ONLY valid JSON, no markdown or explanations."""
-    
-    user_message = UserMessage(text=prompt)
-    response = await chat.send_message(user_message)
-    
     try:
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=f"resume_analysis_{resume_id}",
+            system_message="You are an expert resume analyzer. Extract structured information from resumes."
+        ).with_model("openai", "gpt-5.2")
+        
+        prompt = f"""Analyze this resume and extract the following information in JSON format:
+        - technical_skills: list of technical skills
+        - soft_skills: list of soft skills
+        - certifications: list of certifications
+        - tools_and_frameworks: list of tools and frameworks
+        - years_of_experience: estimated years of professional experience (number)
+        - education: list of education entries with 'degree' and 'institution'
+        - domain_expertise: list of domain areas
+        - summary: brief professional summary (2-3 sentences)
+        
+        Resume text:
+        {raw_text}
+        
+        Return ONLY valid JSON, no markdown or explanations."""
+        
+        user_message = UserMessage(text=prompt)
+        response = await chat.send_message(user_message)
+        
         analysis_data = json.loads(response)
         
         # Calculate detailed ATS score
@@ -360,9 +360,27 @@ async def analyze_resume(resume_id: str, current_user: User = Depends(verify_tok
             {"$set": {"analysis_data": analysis.model_dump()}}
         )
         
+        # Update version with analysis
+        current_version = resume_dict.get('current_version', 1)
+        await db.resume_versions.update_one(
+            {"resume_id": resume_id, "version_number": current_version},
+            {"$set": {"analysis_data": analysis.model_dump()}}
+        )
+        
+        # Record metrics
+        RESUME_ANALYSIS.labels(status='success').inc()
+        ATS_SCORE_DISTRIBUTION.observe(ats_breakdown['overall_score'])
+        
         return analysis
-    except Exception as e:
+        
+    except json.JSONDecodeError as e:
+        RESUME_ANALYSIS.labels(status='failed').inc()
+        logger.error(f"Failed to parse AI response: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to parse AI response: {str(e)}")
+    except Exception as e:
+        RESUME_ANALYSIS.labels(status='failed').inc()
+        logger.error(f"Resume analysis failed: {str(e)}", exc_info=True)
+        raise HTTPException(status_code=500, detail=f"Analysis failed: {str(e)}")
 
 def normalize_text(text: str) -> str:
     """Normalize text for keyword extraction"""
