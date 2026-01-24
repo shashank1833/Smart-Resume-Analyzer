@@ -100,25 +100,6 @@ export const BulkMatchingPage = () => {
     }
   };
 
-  const checkSessionStatus = async () => {
-    if (!session) return;
-
-    try {
-      const response = await axios.get(`${API}/jobs/bulk-match/${session.session_id}`);
-      setSession(response.data);
-
-      if (response.data.status === 'completed') {
-        setPolling(false);
-        toast.success(`Bulk matching complete! Matched ${response.data.total_jobs} jobs`);
-      } else if (response.data.status === 'failed') {
-        setPolling(false);
-        toast.error('Bulk matching failed. Please try again.');
-      }
-    } catch (error) {
-      console.error('Failed to check session status:', error);
-    }
-  };
-
   const getProgressPercentage = () => {
     if (!session) return 0;
     if (session.status === 'completed') return 100;
