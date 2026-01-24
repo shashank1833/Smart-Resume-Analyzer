@@ -10,6 +10,9 @@ import { Dashboard } from "./pages/Dashboard";
 import { ResumeAnalysisPage } from "./pages/ResumeAnalysisPage";
 import { JobsPage } from "./pages/JobsPage";
 import { JobMatchPage } from "./pages/JobMatchPage";
+import { AnalyticsPage } from "./pages/AnalyticsPage";
+import { VersionControlPage } from "./pages/VersionControlPage";
+import { BulkMatchingPage } from "./pages/BulkMatchingPage";
 import { Toaster } from "./components/ui/sonner";
 
 function App() {
