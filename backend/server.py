@@ -20,8 +20,13 @@ import asyncio
 import pydantic
 from bson import ObjectId
 
-# Fix MongoDB ObjectId JSON serialization globally
-pydantic.json.ENCODERS_BY_TYPE[ObjectId] = str
+# Fix MongoDB ObjectId JSON serialization for newer Pydantic versions
+try:
+    # For Pydantic v1
+    pydantic.json.ENCODERS_BY_TYPE[ObjectId] = str
+except AttributeError:
+    # For Pydantic v2, we'll handle ObjectId serialization in the response model
+    pass
 
 # Import new middleware and services
 from middleware.logging_middleware import RequestLoggingMiddleware, setup_structured_logging
