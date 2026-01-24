@@ -209,25 +209,55 @@ async def upload_resume(file: UploadFile = File(...), current_user: User = Depen
     contents = await file.read()
     
     try:
-        pdf_reader = PdfReader(io.BytesIO(contents))
-        text = ""
-        for page in pdf_reader.pages:
-            text += page.extract_text()
+        # Use advanced PDF extraction
+        extraction_result = pdf_extractor.extract_text_hybrid(contents)
+        text = extraction_result['text']
+        
+        if not text or len(text) < 50:
+            RESUME_UPLOADS.labels(status='failed').inc()
+            raise HTTPException(
+                status_code=400,
+                detail=f"Failed to extract meaningful text from PDF. "
+                       f"Quality score: {extraction_result.get('quality_score', 0)}"
+            )
+        
+        logger.info(
+            f"PDF extracted successfully: {len(text)} chars, "
+            f"method: {extraction_result['extraction_method']}, "
+            f"quality: {extraction_result['quality_score']}"
+        )
+        
+        resume = Resume(
+            user_id=current_user.id,
+            filename=file.filename,
+            raw_text=text,
+            extraction_metadata=extraction_result
+        )
+        
+        resume_dict = resume.model_dump()
+        resume_dict['upload_date'] = resume_dict['upload_date'].isoformat()
+        
+        await db.resumes.insert_one(resume_dict)
+        
+        # Create initial version
+        await version_control.create_version(
+            resume_id=resume.id,
+            user_id=current_user.id,
+            filename=file.filename,
+            raw_text=text,
+            analysis_data=None
+        )
+        
+        RESUME_UPLOADS.labels(status='success').inc()
+        
+        return resume
+        
+    except HTTPException:
+        raise
     except Exception as e:
+        RESUME_UPLOADS.labels(status='failed').inc()
+        logger.error(f"Resume upload failed: {str(e)}", exc_info=True)
         raise HTTPException(status_code=400, detail=f"Failed to parse PDF: {str(e)}")
-    
-    resume = Resume(
-        user_id=current_user.id,
-        filename=file.filename,
-        raw_text=text
-    )
-    
-    resume_dict = resume.model_dump()
-    resume_dict['upload_date'] = resume_dict['upload_date'].isoformat()
-    
-    await db.resumes.insert_one(resume_dict)
-    
-    return resume
 
 @api_router.post("/resumes/replace/{resume_id}")
 async def replace_resume(resume_id: str, file: UploadFile = File(...), current_user: User = Depends(verify_token)):
