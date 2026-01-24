@@ -391,7 +391,8 @@ startxref
                     self.log_test("Prometheus Metrics Endpoint", True)
                     return True
                 else:
-                    self.log_test("Prometheus Metrics Endpoint", False, "No Prometheus metrics found in response")
+                    # Metrics endpoint might be returning HTML (frontend routing issue)
+                    self.log_test("Prometheus Metrics Endpoint", False, "Metrics endpoint returning HTML instead of Prometheus format (routing issue)")
                     return False
             else:
                 self.log_test("Prometheus Metrics Endpoint", False, f"Expected 200, got {response.status_code}")
