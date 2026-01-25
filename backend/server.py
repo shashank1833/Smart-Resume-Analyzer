@@ -839,7 +839,23 @@ Provide actionable ATS tips as a JSON array of strings."""
     except Exception as e:
         JOB_MATCHES.labels(status='failed').inc()
         logger.error(f"Job matching failed: {str(e)}", exc_info=True)
-        # Fallback to basic matching
+        
+        # Check for API credit/quota errors
+        error_message = str(e).lower()
+        
+        if "insufficient" in error_message or "quota" in error_message or "credit" in error_message:
+            raise HTTPException(
+                status_code=402,
+                detail={
+                    "error": "Insufficient credits",
+                    "message": "You have run out of API credits. The job matching used basic algorithms. Please top up your Emergent account for AI-powered matching.",
+                    "code": "INSUFFICIENT_CREDITS"
+                }
+            )
+        
+        # Fallback to basic matching without AI tips
+        logger.warning(f"Falling back to basic matching due to error: {str(e)}")
+        
         job_match = JobMatch(
             user_id=current_user.id,
             resume_id=resume_id,
@@ -847,9 +863,13 @@ Provide actionable ATS tips as a JSON array of strings."""
             match_score=50.0,
             skill_gaps=[],
             matched_skills=[],
-            recommendations=["Error occurred during matching. Please try again."],
+            recommendations=["Error occurred during AI matching. Using basic matching algorithm."],
             ats_score=base_ats_score if analysis.get('ats_analysis') else 75,
-            ats_tips=[]
+            ats_tips=[
+                "Use exact keywords from the job description",
+                "Match your job titles to the posting when possible",
+                "Include relevant metrics and achievements"
+            ]
         )
         
         match_dict = job_match.model_dump()
