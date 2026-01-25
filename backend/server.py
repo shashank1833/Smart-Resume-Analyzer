@@ -1176,11 +1176,13 @@ app.add_middleware(RequestLoggingMiddleware)
 app.add_middleware(MetricsMiddleware)
 
 # Add rate limiting middleware (comment out if Redis is not available)
-try:
-    app.add_middleware(RateLimitMiddleware, redis_url=REDIS_URL)
-    logger.info("Rate limiting middleware enabled")
-except Exception as e:
-    logger.warning(f"Rate limiting middleware disabled: {e}")
+# Disabled for local Windows development
+# try:
+#     app.add_middleware(RateLimitMiddleware, redis_url=REDIS_URL)
+#     logger.info("Rate limiting middleware enabled")
+# except Exception as e:
+#     logger.warning(f"Rate limiting middleware disabled: {e}")
+logger.info("Rate limiting middleware disabled for local development")
 
 logger.info("Application started with enhanced middleware")
 
