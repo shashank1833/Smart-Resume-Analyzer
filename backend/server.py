@@ -333,6 +333,17 @@ async def analyze_resume(resume_id: str, current_user: User = Depends(verify_tok
     raw_text = resume_dict['raw_text']
     
     try:
+        # Check if API key is configured
+        if not EMERGENT_LLM_KEY or EMERGENT_LLM_KEY == "your-emergent-llm-key-here":
+            raise HTTPException(
+                status_code=400,
+                detail={
+                    "error": "API key not configured",
+                    "message": "EMERGENT_LLM_KEY is not set. Please configure your API key in the .env file.",
+                    "code": "MISSING_API_KEY"
+                }
+            )
+        
         chat = LlmChat(
             api_key=EMERGENT_LLM_KEY,
             session_id=f"resume_analysis_{resume_id}",
@@ -386,11 +397,59 @@ async def analyze_resume(resume_id: str, current_user: User = Depends(verify_tok
     except json.JSONDecodeError as e:
         RESUME_ANALYSIS.labels(status='failed').inc()
         logger.error(f"Failed to parse AI response: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Failed to parse AI response: {str(e)}")
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "error": "Invalid AI response",
+                "message": "Failed to parse AI response. Please try again.",
+                "code": "PARSE_ERROR"
+            }
+        )
+    except HTTPException:
+        raise
     except Exception as e:
         RESUME_ANALYSIS.labels(status='failed').inc()
         logger.error(f"Resume analysis failed: {str(e)}", exc_info=True)
-        raise HTTPException(status_code=500, detail=f"Analysis failed: {str(e)}")
+        
+        # Check for common API errors
+        error_message = str(e).lower()
+        
+        if "insufficient" in error_message or "quota" in error_message or "credit" in error_message:
+            raise HTTPException(
+                status_code=402,
+                detail={
+                    "error": "Insufficient credits",
+                    "message": "You have run out of API credits. Please top up your Emergent account or add credits to continue using AI features.",
+                    "code": "INSUFFICIENT_CREDITS"
+                }
+            )
+        elif "authentication" in error_message or "unauthorized" in error_message or "invalid" in error_message:
+            raise HTTPException(
+                status_code=401,
+                detail={
+                    "error": "Authentication failed",
+                    "message": "Invalid API key. Please check your EMERGENT_LLM_KEY in the .env file.",
+                    "code": "INVALID_API_KEY"
+                }
+            )
+        elif "rate limit" in error_message or "too many requests" in error_message:
+            raise HTTPException(
+                status_code=429,
+                detail={
+                    "error": "Rate limit exceeded",
+                    "message": "Too many requests. Please wait a moment and try again.",
+                    "code": "RATE_LIMIT_EXCEEDED"
+                }
+            )
+        else:
+            raise HTTPException(
+                status_code=500,
+                detail={
+                    "error": "Analysis failed",
+                    "message": f"Resume analysis failed: {str(e)}",
+                    "code": "ANALYSIS_ERROR"
+                }
+            )
 
 def normalize_text(text: str) -> str:
     """Normalize text for keyword extraction"""
