@@ -283,10 +283,14 @@ async def replace_resume(resume_id: str, file: UploadFile = File(...), current_u
     contents = await file.read()
     
     try:
-        pdf_reader = PdfReader(io.BytesIO(contents))
-        text = ""
-        for page in pdf_reader.pages:
-            text += page.extract_text()
+        # Use advanced PDF extraction
+        extraction_result = pdf_extractor.extract_text_hybrid(contents)
+        text = extraction_result['text']
+        
+        if not text or len(text) < 50:
+            raise HTTPException(status_code=400, detail="Failed to extract text from PDF")
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Failed to parse PDF: {str(e)}")
     
