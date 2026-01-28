@@ -425,7 +425,27 @@ startxref
                 return True
         return False
 
-    def test_metrics_endpoint(self):
+    def test_analytics_user_stats(self):
+        """Test new analytics user stats endpoint"""
+        success, response = self.run_test(
+            "Analytics User Stats",
+            "GET",
+            "analytics/user-stats",
+            200
+        )
+        
+        if success:
+            # Verify analytics structure
+            required_stats = ['resumes_uploaded', 'jobs_matched', 'resumes_compared', 'versions_created']
+            missing_stats = [field for field in required_stats if field not in response]
+            
+            if missing_stats:
+                self.log_test("Analytics Stats Structure", False, f"Missing stats fields: {missing_stats}")
+                return False
+            else:
+                self.log_test("Analytics Stats Structure", True)
+                return True
+        return False
         """Test Prometheus metrics endpoint"""
         # Test metrics endpoint (note: it's on root path, not /api)
         url = f"{self.base_url}/metrics"
