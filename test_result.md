@@ -149,15 +149,18 @@ backend:
 
   - task: "Resume Communication Insights"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/services/resume_insights.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Implemented Resume Insights Engine to analyze what a resume communicates vs fails to communicate, generate recruiter impressions, and provide communication effectiveness assessment."
+      - working: true
+        agent: "testing"
+        comment: "✅ PASSED - Resume Communication Insights working correctly. Resume analysis now returns communication_insights field with clearly_communicates, unclear_or_missing, recruiter_impressions, and overall_assessment. ATS analysis correctly removed from responses."
 
   - task: "Analytics Tracker Service"
     implemented: true
