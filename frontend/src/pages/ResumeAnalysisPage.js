@@ -126,12 +126,12 @@ export const ResumeAnalysisPage = () => {
                       <div className="text-lg font-bold text-white">{analysis.education?.length || 0} degrees</div>
                     </div>
                   </div>
-                  {analysis.ats_analysis && (
+                  {analysis.communication_insights && (
                     <div className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-indigo-500/10 to-purple-500/10 rounded-lg border border-indigo-500/20">
                       <Award className="w-5 h-5 text-indigo-400" />
                       <div>
-                        <div className="text-xs text-gray-500">ATS Score</div>
-                        <div className="text-lg font-bold gradient-text">{Math.round(analysis.ats_analysis.overall_score)}/100</div>
+                        <div className="text-xs text-gray-500">Communication</div>
+                        <div className="text-lg font-bold gradient-text">{analysis.communication_insights?.overall_assessment?.effectiveness || 'Analyzing'}</div>
                       </div>
                     </div>
                   )}
