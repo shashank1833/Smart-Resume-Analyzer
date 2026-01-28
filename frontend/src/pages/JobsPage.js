@@ -116,7 +116,7 @@ export const JobsPage = () => {
 
       navigate(`/match/${resumeId}`);
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Failed to match job');
+      toast.error(getErrorMessage(error, 'Failed to match job'));
     } finally {
       setMatching(null);
     }
