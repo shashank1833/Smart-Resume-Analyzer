@@ -50,16 +50,16 @@ export const LandingPage = () => {
       <section className="relative py-20 lg:py-32 px-4 sm:px-6 lg:px-8 overflow-hidden">
         {/* Animated background elements */}
         <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl animate-float"></div>
-          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-yellow-500/10 rounded-full blur-3xl animate-float" style={{ animationDelay: '1s' }}></div>
+          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl animate-float"></div>
+          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-float" style={{ animationDelay: '1s' }}></div>
         </div>
 
         <div className="max-w-7xl mx-auto relative z-10">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div className="space-y-8 animate-fade-in">
-              <div className="inline-flex items-center space-x-2 bg-gradient-to-r from-orange-500/10 to-red-500/10 border border-orange-500/20 px-4 py-2 rounded-full">
-                <Zap className="w-4 h-4 text-orange-500" />
-                <span className="text-sm font-medium text-orange-400">AI-Powered Resume Analysis</span>
+              <div className="inline-flex items-center space-x-2 bg-gradient-to-r from-indigo-500/10 to-purple-500/10 border border-indigo-500/20 px-4 py-2 rounded-full">
+                <Zap className="w-4 h-4 text-indigo-400" />
+                <span className="text-sm font-medium text-indigo-400">AI-Powered Resume Analysis</span>
               </div>
               
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-heading font-bold tracking-tight text-white">
@@ -75,7 +75,7 @@ export const LandingPage = () => {
                 <Link to="/auth" data-testid="hero-get-started-btn">
                   <Button 
                     size="lg" 
-                    className="bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white shadow-lg shadow-orange-500/50 hover:shadow-orange-500/70 transition-all duration-300 animate-glow"
+                    className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white shadow-lg shadow-indigo-500/50 hover:shadow-indigo-500/70 transition-all duration-300 animate-glow"
                   >
                     Get Started Free
                     <ArrowRight className="ml-2 w-4 h-4" />
