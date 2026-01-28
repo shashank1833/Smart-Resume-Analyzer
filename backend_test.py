@@ -446,6 +446,8 @@ startxref
                 self.log_test("Analytics Stats Structure", True)
                 return True
         return False
+
+    def test_metrics_endpoint(self):
         """Test Prometheus metrics endpoint"""
         # Test metrics endpoint (note: it's on root path, not /api)
         url = f"{self.base_url}/metrics"
