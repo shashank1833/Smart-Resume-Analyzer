@@ -245,22 +245,22 @@ export const AnalyticsPage = () => {
 
         {/* Main Analytics */}
         <Tabs defaultValue="ats-timeline" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="ats-timeline">ATS Timeline</TabsTrigger>
-            <TabsTrigger value="skills">Skills Analysis</TabsTrigger>
-            <TabsTrigger value="matches">Match Performance</TabsTrigger>
-            <TabsTrigger value="strengths">Strengths/Gaps</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-4 bg-gray-900 border border-gray-800">
+            <TabsTrigger value="ats-timeline" className="data-[state=active]:bg-indigo-500 data-[state=active]:text-white">ATS Timeline</TabsTrigger>
+            <TabsTrigger value="skills" className="data-[state=active]:bg-indigo-500 data-[state=active]:text-white">Skills Analysis</TabsTrigger>
+            <TabsTrigger value="matches" className="data-[state=active]:bg-indigo-500 data-[state=active]:text-white">Match Performance</TabsTrigger>
+            <TabsTrigger value="strengths" className="data-[state=active]:bg-indigo-500 data-[state=active]:text-white">Strengths/Gaps</TabsTrigger>
           </TabsList>
 
           {/* ATS Timeline Chart */}
           <TabsContent value="ats-timeline" className="space-y-4">
-            <Card>
+            <Card className="backdrop-blur-xl bg-black/60 border-gray-900">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <TrendingUp className="w-5 h-5 text-primary" />
+                <CardTitle className="flex items-center gap-2 text-white">
+                  <TrendingUp className="w-5 h-5 text-indigo-400" />
                   ATS Score Timeline
                 </CardTitle>
-                <CardDescription>
+                <CardDescription className="text-gray-400">
                   Track how your ATS scores evolve across different resume versions
                 </CardDescription>
               </CardHeader>
@@ -274,10 +274,10 @@ export const AnalyticsPage = () => {
                           <stop offset="95%" stopColor="#6366f1" stopOpacity={0}/>
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="date" />
-                      <YAxis domain={[0, 100]} />
-                      <Tooltip />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                      <XAxis dataKey="date" stroke="#9ca3af" />
+                      <YAxis domain={[0, 100]} stroke="#9ca3af" />
+                      <Tooltip contentStyle={{ backgroundColor: '#1f2937', border: '1px solid #374151', borderRadius: '8px' }} />
                       <Legend />
                       <Area 
                         type="monotone" 
@@ -294,7 +294,7 @@ export const AnalyticsPage = () => {
                     </AreaChart>
                   </ResponsiveContainer>
                 ) : (
-                  <div className="text-center py-12 text-muted-foreground">
+                  <div className="text-center py-12 text-gray-500">
                     No analyzed resumes yet. Upload and analyze a resume to see timeline.
                   </div>
                 )}
@@ -304,13 +304,13 @@ export const AnalyticsPage = () => {
 
           {/* Skills Density Chart */}
           <TabsContent value="skills" className="space-y-4">
-            <Card>
+            <Card className="backdrop-blur-xl bg-black/60 border-gray-900">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Award className="w-5 h-5 text-primary" />
+                <CardTitle className="flex items-center gap-2 text-white">
+                  <Award className="w-5 h-5 text-indigo-400" />
                   Top Skills Across Portfolio
                 </CardTitle>
-                <CardDescription>
+                <CardDescription className="text-gray-400">
                   Most frequently mentioned skills in your resumes
                 </CardDescription>
               </CardHeader>
@@ -318,10 +318,10 @@ export const AnalyticsPage = () => {
                 {skillDensity.length > 0 ? (
                   <ResponsiveContainer width="100%" height={400}>
                     <BarChart data={skillDensity} layout="vertical">
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis type="number" />
-                      <YAxis dataKey="name" type="category" width={120} />
-                      <Tooltip />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                      <XAxis type="number" stroke="#9ca3af" />
+                      <YAxis dataKey="name" type="category" width={120} stroke="#9ca3af" />
+                      <Tooltip contentStyle={{ backgroundColor: '#1f2937', border: '1px solid #374151', borderRadius: '8px' }} />
                       <Bar dataKey="count" fill="#6366f1">
                         {skillDensity.map((entry, index) => (
                           <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
@@ -330,7 +330,7 @@ export const AnalyticsPage = () => {
                     </BarChart>
                   </ResponsiveContainer>
                 ) : (
-                  <div className="text-center py-12 text-muted-foreground">
+                  <div className="text-center py-12 text-gray-500">
                     No skills data available. Analyze your resumes to see skill distribution.
                   </div>
                 )}
