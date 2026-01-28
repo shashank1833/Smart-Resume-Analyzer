@@ -15,7 +15,7 @@ export const Navbar = () => {
   };
 
   return (
-    <nav className="bg-gray-950 border-b border-gray-800 sticky top-0 z-50 backdrop-blur-xl bg-gray-950/95">
+    <nav className="bg-black border-b border-gray-900 sticky top-0 z-50 backdrop-blur-xl bg-black/95">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <Link to={user ? "/dashboard" : "/"} className="flex items-center space-x-3 group" data-testid="nav-logo">
