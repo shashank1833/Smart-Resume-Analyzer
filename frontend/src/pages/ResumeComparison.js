@@ -221,6 +221,112 @@ export const ResumeComparison = () => {
           </CardContent>
         </Card>
 
+        {/* Matching Jobs Section */}
+        <Card className="backdrop-blur-xl bg-black/60 border-gray-900 mb-8">
+          <CardHeader>
+            <CardTitle className="text-white flex items-center gap-2">
+              <Briefcase className="w-6 h-6 text-indigo-500" />
+              Matching Jobs Based on Your Skills
+            </CardTitle>
+            <p className="text-sm text-gray-500 mt-2">
+              Jobs that match the combined skills from your selected resumes
+            </p>
+          </CardHeader>
+          <CardContent>
+            {loadingJobs ? (
+              <div className="text-center py-12">
+                <Briefcase className="w-12 h-12 text-indigo-500 mx-auto mb-4 animate-pulse" />
+                <p className="text-gray-400">Finding matching jobs...</p>
+              </div>
+            ) : matchingJobs.length === 0 ? (
+              <div className="text-center py-12">
+                <Briefcase className="w-12 h-12 text-gray-700 mx-auto mb-4" />
+                <p className="text-gray-600">No matching jobs found</p>
+              </div>
+            ) : (
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {matchingJobs.map((job, index) => (
+                  <Card 
+                    key={index}
+                    className="backdrop-blur-xl bg-gray-900/60 border-gray-800 hover:border-indigo-500/50 hover:shadow-lg hover:shadow-indigo-500/20 transition-all group cursor-pointer"
+                  >
+                    <CardHeader>
+                      <CardTitle className="text-lg text-white group-hover:gradient-text transition-colors line-clamp-2">
+                        {job.job_title}
+                      </CardTitle>
+                      <p className="text-sm text-gray-400">{job.employer_name}</p>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      {/* Match Score */}
+                      <div className="flex items-center justify-between p-3 bg-indigo-500/10 rounded-lg">
+                        <span className="text-sm text-gray-400">Match Score</span>
+                        <div className="flex items-center gap-2">
+                          <div className="w-20 h-2 bg-gray-800 rounded-full overflow-hidden">
+                            <div 
+                              className="h-full bg-gradient-to-r from-indigo-500 to-purple-600"
+                              style={{ width: `${job.matchScore}%` }}
+                            ></div>
+                          </div>
+                          <span className="text-sm font-bold gradient-text">{job.matchScore}%</span>
+                        </div>
+                      </div>
+
+                      {/* Location */}
+                      {job.job_city && (
+                        <div className="flex items-center gap-2 text-sm text-gray-400">
+                          <MapPin className="w-4 h-4 text-purple-500" />
+                          <span>{job.job_city}, {job.job_state || job.job_country}</span>
+                        </div>
+                      )}
+
+                      {/* Salary */}
+                      {(job.job_min_salary || job.job_max_salary) && (
+                        <div className="flex items-center gap-2 text-sm text-gray-400">
+                          <DollarSign className="w-4 h-4 text-green-500" />
+                          <span>
+                            {job.job_min_salary && `$${(job.job_min_salary / 1000).toFixed(0)}k`}
+                            {job.job_min_salary && job.job_max_salary && ' - '}
+                            {job.job_max_salary && `$${(job.job_max_salary / 1000).toFixed(0)}k`}
+                          </span>
+                        </div>
+                      )}
+
+                      {/* Employment Type */}
+                      {job.job_employment_type && (
+                        <div className="flex items-center gap-2">
+                          <span className="px-3 py-1 bg-purple-500/20 text-purple-300 rounded-full text-xs">
+                            {job.job_employment_type}
+                          </span>
+                        </div>
+                      )}
+
+                      {/* Buttons */}
+                      <div className="flex gap-2 pt-2">
+                        <Button
+                          size="sm"
+                          className="flex-1 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700"
+                          onClick={() => window.open(job.job_apply_link, '_blank')}
+                        >
+                          <ExternalLink className="w-4 h-4 mr-1" />
+                          Apply
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="border-gray-700 text-gray-300 hover:bg-gray-800"
+                          onClick={() => navigate(`/jobs?job=${job.job_id}`)}
+                        >
+                          Details
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
         {/* Detailed Comparison */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {resumes.map((resume, index) => (
