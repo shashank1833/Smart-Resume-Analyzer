@@ -200,6 +200,7 @@ export const BulkMatchingPage = () => {
                     value={numJobs}
                     onChange={(e) => setNumJobs(Math.min(50, Math.max(5, parseInt(e.target.value) || 20)))}
                     disabled={loading || polling}
+                    className="bg-gray-900 border-gray-700 text-white"
                   />
                 </div>
 
@@ -207,7 +208,7 @@ export const BulkMatchingPage = () => {
                 <Button
                   onClick={handleStartBulkMatch}
                   disabled={loading || polling || !selectedResume || !jobQuery.trim()}
-                  className="w-full"
+                  className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700"
                   size="lg"
                 >
                   {loading ? (
@@ -227,13 +228,13 @@ export const BulkMatchingPage = () => {
 
             {/* Progress Card */}
             {session && (
-              <Card>
+              <Card className="backdrop-blur-xl bg-black/60 border-gray-900">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
+                  <CardTitle className="flex items-center gap-2 text-white">
                     {session.status === 'completed' ? (
-                      <CheckCircle2 className="w-5 h-5 text-green-600" />
+                      <CheckCircle2 className="w-5 h-5 text-green-400" />
                     ) : (
-                      <Clock className="w-5 h-5 text-blue-600" />
+                      <Clock className="w-5 h-5 text-blue-400" />
                     )}
                     Matching Progress
                   </CardTitle>
@@ -242,24 +243,24 @@ export const BulkMatchingPage = () => {
                   {/* Progress Bar */}
                   <div className="space-y-2">
                     <div className="flex items-center justify-between text-sm">
-                      <span className="font-medium">
+                      <span className="font-medium text-white">
                         {session.status === 'processing' && 'Processing...'}
                         {session.status === 'completed' && 'Completed!'}
                         {session.status === 'failed' && 'Failed'}
                       </span>
-                      <span className="text-muted-foreground">
+                      <span className="text-gray-500">
                         {session.status === 'completed' 
                           ? `${session.matches?.length || 0}/${session.total_jobs} jobs matched`
                           : `${session.total_jobs} jobs queued`
                         }
                       </span>
                     </div>
-                    <div className="w-full bg-gray-200 rounded-full h-3">
+                    <div className="w-full bg-gray-800 rounded-full h-3">
                       <div
                         className={`h-3 rounded-full transition-all duration-500 ${
                           session.status === 'completed'
-                            ? 'bg-green-600'
-                            : 'bg-blue-600 animate-pulse'
+                            ? 'bg-green-500'
+                            : 'bg-indigo-500 animate-pulse'
                         }`}
                         style={{ width: `${getProgressPercentage()}%` }}
                       />
@@ -267,7 +268,7 @@ export const BulkMatchingPage = () => {
                   </div>
 
                   {session.status === 'processing' && (
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <div className="flex items-center gap-2 text-sm text-gray-500">
                       <Loader2 className="w-4 h-4 animate-spin" />
                       <span>Analyzing job postings and calculating match scores...</span>
                     </div>
@@ -276,7 +277,7 @@ export const BulkMatchingPage = () => {
                   {session.status === 'completed' && (
                     <Button
                       onClick={() => navigate('/jobs')}
-                      className="w-full"
+                      className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700"
                     >
                       View All Matches
                     </Button>
@@ -288,13 +289,13 @@ export const BulkMatchingPage = () => {
 
           {/* Top Matches Sidebar */}
           <div>
-            <Card className="sticky top-4">
+            <Card className="sticky top-4 backdrop-blur-xl bg-black/60 border-gray-900">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+                <CardTitle className="flex items-center gap-2 text-white">
                   <Star className="w-5 h-5 text-yellow-500" />
                   Top Matches
                 </CardTitle>
-                <CardDescription>
+                <CardDescription className="text-gray-400">
                   Best matching jobs from this session
                 </CardDescription>
               </CardHeader>
