@@ -13,37 +13,37 @@ export const LandingPage = () => {
     {
       icon: <FileSearch className="w-8 h-8" />,
       title: "Resume Analysis",
-      description: "AI extracts technical skills, soft skills, certifications, experience, and domain expertise automatically.",
+      description: "AI analyzes what your resume communicates, fails to communicate, and how recruiters will likely perceive it.",
       color: "from-indigo-400 to-purple-500"
     },
     {
       icon: <Target className="w-8 h-8" />,
-      title: "Job Role Suggestions",
-      description: "Browse real job listings from JSearch API with match scores and skill comparisons.",
+      title: "Job Alignment",
+      description: "See transparent skill coverage analysis, experience signals, and role fit summaries for any position.",
       color: "from-purple-500 to-violet-600"
     },
     {
       icon: <TrendingUp className="w-8 h-8" />,
-      title: "Job Matching",
-      description: "Compare your resume against job descriptions with precise match percentages.",
+      title: "Version Tracking",
+      description: "Track your resume evolution over time. See what improved, what stagnated, and detect repeated weaknesses.",
       color: "from-violet-500 to-fuchsia-500"
     },
     {
       icon: <Award className="w-8 h-8" />,
       title: "Skill Gap Analysis",
-      description: "Identify missing skills with priority levels and mandatory requirements.",
+      description: "Understand exactly which skills are matched, partially matched, or missing for each role.",
       color: "from-indigo-400 to-purple-500"
     },
     {
       icon: <Sparkles className="w-8 h-8" />,
-      title: "Personalized Recommendations",
-      description: "Get tailored course, certification, and portfolio project suggestions.",
+      title: "Actionable Insights",
+      description: "Get specific, defensible recommendations to strengthen your resume for target roles.",
       color: "from-purple-500 to-violet-600"
     },
     {
       icon: <CheckCircle className="w-8 h-8" />,
-      title: "ATS Optimization",
-      description: "Actionable tips to improve your resume's ATS score and pass automated screening.",
+      title: "Bulk Comparison",
+      description: "Compare your resume against multiple jobs at once. Find your best-fit opportunities quickly.",
       color: "from-violet-500 to-fuchsia-500"
     }
   ];
