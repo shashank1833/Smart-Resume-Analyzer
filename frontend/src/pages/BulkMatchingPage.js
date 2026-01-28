@@ -135,26 +135,26 @@ export const BulkMatchingPage = () => {
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Configuration Panel */}
           <div className="lg:col-span-2 space-y-6">
-            <Card>
+            <Card className="backdrop-blur-xl bg-black/60 border-gray-900">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Search className="w-5 h-5 text-primary" />
+                <CardTitle className="flex items-center gap-2 text-white">
+                  <Search className="w-5 h-5 text-indigo-400" />
                   Configure Bulk Match
                 </CardTitle>
-                <CardDescription>
+                <CardDescription className="text-gray-400">
                   Select your resume and enter job search criteria
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 {/* Resume Selection */}
                 <div>
-                  <label className="text-sm font-medium mb-2 block">
+                  <label className="text-sm font-medium mb-2 block text-white">
                     Select Resume
                   </label>
                   <select
                     value={selectedResume}
                     onChange={(e) => setSelectedResume(e.target.value)}
-                    className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-primary"
+                    className="w-full p-3 border border-gray-700 bg-gray-900 text-white rounded-lg focus:ring-2 focus:ring-indigo-500"
                     disabled={loading || polling}
                   >
                     <option value="">Choose a resume...</option>
@@ -165,7 +165,7 @@ export const BulkMatchingPage = () => {
                     ))}
                   </select>
                   {resumes.length === 0 && (
-                    <p className="text-sm text-muted-foreground mt-2">
+                    <p className="text-sm text-gray-500 mt-2">
                       No analyzed resumes found. Please analyze a resume first.
                     </p>
                   )}
@@ -173,7 +173,7 @@ export const BulkMatchingPage = () => {
 
                 {/* Job Query */}
                 <div>
-                  <label className="text-sm font-medium mb-2 block">
+                  <label className="text-sm font-medium mb-2 block text-white">
                     Job Search Query
                   </label>
                   <Input
@@ -181,16 +181,16 @@ export const BulkMatchingPage = () => {
                     value={jobQuery}
                     onChange={(e) => setJobQuery(e.target.value)}
                     disabled={loading || polling}
-                    className="text-lg"
+                    className="text-lg bg-gray-900 border-gray-700 text-white"
                   />
-                  <p className="text-xs text-muted-foreground mt-2">
+                  <p className="text-xs text-gray-500 mt-2">
                     Use keywords like job title, skills, or location
                   </p>
                 </div>
 
                 {/* Number of Jobs */}
                 <div>
-                  <label className="text-sm font-medium mb-2 block">
+                  <label className="text-sm font-medium mb-2 block text-white">
                     Number of Jobs (Max: 50)
                   </label>
                   <Input
