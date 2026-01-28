@@ -1,10 +1,10 @@
-# 🚀 AI Resume Screening System v2.0 - Enterprise Edition
+# 🎯 Resume Alignment Platform v3.0.0
 
-**Transform your resume into your competitive advantage**
+**An AI-powered resume and job alignment platform that helps candidates tailor, compare, and evolve resumes based on role-specific expectations.**
 
 <div align="center">
 
-![Version](https://img.shields.io/badge/version-2.0.0-blue)
+![Version](https://img.shields.io/badge/version-3.0.0-blue)
 ![Status](https://img.shields.io/badge/status-production--ready-green)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.110-009688?logo=fastapi)
 ![React](https://img.shields.io/badge/React-19.0-61DAFB?logo=react)
@@ -16,257 +16,301 @@
 
 ## 🎯 What This Does
 
-An AI-powered platform that helps you:
-- **Optimize resumes** for Applicant Tracking Systems (ATS) with detailed scoring
-- **Match jobs intelligently** using advanced 6-factor weighted algorithms  
+A transparent, insight-driven platform that helps you:
+- **Understand resume alignment** with clear explanations (no arbitrary scores)
+- **Analyze skill coverage** - matched, partially matched, and missing skills
+- **Get recruiter perspective** - what your resume communicates vs fails to communicate
 - **Track resume evolution** with version control and comparison tools
-- **Visualize performance** through comprehensive analytics dashboards
+- **Match jobs intelligently** using transparent alignment analysis
 - **Scale efficiently** with bulk matching for up to 50 jobs at once
 
-Built for job seekers, career coaches, and recruiters who need production-grade tools.
+**Philosophy:** Transparent, defensible insights over false precision metrics.
 
 ---
 
 ## ⚡ Quick Start (5 minutes)
 
-```bash
-# 1. Clone and setup
-git clone <your-repo>
-cd ai-resume-screening
+### Prerequisites
+- Python 3.9+
+- Node.js 18+ & Yarn
+- MongoDB 7.0
+- Redis 7.0 (optional, for rate limiting)
 
-# 2. Backend
+### Installation
+
+```bash
+# 1. Clone the repository
+git clone <your-repo>
+cd resume-alignment-platform
+
+# 2. Backend Setup
 cd backend
+python -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env  # Add your EMERGENT_LLM_KEY
+
+# 3. Configure Environment
+cp .env.example .env
+# Edit .env with your settings (see Configuration section)
+
+# 4. Start Backend
 uvicorn server:app --host 0.0.0.0 --port 8001 --reload
 
-# 3. Frontend (new terminal)
+# 5. Frontend Setup (new terminal)
 cd frontend
 yarn install
 yarn start
 
-# 4. Access
+# 6. Access the Application
 # Frontend: http://localhost:3000
 # Backend API: http://localhost:8001
 # API Docs: http://localhost:8001/docs
 ```
 
-**Need MongoDB?** `docker run -d -p 27017:27017 mongo:7.0`
+### Quick Database Setup
 
-**Need Redis?** `docker run -d -p 6379:6379 redis:7.0` (optional for rate limiting)
+```bash
+# MongoDB (Docker)
+docker run -d -p 27017:27017 --name mongodb mongo:7.0
+
+# Redis - Optional (Docker)
+docker run -d -p 6379:6379 --name redis redis:7.0
+```
+
+---
+
+## 📁 Project Structure
+
+```
+/app
+├── backend/
+│   ├── server.py                      # Main FastAPI application
+│   ├── requirements.txt               # Python dependencies
+│   ├── .env                           # Environment variables
+│   │
+│   ├── services/
+│   │   ├── alignment_engine.py        # Job alignment analysis (NO LLM)
+│   │   ├── resume_insights.py         # Communication analysis (NO LLM)
+│   │   ├── analytics_tracker.py       # Event tracking
+│   │   ├── cache_service.py           # Caching layer
+│   │   ├── version_control.py         # Resume versioning
+│   │   └── matching_algorithm.py      # Job matching algorithm
+│   │
+│   ├── middleware/
+│   │   ├── logging_middleware.py      # Structured JSON logging
+│   │   ├── rate_limit.py              # Redis-based rate limiting
+│   │   └── metrics.py                 # Prometheus metrics
+│   │
+│   └── utils/
+│       └── pdf_extractor.py           # Hybrid PDF extraction
+│
+├── frontend/
+│   ├── package.json                   # Node dependencies
+│   ├── .env                           # Frontend environment
+│   │
+│   └── src/
+│       ├── pages/
+│       │   ├── LandingPage.js         # Home page
+│       │   ├── Dashboard.js           # User dashboard
+│       │   ├── ResumeAnalysisPage.js  # Resume details
+│       │   ├── JobsPage.js            # Job search
+│       │   ├── JobMatchPage.js        # Alignment results
+│       │   ├── VersionControlPage.js  # Version tracking
+│       │   ├── AnalyticsPage.js       # Analytics dashboard
+│       │   ├── BulkMatchingPage.js    # Bulk job matching
+│       │   └── ResumeComparison.js    # Compare resumes
+│       │
+│       └── components/
+│           ├── ResumeInsightsCard.js  # Communication insights
+│           ├── JobAlignmentCard.js    # Alignment display
+│           └── ui/                    # Reusable UI components
+│
+└── tests/                             # Test files
+```
+
+---
+
+## ⚙️ Configuration
+
+### Backend Environment Variables (`/backend/.env`)
+
+```bash
+# Database (Required)
+MONGO_URL=mongodb://localhost:27017
+DB_NAME=resume_alignment
+
+# Security (Required - CHANGE IN PRODUCTION)
+JWT_SECRET=your-super-secret-jwt-key-change-in-production
+JWT_ALGORITHM=HS256
+
+# AI/LLM (Required for resume analysis)
+EMERGENT_LLM_KEY=your-emergent-llm-key-here
+# Get key from: Emergent Profile -> Universal Key
+
+# External APIs (Required for job search)
+JSEARCH_API_KEY=your-jsearch-api-key-here
+# Get key from: https://rapidapi.com/letscrape-6bRBa3QguO5/api/jsearch
+
+# Redis (Optional - for rate limiting)
+REDIS_URL=redis://localhost:6379/0
+
+# CORS (Adjust for production)
+CORS_ORIGINS=*
+```
+
+### Frontend Environment Variables (`/frontend/.env`)
+
+```bash
+REACT_APP_BACKEND_URL=http://localhost:8001
+WDS_SOCKET_PORT=443
+```
 
 ---
 
 ## ✨ Core Features
 
-### 🎯 Smart Resume Analysis
-- **Advanced PDF Extraction**: Hybrid pypdf + pdfminer.six with quality assessment
-- **ATS Scoring**: 4-factor breakdown (Format 25%, Keywords 25%, Structure 25%, Completeness 25%)
-- **Skills Extraction**: Automatic identification of technical, soft skills, tools, and frameworks
-- **AI-Powered Insights**: GPT-5.2 analysis with advanced LLM integration
+### 🎯 Job Alignment Engine (No LLM Required)
+Transparent analysis that shows:
+- **Skill Coverage**: Matched, partially matched, missing critical skills
+- **Experience Signals**: Strongly supported, moderate, weak/vague
+- **Role Fit Summary**: Plain-English explanation of alignment
+- **Actionable Insights**: Specific recommendations
 
-### 🔄 Version Control (NEW)
+### 📝 Resume Communication Insights (No LLM Required)
+Analyzes what your resume:
+- **Clearly Communicates**: Technical skills, experience level, domain expertise
+- **Fails to Communicate**: Missing sections, vague descriptions
+- **Recruiter's Likely Impression**: How recruiters will perceive your resume
+
+### 🔄 Version Control
 - Track all resume changes automatically
 - Side-by-side version comparison
-- Detailed diff visualization (added/removed/modified lines)
-- ATS score impact analysis between versions
+- Detailed diff visualization
+- Communication effectiveness comparison between versions
 
-### 📊 Analytics Dashboard (NEW)
-- ATS score timeline charts
+### 📊 Analytics Dashboard
+- Resume evolution timeline
 - Top skills density visualization
-- Job match distribution analysis
-- Strength/weakness radar charts
+- Job alignment distribution
+- Communication effectiveness radar
 
 ### ⚡ Job Matching
-- **Single Match**: Detailed 6-factor weighted scoring
-- **Bulk Match** (NEW): Process up to 50 jobs simultaneously with background processing
-- Context-aware skill gap analysis
-- AI-generated recommendations
-
-### 🔒 Enterprise Security
-- Redis-based distributed rate limiting
-- JWT authentication with secure expiry
-- bcrypt password hashing
-- Configurable per-endpoint limits
-
-### 📈 Production Monitoring
-- Structured JSON logging
-- Prometheus metrics instrumentation
-- Pre-configured Grafana dashboards
-- Request tracking with unique IDs
+- **Single Match**: Detailed alignment analysis
+- **Bulk Match**: Process up to 50 jobs simultaneously
+- Background processing with progress tracking
 
 ---
 
-## 🏗️ System Architecture
+## 🔌 API Endpoints
 
-```
-┌────────────────────────────────────────────────────┐
-│              Production Stack                       │
-├────────────────────────────────────────────────────┤
-│                                                     │
-│  Frontend (React) ──▶ Backend (FastAPI) ──▶ MongoDB│
-│       :3000              :8001                      │
-│                            │                        │
-│                     ┌──────┴──────┐                │
-│                     │             │                │
-│                   Redis      Prometheus            │
-│                (Rate Limit)   (Metrics)            │
-│                                                     │
-│  Monitoring: Grafana ──▶ Dashboards               │
-└────────────────────────────────────────────────────┘
-```
+### Authentication
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/auth/register` | Register new user |
+| POST | `/api/auth/login` | Login and get JWT token |
 
-**Key Components:**
-- **Frontend**: React 19 with Tailwind CSS, Recharts for analytics
-- **Backend**: FastAPI with async MongoDB (Motor), Redis caching
-- **AI**: GPT-5.2 for intelligent resume analysis
-- **Monitoring**: Prometheus metrics + Grafana dashboards
-- **Storage**: MongoDB for data, Redis for rate limiting
+### Resumes
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/resumes/upload` | Upload resume (PDF) |
+| GET | `/api/resumes` | List user's resumes |
+| GET | `/api/resumes/{id}` | Get resume details |
+| POST | `/api/resumes/{id}/analyze` | Analyze resume (requires LLM) |
+| DELETE | `/api/resumes/{id}` | Delete resume |
+| POST | `/api/resumes/{id}/update` | Upload new version |
+| GET | `/api/resumes/{id}/versions` | Get version history |
+
+### Job Alignment
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/jobs/search` | Search jobs (JSearch API) |
+| POST | `/api/jobs/align` | Get alignment analysis (NEW) |
+| POST | `/api/jobs/match` | Match job (legacy, uses alignment) |
+| POST | `/api/jobs/bulk-match` | Start bulk matching |
+| GET | `/api/jobs/bulk-match/{session_id}` | Get bulk match status |
+
+### Analytics
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/analytics/user-stats` | Get user analytics |
+| GET | `/api/health` | Health check |
 
 ---
 
 ## 🛠️ Tech Stack
 
-**Backend**: FastAPI 0.110, Motor (async MongoDB), Redis, Prometheus Client, AI integrations  
-**Frontend**: React 19, Tailwind CSS 3.4, Recharts 3.6, Radix UI, Axios  
-**Database**: MongoDB 7.0, Redis 7.0  
-**AI**: GPT-5.2 with advanced LLM capabilities  
-**PDF**: pypdf 5.1 + pdfminer.six  
-**Monitoring**: Prometheus + Grafana
+| Layer | Technology |
+|-------|------------|
+| **Frontend** | React 19, Tailwind CSS 3.4, Recharts, Radix UI |
+| **Backend** | FastAPI 0.110, Python 3.9+ |
+| **Database** | MongoDB 7.0 (Motor async driver) |
+| **Caching** | Redis 7.0 (optional) |
+| **PDF Processing** | pypdf 5.1 + pdfminer.six |
+| **AI** | OpenAI GPT-5.2 (via Emergent LLM) |
+| **Monitoring** | Prometheus + Grafana |
 
 ---
 
-## 📊 Monitoring Setup
+## 🚀 Deployment
 
-See [MONITORING_GUIDE.md](monitoring/MONITORING_GUIDE.md) for detailed setup.
+### Production Checklist
 
-**Quick Start:**
+- [ ] Change `JWT_SECRET` to a secure random value
+- [ ] Configure `CORS_ORIGINS` to specific domains
+- [ ] Enable HTTPS/TLS
+- [ ] Set up Redis for rate limiting
+- [ ] Configure database backups
+- [ ] Set up health check monitoring
+- [ ] Configure resource limits (CPU/memory)
+
+### Using Supervisor (Recommended)
+
 ```bash
-# Deploy monitoring stack (Kubernetes)
-kubectl apply -f monitoring/kubernetes-deployment.yaml
+# Backend
+sudo supervisorctl restart backend
 
-# Access dashboards
-# Grafana: http://localhost:3000 (admin/admin123)
-# Prometheus: http://localhost:9090
+# Frontend
+sudo supervisorctl restart frontend
+
+# Both
+sudo supervisorctl restart all
 ```
 
-**Metrics Collected:**
-- HTTP requests, latency, errors
-- Resume uploads, analysis success rate
-- Job match scores, bulk session status
-- ATS score distributions
+### Using Docker
 
-**Import Pre-configured Dashboard:** Upload `monitoring/grafana-dashboard.json` to Grafana
+```bash
+# Build and run
+docker-compose up -d
+
+# View logs
+docker-compose logs -f
+```
 
 ---
 
-## 🗄️ Database Schema
+## 🔑 API Keys Required
 
-### Collections
+| Service | Purpose | How to Get |
+|---------|---------|------------|
+| **EMERGENT_LLM_KEY** | AI resume analysis | Emergent Profile → Universal Key |
+| **JSEARCH_API_KEY** | Job search | [RapidAPI JSearch](https://rapidapi.com/letscrape-6bRBa3QguO5/api/jsearch) |
 
-#### `users`
-```javascript
-{
-  "_id": ObjectId,
-  "id": "uuid",
-  "email": "user@example.com",
-  "name": "John Doe",
-  "password_hash": "bcrypt_hash",
-  "created_at": ISODate("2025-01-24T12:00:00Z"),
-  "role": "user"  // or "recruiter"
-}
-```
+### Features Without API Keys
 
-#### `resumes`
-```javascript
-{
-  "_id": ObjectId,
-  "id": "uuid",
-  "user_id": "uuid",
-  "filename": "resume.pdf",
-  "upload_date": ISODate("2025-01-24T12:00:00Z"),
-  "raw_text": "extracted text...",
-  "analysis_data": {
-    "technical_skills": [...],
-    "ats_analysis": {...}
-  },
-  "current_version": 2,
-  "extraction_metadata": {
-    "quality_score": 95.5,
-    "extraction_method": "pypdf"
-  }
-}
-```
+| Feature | Works Without LLM? | Works Without JSearch? |
+|---------|-------------------|------------------------|
+| Resume Upload | ✅ Yes | ✅ Yes |
+| Resume Analysis | ❌ No (needs LLM) | ✅ Yes |
+| Job Search | ✅ Yes | ❌ No (needs JSearch) |
+| Job Alignment | ✅ Yes* | ✅ Yes |
+| Version Control | ✅ Yes | ✅ Yes |
+| Analytics | ✅ Yes | ✅ Yes |
 
-#### `resume_versions` (NEW)
-```javascript
-{
-  "_id": ObjectId,
-  "id": "resume_id_v2",
-  "resume_id": "uuid",
-  "user_id": "uuid",
-  "version_number": 2,
-  "filename": "resume_v2.pdf",
-  "raw_text": "text...",
-  "analysis_data": {...},
-  "created_at": ISODate("2025-01-24T14:00:00Z"),
-  "change_summary": "+50 words, +3 lines",
-  "diff_metadata": {
-    "old_word_count": 500,
-    "new_word_count": 550,
-    "similarity_ratio": 0.95
-  }
-}
-```
+*Job Alignment works if resume has been analyzed previously
 
-#### `job_matches`
-```javascript
-{
-  "_id": ObjectId,
-  "id": "uuid",
-  "user_id": "uuid",
-  "resume_id": "uuid",
-  "job_data": {...},
-  "match_score": 87.5,
-  "role_weighted_score": 87.5,
-  "role_weighted_breakdown": {
-    "mandatory_skills": 85.0,
-    "preferred_skills": 90.0,
-    ...
-  },
-  "skill_gaps": ["Kubernetes"],
-  "matched_skills": ["Python", "React"],
-  "critical_gaps_detailed": [...],
-  "recommendations": [...],
-  "ats_score": 87.5,
-  "ats_tips": [...],
-  "created_at": ISODate("2025-01-24T12:00:00Z")
-}
-```
+---
 
-#### `bulk_match_sessions` (NEW)
-```javascript
-{
-  "_id": ObjectId,
-  "id": "uuid",
-  "user_id": "uuid",
-  "resume_id": "uuid",
-  "total_jobs": 20,
-  "status": "completed",  // processing, completed, failed
-  "matches": ["match_id_1", "match_id_2", ...],
-  "top_matches": [
-    {
-      "job_title": "...",
-      "employer": "...",
-      "match_score": 95.5,
-      "match_id": "..."
-    }
-  ],
-  "created_at": ISODate("2025-01-24T12:00:00Z")
-}
-```
-
-### Indexes (Recommended)
+## 📊 Database Collections
 
 ```javascript
 // Users
@@ -278,121 +322,65 @@ db.resumes.createIndex({"id": 1}, {unique: true})
 db.resumes.createIndex({"user_id": 1})
 
 // Resume Versions
-db.resume_versions.createIndex({"id": 1}, {unique: true})
 db.resume_versions.createIndex({"resume_id": 1, "version_number": -1})
 
-// Job Matches
-db.job_matches.createIndex({"id": 1}, {unique: true})
-db.job_matches.createIndex({"user_id": 1, "resume_id": 1})
-db.job_matches.createIndex({"match_score": -1})
+// Job Alignments (replaces job_matches)
+db.job_alignments.createIndex({"user_id": 1, "resume_id": 1})
+
+// Analytics Events
+db.analytics_events.createIndex({"user_id": 1, "event_type": 1})
 
 // Bulk Match Sessions
-db.bulk_match_sessions.createIndex({"id": 1}, {unique: true})
-db.bulk_match_sessions.createIndex({"user_id": 1})
-db.bulk_match_sessions.createIndex({"status": 1})
+db.bulk_match_sessions.createIndex({"user_id": 1, "status": 1})
 ```
 
 ---
 
-## ⚙️ Configuration
+## 🔧 Troubleshooting
 
-### Backend Environment Variables
+### Common Issues
 
+**1. "Budget has been exceeded" error**
+- Your Emergent LLM credits are depleted
+- Solution: Add more credits in Emergent dashboard or use your own OpenAI key
+
+**2. Backend won't start**
 ```bash
-# Database
-MONGO_URL=mongodb://localhost:27017
-DB_NAME=resume_screening
-
-# Security
-JWT_SECRET=your-super-secret-jwt-key-change-in-production
-JWT_ALGORITHM=HS256
-
-# AI/LLM
-EMERGENT_LLM_KEY=sk-emergent-your-key-here
-
-# External APIs
-JSEARCH_API_KEY=your-jsearch-key-here
-SENDGRID_API_KEY=your-sendgrid-key-here
-
-# Redis
-REDIS_URL=redis://localhost:6379/0
-
-# CORS
-CORS_ORIGINS=*  # Change to specific domains in production
+# Check logs
+tail -n 50 /var/log/supervisor/backend.err.log
 ```
 
-### Frontend Environment Variables
-
+**3. Frontend compilation errors**
 ```bash
-REACT_APP_BACKEND_URL=https://your-backend-domain.com
-WDS_SOCKET_PORT=443
-ENABLE_HEALTH_CHECK=false
+# Clear cache and reinstall
+cd frontend
+rm -rf node_modules
+yarn install
 ```
 
-### Rate Limiting Configuration
-
-Edit `/app/backend/middleware/rate_limit.py`:
-
-```python
-self.limits = {
-    '/api/auth/register': {'requests': 5, 'window': 3600},
-    '/api/auth/login': {'requests': 10, 'window': 600},
-    '/api/resumes/upload': {'requests': 20, 'window': 3600},
-    '/api/resumes/*/analyze': {'requests': 50, 'window': 3600},
-    '/api/jobs/match': {'requests': 100, 'window': 3600},
-    'default': {'requests': 1000, 'window': 3600}
-}
-```
-
----
-
-## 🚀 Deployment
-
-### Production Checklist
-
-- [ ] Change default JWT_SECRET
-- [ ] Configure CORS_ORIGINS to specific domains
-- [ ] Enable HTTPS/TLS
-- [ ] Set up Redis for rate limiting
-- [ ] Configure Prometheus + Grafana
-- [ ] Set up database backups
-- [ ] Configure email notifications (SendGrid)
-- [ ] Enable application-level logging
-- [ ] Set up health check monitoring
-- [ ] Configure resource limits (CPU/memory)
-
-### Kubernetes Deployment
-
-See deployment manifests in `/k8s` directory.
-
-### Docker Deployment
-
+**4. MongoDB connection failed**
 ```bash
-docker-compose -f docker-compose.prod.yml up -d
+# Check if MongoDB is running
+docker ps | grep mongo
+# Or start it
+docker run -d -p 27017:27017 --name mongodb mongo:7.0
 ```
 
-### Environment-Specific Configs
-
-- **Development**: `.env.development`
-- **Staging**: `.env.staging`
-- **Production**: `.env.production`
-
 ---
 
-## 📖 Additional Documentation
+## 📈 What's New in v3.0.0
 
-- [Monitoring Setup Guide](monitoring/MONITORING_GUIDE.md)
-- [API Testing Guide](docs/API_TESTING.md)
-- [Contributing Guidelines](CONTRIBUTING.md)
-- [Changelog](CHANGELOG.md)
+### Removed
+- ❌ ATS scoring (arbitrary numeric scores)
+- ❌ ATS optimization tips
+- ❌ False precision metrics
 
----
-
-## 🤝 Support
-
-For issues, questions, or contributions:
-- GitHub Issues: [repository]/issues
-- Email: support@your-domain.com
+### Added
+- ✅ Job Alignment Engine with transparent analysis
+- ✅ Resume Communication Insights
+- ✅ Analytics event tracking
+- ✅ Caching service for performance
+- ✅ Confidence-based language (not scores)
 
 ---
 
@@ -402,16 +390,16 @@ MIT License - see LICENSE file for details
 
 ---
 
-## 🙏 Acknowledgments
+## 🙏 Credits
 
 - FastAPI framework
-- MongoDB team
-- Prometheus + Grafana communities
-- OpenAI for GPT models
-- All contributors
+- React team
+- MongoDB
+- Tailwind CSS
+- Emergent AI
 
 ---
 
-**Version**: 2.0.0  
+**Version**: 3.0.0  
 **Last Updated**: January 2025  
 **Status**: Production Ready ✅
