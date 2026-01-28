@@ -134,15 +134,18 @@ backend:
 
   - task: "Job Alignment Engine"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/services/alignment_engine.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Implemented Job Alignment Engine replacing ATS scoring. Provides skill coverage analysis (matched/partial/missing), experience signal evaluation, role fit summaries, and actionable insights. All outputs are transparent and defensible."
+      - working: true
+        agent: "testing"
+        comment: "✅ PASSED - Job Alignment Engine working correctly. New /api/jobs/align endpoint returns proper alignment analysis with skill_coverage, experience_evaluation, role_fit_summary, alignment_assessment, and actionable_insights. ATS fields correctly removed. Fixed ObjectId serialization issue."
 
   - task: "Resume Communication Insights"
     implemented: true
