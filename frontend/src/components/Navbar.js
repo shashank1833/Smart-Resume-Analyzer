@@ -39,9 +39,9 @@ export const Navbar = () => {
                   </Button>
                 </Link>
                 <div className="flex items-center space-x-2">
-                  <div className="flex items-center space-x-2 px-3 py-2 rounded-lg bg-gray-800 border border-gray-700">
+                  <div className="flex items-center space-x-2 px-3 py-2 rounded-lg bg-black border border-gray-800">
                     <User className="w-4 h-4 text-indigo-400" />
-                    <span className="text-sm font-medium text-gray-300">{user.name}</span>
+                    <span className="text-sm font-medium text-gray-400">{user.name}</span>
                   </div>
                   <Button 
                     variant="ghost" 
