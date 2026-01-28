@@ -117,7 +117,7 @@ export const Dashboard = () => {
       
       await handleAnalyze(response.data.id);
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Failed to replace resume');
+      toast.error(getErrorMessage(error, 'Failed to replace resume'));
     } finally {
       setUploading(false);
     }
