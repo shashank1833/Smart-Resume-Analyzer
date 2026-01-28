@@ -190,44 +190,70 @@ export const LandingPage = () => {
         </div>
       </section>
 
-      {/* Features Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-gray-900 to-gray-950">
+      {/* Features Section with 3D Cards */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-gray-900 to-gray-950" style={{ perspective: '2000px' }}>
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16 space-y-4">
-            <h2 className="text-3xl md:text-4xl font-heading font-bold text-white">
+          <div className="text-center mb-16 space-y-4 animate-fade-in">
+            <h2 className="text-4xl md:text-5xl font-heading font-bold text-white hover-3d">
               Powerful Features to{' '}
-              <span className="gradient-text">Accelerate Your Career</span>
+              <span className="gradient-text animate-glow">Accelerate Your Career</span>
             </h2>
-            <p className="text-lg text-gray-400 max-w-2xl mx-auto">
+            <p className="text-xl text-gray-300 max-w-2xl mx-auto">
               Everything you need to optimize your resume and land your next opportunity
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {features.map((feature, index) => (
               <div 
                 key={index} 
-                className="group relative p-8 rounded-2xl bg-gray-900 border border-gray-800 hover:border-indigo-500/50 transition-all duration-500 hover:-translate-y-3 hover:shadow-2xl hover:shadow-indigo-500/20 overflow-hidden cursor-pointer"
+                className="group relative p-8 rounded-2xl glass-card hover:border-indigo-500/70 transition-all duration-500 overflow-hidden cursor-pointer"
                 data-testid={`feature-card-${index}`}
+                style={{
+                  transform: hoveredCard === index ? 'translateZ(40px) rotateX(5deg) rotateY(5deg) scale(1.05)' : 'translateZ(0)',
+                  transformStyle: 'preserve-3d',
+                  transition: 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)'
+                }}
+                onMouseEnter={() => setHoveredCard(index)}
+                onMouseLeave={() => setHoveredCard(null)}
               >
-                {/* Hover glow effect */}
-                <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                {/* Animated gradient background */}
+                <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-fuchsia-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                 
-                {/* Content */}
-                <div className="relative z-10">
-                  <div className={`w-16 h-16 bg-gradient-to-br ${feature.color} rounded-xl flex items-center justify-center text-white mb-6 transform group-hover:scale-110 group-hover:rotate-3 transition-transform duration-500 shadow-lg`}>
+                {/* Animated particles */}
+                <div className="absolute inset-0 overflow-hidden opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                  <div className="absolute top-0 left-0 w-2 h-2 bg-indigo-500 rounded-full animate-bounce3d"></div>
+                  <div className="absolute top-1/2 right-0 w-2 h-2 bg-purple-500 rounded-full animate-float"></div>
+                  <div className="absolute bottom-0 left-1/2 w-2 h-2 bg-fuchsia-500 rounded-full animate-pulse"></div>
+                </div>
+                
+                {/* Content with 3D transform */}
+                <div className="relative z-10" style={{ transform: 'translateZ(20px)' }}>
+                  <div 
+                    className={`w-20 h-20 bg-gradient-to-br ${feature.color} rounded-2xl flex items-center justify-center text-white mb-6 shadow-2xl group-hover:shadow-indigo-500/50`}
+                    style={{
+                      transform: hoveredCard === index ? 'translateZ(30px) rotateY(360deg) scale(1.1)' : 'translateZ(10px)',
+                      transition: 'all 0.8s cubic-bezier(0.4, 0, 0.2, 1)'
+                    }}
+                  >
                     {feature.icon}
                   </div>
-                  <h3 className="text-xl font-heading font-semibold mb-3 text-white group-hover:text-indigo-400 transition-colors duration-300">
+                  <h3 className="text-2xl font-heading font-bold mb-4 text-white group-hover:gradient-text transition-all duration-300">
                     {feature.title}
                   </h3>
-                  <p className="text-gray-400 group-hover:text-gray-300 transition-colors duration-300">
+                  <p className="text-gray-400 group-hover:text-gray-200 transition-colors duration-300 leading-relaxed">
                     {feature.description}
                   </p>
                 </div>
 
-                {/* Corner accent */}
-                <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-indigo-500/10 to-transparent rounded-bl-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                {/* 3D Corner accent */}
+                <div 
+                  className="absolute -top-2 -right-2 w-24 h-24 bg-gradient-to-br from-indigo-500/20 to-transparent rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl"
+                  style={{ transform: 'translateZ(5px)' }}
+                ></div>
+                
+                {/* Border glow */}
+                <div className="absolute inset-0 rounded-2xl border-2 border-transparent group-hover:border-indigo-500/50 transition-all duration-500"></div>
               </div>
             ))}
           </div>
