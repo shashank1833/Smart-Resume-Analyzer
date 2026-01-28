@@ -166,74 +166,74 @@ export const AnalyticsPage = () => {
   const bestMatch = getBestMatch();
 
   return (
-    <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-indigo-50 via-white to-violet-50">
+    <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8 bg-black">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
           <Button
             variant="ghost"
             onClick={() => navigate('/dashboard')}
-            className="mb-4"
+            className="mb-4 text-gray-400 hover:text-white hover:bg-gray-900"
           >
             <ArrowLeft className="mr-2 w-4 h-4" />
             Back to Dashboard
           </Button>
           
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-12 h-12 bg-gradient-to-br from-primary to-accent rounded-xl flex items-center justify-center">
+            <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center">
               <BarChart3 className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h1 className="text-4xl font-heading font-bold text-foreground">Portfolio Analytics</h1>
-              <p className="text-muted-foreground">Comprehensive insights into your resume performance</p>
+              <h1 className="text-4xl font-heading font-bold text-white">Portfolio Analytics</h1>
+              <p className="text-gray-500">Comprehensive insights into your resume performance</p>
             </div>
           </div>
         </div>
 
         {/* Key Metrics */}
         <div className="grid md:grid-cols-4 gap-4 mb-8">
-          <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
+          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/20 transition-all">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-blue-700 font-medium">Total Resumes</p>
-                  <p className="text-3xl font-bold text-blue-900">{resumes.length}</p>
+                  <p className="text-sm text-gray-500 font-medium">Total Resumes</p>
+                  <p className="text-3xl font-bold gradient-text">{resumes.length}</p>
                 </div>
                 <Target className="w-10 h-10 text-blue-500" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200">
+          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-green-500/50 hover:shadow-xl hover:shadow-green-500/20 transition-all">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-green-700 font-medium">Avg Match Score</p>
-                  <p className="text-3xl font-bold text-green-900">{avgMatchScore}%</p>
+                  <p className="text-sm text-gray-500 font-medium">Avg Match Score</p>
+                  <p className="text-3xl font-bold gradient-text">{avgMatchScore}%</p>
                 </div>
                 <Star className="w-10 h-10 text-green-500" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200">
+          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-purple-500/50 hover:shadow-xl hover:shadow-purple-500/20 transition-all">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-purple-700 font-medium">Job Matches</p>
-                  <p className="text-3xl font-bold text-purple-900">{matches.length}</p>
+                  <p className="text-sm text-gray-500 font-medium">Job Matches</p>
+                  <p className="text-3xl font-bold gradient-text">{matches.length}</p>
                 </div>
                 <Zap className="w-10 h-10 text-purple-500" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-orange-50 to-orange-100 border-orange-200">
+          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-orange-500/50 hover:shadow-xl hover:shadow-orange-500/20 transition-all">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-orange-700 font-medium">Analyzed</p>
-                  <p className="text-3xl font-bold text-orange-900">
+                  <p className="text-sm text-gray-500 font-medium">Analyzed</p>
+                  <p className="text-3xl font-bold gradient-text">
                     {resumes.filter(r => r.analysis_data).length}
                   </p>
                 </div>
