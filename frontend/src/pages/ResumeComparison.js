@@ -156,9 +156,9 @@ export const ResumeComparison = () => {
                 {resume.analysis_data && (
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-gray-500">ATS Score:</span>
+                      <span className="text-gray-500">Communication:</span>
                       <span className="font-semibold gradient-text">
-                        {resume.analysis_data.ats_analysis?.overall_score || 'N/A'}%
+                        {resume.analysis_data.communication_insights?.overall_assessment?.effectiveness || 'Not Analyzed'}
                       </span>
                     </div>
                     <div className="flex justify-between">
