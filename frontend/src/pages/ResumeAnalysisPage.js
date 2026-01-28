@@ -196,15 +196,18 @@ export const ResumeAnalysisPage = () => {
             </Card>
 
             {/* Soft Skills */}
-            <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-indigo-500/50 hover:shadow-2xl hover:shadow-indigo-500/20 transition-all duration-300 hover:-translate-y-1 animate-fade-in" data-testid="soft-skills-card">
-              <CardHeader className="bg-gradient-to-r from-violet-50 to-indigo-50">
-                <CardTitle className="flex items-center font-heading">
-                  <div className="w-10 h-10 bg-violet-500 rounded-lg flex items-center justify-center mr-3">
+            <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-purple-500/50 hover:shadow-2xl hover:shadow-purple-500/20 transition-all duration-300 hover:-translate-y-1 animate-fade-in" data-testid="soft-skills-card">
+              <CardHeader className="bg-gradient-to-r from-purple-500/10 to-violet-500/10 border-b border-gray-800">
+                <CardTitle className="flex items-center font-heading text-white">
+                  <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-violet-600 rounded-lg flex items-center justify-center mr-3">
                     <Users className="w-5 h-5 text-white" />
                   </div>
                   Soft Skills & Competencies
                 </CardTitle>
-                <CardDescription>{analysis.soft_skills?.length || 0} skills identified</CardDescription>
+                <CardDescription className="flex items-center gap-2 text-gray-400">
+                  <CheckCircle2 className="w-4 h-4 text-purple-400" />
+                  {analysis.soft_skills?.length || 0} skills identified
+                </CardDescription>
               </CardHeader>
               <CardContent className="pt-6">
                 {analysis.soft_skills?.length > 0 ? (
@@ -212,10 +215,10 @@ export const ResumeAnalysisPage = () => {
                     {analysis.soft_skills.map((skill, idx) => (
                       <div
                         key={idx}
-                        className="px-3 py-2 border-2 border-violet-200 rounded-lg hover:bg-violet-50 hover:border-violet-400 transition-all duration-200 text-center"
+                        className="px-4 py-3 bg-purple-500/10 border border-purple-500/30 rounded-lg hover:bg-purple-500/20 hover:border-purple-400 hover:scale-105 transition-all duration-300 text-center group cursor-default"
                         data-testid={`soft-skill-${idx}`}
                       >
-                        <span className="text-sm font-medium">{skill}</span>
+                        <span className="text-sm font-medium text-purple-300 group-hover:text-purple-200">{skill}</span>
                       </div>
                     ))}
                   </div>
