@@ -110,7 +110,7 @@ export const LandingPage = () => {
 
             <div className="relative lg:pl-8">
               <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-tr from-orange-500/20 to-red-500/20 blur-3xl rounded-full"></div>
+                <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500/20 to-purple-500/20 blur-3xl rounded-full"></div>
                 <img 
                   src="https://images.pexels.com/photos/3184649/pexels-photo-3184649.jpeg" 
                   alt="Professional resume analysis" 
