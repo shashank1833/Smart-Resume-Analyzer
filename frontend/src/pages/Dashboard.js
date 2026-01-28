@@ -139,7 +139,7 @@ export const Dashboard = () => {
       toast.success('Resume deleted successfully');
       await fetchResumes();
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Failed to delete resume');
+      toast.error(getErrorMessage(error, 'Failed to delete resume'));
     }
   };
 
@@ -151,7 +151,7 @@ export const Dashboard = () => {
       await fetchResumes();
       navigate(`/resume/${resumeId}`);
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Failed to analyze resume');
+      toast.error(getErrorMessage(error, 'Failed to analyze resume'));
     } finally {
       setAnalyzing(null);
     }
