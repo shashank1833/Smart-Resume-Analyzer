@@ -360,6 +360,18 @@ backend:
         agent: "testing"
         comment: "✅ PASSED - Health check v3.0.0 verified. Returns correct version '3.0.0', description 'Resume Alignment Platform', and healthy status as expected for Phase 3 refactoring."
 
+  - task: "Legacy Job Match Compatibility"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py:642-704"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "✅ PASSED - Legacy job matching endpoint (/api/jobs/match) working correctly with alignment engine. Returns both new alignment fields (skill_coverage, experience_evaluation, role_fit_summary) and legacy fields (match_score, skill_gaps, matched_skills, recommendations) for backward compatibility."
+
 metadata:
   created_by: "main_agent"
   version: "3.0.0"
