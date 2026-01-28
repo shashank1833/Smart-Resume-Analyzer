@@ -160,10 +160,10 @@ export const AnalyticsPage = () => {
     );
   }
 
-  const atsTimeline = getATSTimeline();
+  const skillsOverview = getSkillsOverview();
   const skillDensity = getSkillDensity();
-  const matchDistribution = getMatchScoreDistribution();
-  const strengthsWeaknesses = getStrengthsWeaknesses();
+  const alignmentDistribution = getAlignmentDistribution();
+  const communicationStrengths = getCommunicationStrengths();
   const avgMatchScore = getAverageMatchScore();
   const bestMatch = getBestMatch();
 
