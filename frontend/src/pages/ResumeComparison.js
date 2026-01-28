@@ -138,7 +138,6 @@ export const ResumeComparison = () => {
               <Award className="w-6 h-6 text-purple-500" />
               Skills Comparison Matrix
             </CardTitle>
-          </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="overflow-x-auto">
