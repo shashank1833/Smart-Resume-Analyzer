@@ -14,6 +14,18 @@ import { toast } from 'sonner';
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
+// Helper function to extract error message from API response
+const getErrorMessage = (error, defaultMessage) => {
+  const detail = error.response?.data?.detail;
+  if (typeof detail === 'string') {
+    return detail;
+  }
+  if (detail && typeof detail === 'object') {
+    return detail.message || detail.error || defaultMessage;
+  }
+  return defaultMessage;
+};
+
 export const VersionControlPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
