@@ -46,16 +46,17 @@ BULK_MATCHES = Counter(
     ['status']
 )
 
-ATS_SCORE_DISTRIBUTION = Histogram(
-    'ats_score_distribution',
-    'Distribution of ATS scores',
-    buckets=[0, 20, 40, 60, 70, 80, 90, 100]
-)
-
 MATCH_SCORE_DISTRIBUTION = Histogram(
     'match_score_distribution',
     'Distribution of job match scores',
     buckets=[0, 20, 40, 60, 70, 80, 90, 100]
+)
+
+# Analytics event tracking
+ANALYTICS_EVENTS = Counter(
+    'analytics_events_total',
+    'Total analytics events tracked',
+    ['event_type']
 )
 
 class MetricsMiddleware(BaseHTTPMiddleware):
