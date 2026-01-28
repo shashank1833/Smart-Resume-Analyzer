@@ -31,12 +31,58 @@ export const ResumeComparison = () => {
     try {
       const promises = resumeIds.map(id => axios.get(`${API}/resumes/${id}`));
       const responses = await Promise.all(promises);
-      setResumes(responses.map(r => r.data));
+      const fetchedResumes = responses.map(r => r.data);
+      setResumes(fetchedResumes);
+      
+      // Fetch matching jobs based on combined skills
+      await fetchMatchingJobs(fetchedResumes);
     } catch (error) {
       toast.error('Failed to fetch resumes');
       navigate('/dashboard');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchMatchingJobs = async (resumeList) => {
+    setLoadingJobs(true);
+    try {
+      // Get all unique skills from all resumes
+      const allSkills = new Set();
+      resumeList.forEach(resume => {
+        if (resume.analysis_data) {
+          resume.analysis_data.technical_skills?.forEach(skill => allSkills.add(skill));
+          resume.analysis_data.soft_skills?.forEach(skill => allSkills.add(skill));
+        }
+      });
+
+      // Search for jobs matching these skills
+      const skillQuery = Array.from(allSkills).slice(0, 5).join(' ');
+      const response = await axios.get(`${API}/jobs/search`, {
+        params: { query: skillQuery, num_pages: 1 }
+      });
+      
+      // Calculate match scores for each job
+      const jobsWithScores = response.data.map(job => {
+        const jobSkills = job.job_description?.toLowerCase() || '';
+        let matchCount = 0;
+        allSkills.forEach(skill => {
+          if (jobSkills.includes(skill.toLowerCase())) {
+            matchCount++;
+          }
+        });
+        const matchScore = Math.min((matchCount / allSkills.size) * 100, 100);
+        return { ...job, matchScore: Math.round(matchScore) };
+      });
+
+      // Sort by match score
+      jobsWithScores.sort((a, b) => b.matchScore - a.matchScore);
+      setMatchingJobs(jobsWithScores.slice(0, 6));
+    } catch (error) {
+      console.error('Failed to fetch jobs:', error);
+      // Don't show error toast, just fail silently
+    } finally {
+      setLoadingJobs(false);
     }
   };
 
