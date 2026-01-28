@@ -366,9 +366,9 @@ async def analyze_resume(resume_id: str, current_user: User = Depends(verify_tok
         
         analysis_data = json.loads(response)
         
-        # Calculate detailed ATS score
-        ats_breakdown = calculate_ats_score(raw_text, analysis_data)
-        analysis_data['ats_analysis'] = ats_breakdown
+        # Generate communication insights (replaces ATS scoring)
+        communication_insights = resume_insights.analyze_resume_communication(raw_text, analysis_data)
+        analysis_data['communication_insights'] = communication_insights
         
         analysis = ResumeAnalysis(**analysis_data)
         
@@ -384,9 +384,12 @@ async def analyze_resume(resume_id: str, current_user: User = Depends(verify_tok
             {"$set": {"analysis_data": analysis.model_dump()}}
         )
         
-        # Record metrics
+        # Record metrics and analytics
         RESUME_ANALYSIS.labels(status='success').inc()
-        ATS_SCORE_DISTRIBUTION.observe(ats_breakdown['overall_score'])
+        await analytics_tracker.track_event('resume_analyzed', current_user.id, {'resume_id': resume_id})
+        
+        # Cache the parsed resume
+        await cache_service.set_cached_resume_parse(resume_id, analysis.model_dump())
         
         return analysis
         
