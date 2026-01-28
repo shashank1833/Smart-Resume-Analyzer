@@ -1055,9 +1055,16 @@ async def health_check():
     """Health check endpoint"""
     return {
         "status": "healthy",
-        "version": "2.0.0",
+        "version": "3.0.0",
+        "description": "Resume Alignment Platform",
         "timestamp": datetime.now(timezone.utc).isoformat()
     }
+
+@api_router.get("/analytics/user-stats")
+async def get_user_analytics(current_user: User = Depends(verify_token)):
+    """Get analytics stats for current user"""
+    stats = await analytics_tracker.get_user_stats(current_user.id)
+    return stats
 
 # Metrics endpoint at root level (not under /api prefix)
 @app.get("/api/metrics-backend")
