@@ -4,7 +4,7 @@ import axios from 'axios';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
-import { ATSScoreCard } from '../components/ATSScoreCard';
+import { ResumeInsightsCard } from '../components/ResumeInsightsCard';
 import { ArrowLeft, Briefcase, Award, Code, Users, GraduationCap, Target, TrendingUp, Star, Sparkles, Calendar, CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
 
