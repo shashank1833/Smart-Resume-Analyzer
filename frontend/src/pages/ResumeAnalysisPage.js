@@ -179,11 +179,11 @@ export const ResumeAnalysisPage = () => {
                     {analysis.technical_skills.map((skill, idx) => (
                       <div
                         key={idx}
-                        className="group px-4 py-2 bg-gradient-to-r from-primary/10 to-accent/10 rounded-lg hover:from-primary hover:to-accent hover:text-white transition-all duration-300 hover:scale-105 hover:shadow-lg cursor-default"
+                        className="group px-4 py-2.5 bg-indigo-500/10 border border-indigo-500/30 rounded-lg hover:bg-gradient-to-r hover:from-indigo-500 hover:to-purple-600 hover:text-white hover:border-indigo-400 transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-indigo-500/50 cursor-default"
                         data-testid={`tech-skill-${idx}`}
                       >
-                        <span className="font-medium flex items-center gap-2">
-                          <Star className="w-3 h-3 group-hover:animate-spin" />
+                        <span className="font-medium flex items-center gap-2 text-indigo-300 group-hover:text-white">
+                          <Star className="w-3.5 h-3.5 group-hover:animate-spin" />
                           {skill}
                         </span>
                       </div>
