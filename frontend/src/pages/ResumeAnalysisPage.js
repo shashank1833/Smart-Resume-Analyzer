@@ -119,19 +119,19 @@ export const ResumeAnalysisPage = () => {
                       <div className="text-lg font-bold text-white">{analysis.years_of_experience || 0} years</div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 px-4 py-2 bg-green-50 rounded-lg">
-                    <GraduationCap className="w-5 h-5 text-green-600" />
+                  <div className="flex items-center gap-2 px-4 py-2 bg-green-500/10 rounded-lg border border-green-500/20">
+                    <GraduationCap className="w-5 h-5 text-green-400" />
                     <div>
-                      <div className="text-xs text-muted-foreground">Education</div>
-                      <div className="text-lg font-bold text-foreground">{analysis.education?.length || 0} degrees</div>
+                      <div className="text-xs text-gray-500">Education</div>
+                      <div className="text-lg font-bold text-white">{analysis.education?.length || 0} degrees</div>
                     </div>
                   </div>
                   {analysis.ats_analysis && (
-                    <div className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-primary/10 to-accent/10 rounded-lg">
-                      <Award className="w-5 h-5 text-primary" />
+                    <div className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-indigo-500/10 to-purple-500/10 rounded-lg border border-indigo-500/20">
+                      <Award className="w-5 h-5 text-indigo-400" />
                       <div>
-                        <div className="text-xs text-muted-foreground">ATS Score</div>
-                        <div className="text-lg font-bold text-primary">{Math.round(analysis.ats_analysis.overall_score)}/100</div>
+                        <div className="text-xs text-gray-500">ATS Score</div>
+                        <div className="text-lg font-bold gradient-text">{Math.round(analysis.ats_analysis.overall_score)}/100</div>
                       </div>
                     </div>
                   )}
@@ -145,17 +145,17 @@ export const ResumeAnalysisPage = () => {
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-6">
             {/* Professional Summary */}
-            <Card className="border-2 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 animate-fade-in" data-testid="summary-card">
-              <CardHeader className="bg-gradient-to-r from-primary/5 to-accent/5">
-                <CardTitle className="flex items-center font-heading">
-                  <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center mr-3">
+            <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-indigo-500/50 hover:shadow-2xl hover:shadow-indigo-500/20 transition-all duration-300 hover:-translate-y-1 animate-fade-in" data-testid="summary-card">
+              <CardHeader className="bg-gradient-to-r from-indigo-500/10 to-purple-500/10 border-b border-gray-800">
+                <CardTitle className="flex items-center font-heading text-white">
+                  <div className="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center mr-3">
                     <Briefcase className="w-5 h-5 text-white" />
                   </div>
                   Professional Summary
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-6">
-                <p className="text-foreground leading-relaxed text-base">{analysis.summary}</p>
+                <p className="text-gray-300 leading-relaxed text-base">{analysis.summary}</p>
               </CardContent>
             </Card>
 
