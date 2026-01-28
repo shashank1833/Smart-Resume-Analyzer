@@ -14,9 +14,9 @@ export const ATSScoreCard = ({ atsAnalysis }) => {
   };
 
   const getScoreBgColor = (score) => {
-    if (score >= 85) return 'bg-gradient-to-br from-green-100 to-emerald-100';
-    if (score >= 70) return 'bg-gradient-to-br from-yellow-100 to-amber-100';
-    return 'bg-gradient-to-br from-red-100 to-rose-100';
+    if (score >= 85) return 'bg-gradient-to-br from-green-500/20 to-emerald-500/20';
+    if (score >= 70) return 'bg-gradient-to-br from-yellow-500/20 to-amber-500/20';
+    return 'bg-gradient-to-br from-red-500/20 to-rose-500/20';
   };
 
   const getScoreRingColor = (score) => {
@@ -40,22 +40,22 @@ export const ATSScoreCard = ({ atsAnalysis }) => {
   };
 
   return (
-    <Card className="border-2 border-primary/20 shadow-xl hover:shadow-2xl transition-all duration-300 overflow-hidden" data-testid="ats-score-card">
-      <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-primary/5 to-accent/5 rounded-full -mr-16 -mt-16"></div>
-      <CardHeader className="relative bg-gradient-to-r from-primary/5 via-accent/5 to-primary/5">
-        <CardTitle className="flex items-center font-heading">
-          <div className="w-10 h-10 bg-gradient-to-br from-primary to-accent rounded-lg flex items-center justify-center mr-3 shadow-lg">
+    <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-indigo-500/50 shadow-xl hover:shadow-2xl hover:shadow-indigo-500/20 transition-all duration-300 overflow-hidden" data-testid="ats-score-card">
+      <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-indigo-500/10 to-purple-500/10 rounded-full -mr-16 -mt-16"></div>
+      <CardHeader className="relative bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-indigo-500/10 border-b border-gray-800">
+        <CardTitle className="flex items-center font-heading text-white">
+          <div className="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center mr-3 shadow-lg">
             <Award className="w-5 h-5 text-white" />
           </div>
           ATS Compatibility
         </CardTitle>
-        <CardDescription className="ml-13">
+        <CardDescription className="ml-13 text-gray-400">
           Applicant Tracking System score
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6 pt-6">
         {/* Overall Score - Enhanced Design */}
-        <div className="relative text-center pb-6 border-b-2 border-dashed">
+        <div className="relative text-center pb-6 border-b-2 border-dashed border-gray-800">
           <div className="relative inline-block">
             {/* Animated ring */}
             <svg className="w-40 h-40 transform -rotate-90">
@@ -66,7 +66,7 @@ export const ATSScoreCard = ({ atsAnalysis }) => {
                 stroke="currentColor"
                 strokeWidth="8"
                 fill="none"
-                className="text-gray-200"
+                className="text-gray-800"
               />
               <circle
                 cx="80"
@@ -116,21 +116,21 @@ export const ATSScoreCard = ({ atsAnalysis }) => {
 
         {/* Score Breakdown - Enhanced */}
         <div className="space-y-4">
-          <h4 className="font-semibold text-sm flex items-center gap-2">
-            <Zap className="w-4 h-4 text-primary" />
+          <h4 className="font-semibold text-sm flex items-center gap-2 text-white">
+            <Zap className="w-4 h-4 text-indigo-400" />
             Detailed Breakdown
           </h4>
           
           <div className="space-y-4">
-            <div className="group hover:bg-primary/5 p-3 rounded-lg transition-all">
+            <div className="group hover:bg-indigo-500/10 p-3 rounded-lg transition-all">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <FileCheck className="w-4 h-4 text-blue-600" />
-                  <span className="text-sm font-medium">Format & Structure</span>
+                  <FileCheck className="w-4 h-4 text-blue-400" />
+                  <span className="text-sm font-medium text-gray-300">Format & Structure</span>
                 </div>
-                <span className="font-bold text-sm">{Math.round(atsAnalysis.format_score)}/25</span>
+                <span className="font-bold text-sm text-white">{Math.round(atsAnalysis.format_score)}/25</span>
               </div>
-              <div className="relative h-2 bg-gray-200 rounded-full overflow-hidden">
+              <div className="relative h-2 bg-gray-800 rounded-full overflow-hidden">
                 <div 
                   className={`absolute h-full ${getProgressColor(atsAnalysis.format_score, 25)} transition-all duration-1000 ease-out rounded-full`}
                   style={{ width: `${(atsAnalysis.format_score / 25) * 100}%` }}
@@ -138,15 +138,15 @@ export const ATSScoreCard = ({ atsAnalysis }) => {
               </div>
             </div>
 
-            <div className="group hover:bg-primary/5 p-3 rounded-lg transition-all">
+            <div className="group hover:bg-purple-500/10 p-3 rounded-lg transition-all">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <Zap className="w-4 h-4 text-purple-600" />
-                  <span className="text-sm font-medium">Keywords & Skills</span>
+                  <Zap className="w-4 h-4 text-purple-400" />
+                  <span className="text-sm font-medium text-gray-300">Keywords & Skills</span>
                 </div>
-                <span className="font-bold text-sm">{Math.round(atsAnalysis.keyword_score)}/25</span>
+                <span className="font-bold text-sm text-white">{Math.round(atsAnalysis.keyword_score)}/25</span>
               </div>
-              <div className="relative h-2 bg-gray-200 rounded-full overflow-hidden">
+              <div className="relative h-2 bg-gray-800 rounded-full overflow-hidden">
                 <div 
                   className={`absolute h-full ${getProgressColor(atsAnalysis.keyword_score, 25)} transition-all duration-1000 ease-out rounded-full`}
                   style={{ width: `${(atsAnalysis.keyword_score / 25) * 100}%` }}
@@ -154,15 +154,15 @@ export const ATSScoreCard = ({ atsAnalysis }) => {
               </div>
             </div>
 
-            <div className="group hover:bg-primary/5 p-3 rounded-lg transition-all">
+            <div className="group hover:bg-green-500/10 p-3 rounded-lg transition-all">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <Layout className="w-4 h-4 text-green-600" />
-                  <span className="text-sm font-medium">Section Organization</span>
+                  <Layout className="w-4 h-4 text-green-400" />
+                  <span className="text-sm font-medium text-gray-300">Section Organization</span>
                 </div>
-                <span className="font-bold text-sm">{Math.round(atsAnalysis.structure_score)}/25</span>
+                <span className="font-bold text-sm text-white">{Math.round(atsAnalysis.structure_score)}/25</span>
               </div>
-              <div className="relative h-2 bg-gray-200 rounded-full overflow-hidden">
+              <div className="relative h-2 bg-gray-800 rounded-full overflow-hidden">
                 <div 
                   className={`absolute h-full ${getProgressColor(atsAnalysis.structure_score, 25)} transition-all duration-1000 ease-out rounded-full`}
                   style={{ width: `${(atsAnalysis.structure_score / 25) * 100}%` }}
@@ -170,15 +170,15 @@ export const ATSScoreCard = ({ atsAnalysis }) => {
               </div>
             </div>
 
-            <div className="group hover:bg-primary/5 p-3 rounded-lg transition-all">
+            <div className="group hover:bg-orange-500/10 p-3 rounded-lg transition-all">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <List className="w-4 h-4 text-orange-600" />
-                  <span className="text-sm font-medium">Completeness</span>
+                  <List className="w-4 h-4 text-orange-400" />
+                  <span className="text-sm font-medium text-gray-300">Completeness</span>
                 </div>
-                <span className="font-bold text-sm">{Math.round(atsAnalysis.completeness_score)}/25</span>
+                <span className="font-bold text-sm text-white">{Math.round(atsAnalysis.completeness_score)}/25</span>
               </div>
-              <div className="relative h-2 bg-gray-200 rounded-full overflow-hidden">
+              <div className="relative h-2 bg-gray-800 rounded-full overflow-hidden">
                 <div 
                   className={`absolute h-full ${getProgressColor(atsAnalysis.completeness_score, 25)} transition-all duration-1000 ease-out rounded-full`}
                   style={{ width: `${(atsAnalysis.completeness_score / 25) * 100}%` }}
@@ -190,8 +190,8 @@ export const ATSScoreCard = ({ atsAnalysis }) => {
 
         {/* Issues - Enhanced */}
         {atsAnalysis.issues && atsAnalysis.issues.length > 0 && (
-          <div className="space-y-3 bg-red-50/50 p-4 rounded-xl border border-red-200">
-            <h4 className="font-semibold text-sm flex items-center text-red-700">
+          <div className="space-y-3 bg-red-500/10 p-4 rounded-xl border border-red-500/30">
+            <h4 className="font-semibold text-sm flex items-center text-red-400">
               <div className="w-6 h-6 bg-red-500 rounded-full flex items-center justify-center mr-2">
                 <AlertCircle className="w-4 h-4 text-white" />
               </div>
@@ -201,11 +201,11 @@ export const ATSScoreCard = ({ atsAnalysis }) => {
               {atsAnalysis.issues.map((issue, idx) => (
                 <div 
                   key={idx} 
-                  className="flex items-start space-x-3 p-3 bg-white rounded-lg border border-red-200 hover:border-red-300 transition-all group"
+                  className="flex items-start space-x-3 p-3 bg-red-500/10 rounded-lg border border-red-500/20 hover:border-red-500/40 transition-all group"
                   data-testid={`ats-issue-${idx}`}
                 >
-                  <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
-                  <span className="text-sm text-red-900">{issue}</span>
+                  <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
+                  <span className="text-sm text-red-200">{issue}</span>
                 </div>
               ))}
             </div>
@@ -214,9 +214,9 @@ export const ATSScoreCard = ({ atsAnalysis }) => {
 
         {/* Recommendations - Enhanced */}
         {atsAnalysis.recommendations && atsAnalysis.recommendations.length > 0 && (
-          <div className="space-y-3 bg-primary/5 p-4 rounded-xl border border-primary/20">
-            <h4 className="font-semibold text-sm flex items-center text-primary">
-              <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center mr-2">
+          <div className="space-y-3 bg-indigo-500/10 p-4 rounded-xl border border-indigo-500/30">
+            <h4 className="font-semibold text-sm flex items-center text-indigo-400">
+              <div className="w-6 h-6 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center mr-2">
                 <TrendingUp className="w-4 h-4 text-white" />
               </div>
               Optimization Tips ({atsAnalysis.recommendations.length})
@@ -225,13 +225,13 @@ export const ATSScoreCard = ({ atsAnalysis }) => {
               {atsAnalysis.recommendations.map((rec, idx) => (
                 <div 
                   key={idx} 
-                  className="flex items-start space-x-3 p-3 bg-white rounded-lg border border-primary/20 hover:border-primary/40 hover:shadow-md transition-all group"
+                  className="flex items-start space-x-3 p-3 bg-indigo-500/10 rounded-lg border border-indigo-500/20 hover:border-indigo-500/40 hover:shadow-md transition-all group"
                   data-testid={`ats-recommendation-${idx}`}
                 >
-                  <div className="w-5 h-5 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <div className="w-5 h-5 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
                     <CheckCircle className="w-3 h-3 text-white" />
                   </div>
-                  <span className="text-sm font-medium group-hover:text-primary transition-colors">{rec}</span>
+                  <span className="text-sm font-medium text-gray-300 group-hover:text-indigo-300 transition-colors">{rec}</span>
                 </div>
               ))}
             </div>
