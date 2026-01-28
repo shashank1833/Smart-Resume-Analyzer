@@ -716,30 +716,30 @@ startxref
                 return True
         return False
 
-    def test_advanced_job_matching(self):
-        """Test advanced job matching with role-weighted scoring"""
+    def test_job_alignment_engine(self):
+        """Test new job alignment endpoint (replaces ATS scoring)"""
         if not hasattr(self, 'enhanced_resume_id') or not hasattr(self, 'job_data'):
-            self.log_test("Advanced Job Matching", False, "Missing enhanced resume or job data")
+            self.log_test("Job Alignment Engine", False, "Missing enhanced resume or job data")
             return False
         
         # First ensure the enhanced resume is analyzed
-        print("🔄 Ensuring enhanced resume is analyzed...")
+        print("🔄 Ensuring enhanced resume is analyzed for alignment...")
         analyze_success, _ = self.run_test(
-            "Enhanced Resume Analysis (for matching)",
+            "Enhanced Resume Analysis (for alignment)",
             "POST",
             f"resumes/{self.enhanced_resume_id}/analyze",
             200
         )
         
         if not analyze_success:
-            self.log_test("Advanced Job Matching", False, "Failed to analyze enhanced resume")
+            self.log_test("Job Alignment Engine", False, "Failed to analyze enhanced resume")
             return False
         
-        print("🔄 Starting advanced job matching...")
+        print("🔄 Starting job alignment analysis...")
         
-        # Use enhanced job data
-        job_data_for_match = {
-            "job_id": self.job_data.get('job_id', 'test_job_advanced'),
+        # Use enhanced job data for alignment
+        job_data_for_alignment = {
+            "job_id": "alignment_test_job",
             "job_title": "Senior Software Engineer",
             "employer_name": "Tech Innovation Corp",
             "job_description": "We are seeking a Senior Software Engineer with 5+ years experience in Python, React, AWS, and Docker. Must have experience with Kubernetes and team leadership.",
@@ -749,26 +749,42 @@ startxref
         }
         
         success, response = self.run_test(
-            "Advanced Job Matching",
+            "Job Alignment Analysis",
             "POST",
-            f"jobs/match?resume_id={self.enhanced_resume_id}",
+            f"jobs/align?resume_id={self.enhanced_resume_id}",
             200,
-            data=job_data_for_match
+            data=job_data_for_alignment
         )
         
         if success:
-            # Check for advanced matching fields
-            if 'role_weighted_breakdown' in response and 'critical_gaps_detailed' in response:
-                breakdown = response['role_weighted_breakdown']
-                if isinstance(breakdown, dict) and 'mandatory_skills' in breakdown:
-                    self.log_test("Role-Weighted Breakdown", True)
-                    return True
-                else:
-                    self.log_test("Role-Weighted Breakdown", False, "Invalid breakdown structure")
-                    return False
-            else:
-                self.log_test("Role-Weighted Breakdown", False, "Missing advanced matching fields")
+            # Verify alignment response structure
+            required_alignment_fields = ['skill_coverage', 'experience_evaluation', 
+                                       'role_fit_summary', 'alignment_assessment', 'actionable_insights']
+            missing_alignment_fields = [field for field in required_alignment_fields if field not in response]
+            
+            if missing_alignment_fields:
+                self.log_test("Job Alignment Structure", False, f"Missing alignment fields: {missing_alignment_fields}")
                 return False
+            
+            # Verify skill coverage structure
+            skill_coverage = response.get('skill_coverage', {})
+            if 'matched_skills' in skill_coverage and 'partial_matches' in skill_coverage and 'missing_critical' in skill_coverage:
+                self.log_test("Skill Coverage Analysis", True)
+            else:
+                self.log_test("Skill Coverage Analysis", False, "Invalid skill coverage structure")
+                return False
+            
+            # Verify no ATS scores are present
+            ats_fields = ['ats_score', 'ats_tips', 'ats_analysis']
+            found_ats_fields = [field for field in ats_fields if field in response]
+            if found_ats_fields:
+                self.log_test("ATS Removal in Alignment", False, f"Found ATS fields that should be removed: {found_ats_fields}")
+                return False
+            else:
+                self.log_test("ATS Removal in Alignment", True)
+            
+            self.log_test("Job Alignment Engine", True)
+            return True
         return False
 
     def test_bulk_job_matching(self):
