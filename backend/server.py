@@ -31,10 +31,14 @@ except AttributeError:
 # Import new middleware and services
 from middleware.logging_middleware import RequestLoggingMiddleware, setup_structured_logging
 from middleware.rate_limit import RateLimitMiddleware
-from middleware.metrics import MetricsMiddleware, metrics_endpoint, RESUME_UPLOADS, RESUME_ANALYSIS, JOB_MATCHES, BULK_MATCHES, ATS_SCORE_DISTRIBUTION, MATCH_SCORE_DISTRIBUTION
+from middleware.metrics import MetricsMiddleware, metrics_endpoint, RESUME_UPLOADS, RESUME_ANALYSIS, JOB_MATCHES, BULK_MATCHES, MATCH_SCORE_DISTRIBUTION
 from utils.pdf_extractor import pdf_extractor
 from services.version_control import ResumeVersionControl
 from services.matching_algorithm import job_matcher
+from services.alignment_engine import alignment_engine
+from services.resume_insights import resume_insights
+from services.analytics_tracker import create_analytics_tracker
+from services.cache_service import cache_service
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
