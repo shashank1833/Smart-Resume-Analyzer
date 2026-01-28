@@ -780,7 +780,7 @@ async def update_resume_version(
         if not text or len(text) < 50:
             raise HTTPException(
                 status_code=400,
-                detail=f"Failed to extract meaningful text from PDF"
+                detail="Failed to extract meaningful text from PDF"
             )
         
         # Update resume
