@@ -18,7 +18,7 @@ export const Footer = () => {
                 ResumeAI
               </span>
             </div>
-            <p className="text-gray-400 text-sm">
+            <p className="text-gray-600 text-sm">
               AI-powered resume screening and job matching platform to accelerate your career.
             </p>
             <div className="flex space-x-4">
