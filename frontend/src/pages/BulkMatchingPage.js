@@ -305,16 +305,16 @@ export const BulkMatchingPage = () => {
                     {session.top_matches.map((match, index) => (
                       <div
                         key={match.match_id}
-                        className="p-4 border rounded-lg hover:bg-gray-50 transition cursor-pointer"
+                        className="p-4 border border-gray-800 rounded-lg hover:bg-gray-900/50 hover:border-indigo-500/50 transition cursor-pointer"
                         onClick={() => navigate('/jobs')}
                       >
                         <div className="flex items-start justify-between mb-2">
                           <div className="flex items-center gap-2">
                             <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold ${
-                              index === 0 ? 'bg-yellow-400 text-yellow-900' :
-                              index === 1 ? 'bg-gray-300 text-gray-700' :
-                              index === 2 ? 'bg-orange-300 text-orange-900' :
-                              'bg-blue-100 text-blue-700'
+                              index === 0 ? 'bg-yellow-500 text-yellow-900' :
+                              index === 1 ? 'bg-gray-400 text-gray-800' :
+                              index === 2 ? 'bg-orange-400 text-orange-900' :
+                              'bg-blue-500/20 text-blue-300'
                             }`}>
                               {index + 1}
                             </div>
@@ -331,10 +331,10 @@ export const BulkMatchingPage = () => {
                           </Badge>
                         </div>
 
-                        <h4 className="font-semibold text-sm mb-1 line-clamp-2">
+                        <h4 className="font-semibold text-sm mb-1 line-clamp-2 text-white">
                           {match.job_title}
                         </h4>
-                        <p className="text-xs text-muted-foreground flex items-center gap-1">
+                        <p className="text-xs text-gray-500 flex items-center gap-1">
                           <Briefcase className="w-3 h-3" />
                           {match.employer}
                         </p>
@@ -343,8 +343,8 @@ export const BulkMatchingPage = () => {
                   </div>
                 ) : (
                   <div className="text-center py-12">
-                    <Target className="w-12 h-12 text-muted-foreground mx-auto mb-3 opacity-50" />
-                    <p className="text-sm text-muted-foreground">
+                    <Target className="w-12 h-12 text-gray-700 mx-auto mb-3 opacity-50" />
+                    <p className="text-sm text-gray-500">
                       {session 
                         ? 'Calculating top matches...' 
                         : 'Top matches will appear here after bulk matching'
@@ -357,22 +357,22 @@ export const BulkMatchingPage = () => {
 
             {/* Quick Stats */}
             {session && session.status === 'completed' && (
-              <Card className="mt-4">
+              <Card className="mt-4 backdrop-blur-xl bg-black/60 border-gray-900">
                 <CardHeader>
-                  <CardTitle className="text-lg">Session Statistics</CardTitle>
+                  <CardTitle className="text-lg text-white">Session Statistics</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="flex justify-between items-center">
-                    <span className="text-sm text-muted-foreground">Total Jobs</span>
-                    <span className="font-bold">{session.total_jobs}</span>
+                    <span className="text-sm text-gray-500">Total Jobs</span>
+                    <span className="font-bold text-white">{session.total_jobs}</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-sm text-muted-foreground">Matches Found</span>
-                    <span className="font-bold text-green-600">{session.matches?.length || 0}</span>
+                    <span className="text-sm text-gray-500">Matches Found</span>
+                    <span className="font-bold text-green-400">{session.matches?.length || 0}</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-sm text-muted-foreground">Avg Score</span>
-                    <span className="font-bold">
+                    <span className="text-sm text-gray-500">Avg Score</span>
+                    <span className="font-bold text-white">
                       {session.top_matches && session.top_matches.length > 0
                         ? (session.top_matches.reduce((sum, m) => sum + m.match_score, 0) / session.top_matches.length).toFixed(1)
                         : 'N/A'
@@ -386,51 +386,51 @@ export const BulkMatchingPage = () => {
         </div>
 
         {/* How It Works */}
-        <Card className="mt-8">
+        <Card className="mt-8 backdrop-blur-xl bg-black/60 border-gray-900">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 text-primary" />
+            <CardTitle className="flex items-center gap-2 text-white">
+              <TrendingUp className="w-5 h-5 text-indigo-400" />
               How Bulk Matching Works
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid md:grid-cols-4 gap-6">
               <div className="text-center">
-                <div className="w-12 h-12 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center mx-auto mb-3 text-xl font-bold">
+                <div className="w-12 h-12 bg-blue-500/20 text-blue-300 rounded-full flex items-center justify-center mx-auto mb-3 text-xl font-bold border border-blue-500/30">
                   1
                 </div>
-                <h4 className="font-semibold mb-1">Select Resume</h4>
-                <p className="text-sm text-muted-foreground">
+                <h4 className="font-semibold mb-1 text-white">Select Resume</h4>
+                <p className="text-sm text-gray-500">
                   Choose an analyzed resume from your portfolio
                 </p>
               </div>
 
               <div className="text-center">
-                <div className="w-12 h-12 bg-green-100 text-green-700 rounded-full flex items-center justify-center mx-auto mb-3 text-xl font-bold">
+                <div className="w-12 h-12 bg-green-500/20 text-green-300 rounded-full flex items-center justify-center mx-auto mb-3 text-xl font-bold border border-green-500/30">
                   2
                 </div>
-                <h4 className="font-semibold mb-1">Enter Query</h4>
-                <p className="text-sm text-muted-foreground">
+                <h4 className="font-semibold mb-1 text-white">Enter Query</h4>
+                <p className="text-sm text-gray-500">
                   Specify job title, skills, or keywords
                 </p>
               </div>
 
               <div className="text-center">
-                <div className="w-12 h-12 bg-purple-100 text-purple-700 rounded-full flex items-center justify-center mx-auto mb-3 text-xl font-bold">
+                <div className="w-12 h-12 bg-purple-500/20 text-purple-300 rounded-full flex items-center justify-center mx-auto mb-3 text-xl font-bold border border-purple-500/30">
                   3
                 </div>
-                <h4 className="font-semibold mb-1">AI Processing</h4>
-                <p className="text-sm text-muted-foreground">
+                <h4 className="font-semibold mb-1 text-white">AI Processing</h4>
+                <p className="text-sm text-gray-500">
                   Advanced algorithm matches your profile to jobs
                 </p>
               </div>
 
               <div className="text-center">
-                <div className="w-12 h-12 bg-yellow-100 text-yellow-700 rounded-full flex items-center justify-center mx-auto mb-3 text-xl font-bold">
+                <div className="w-12 h-12 bg-yellow-500/20 text-yellow-300 rounded-full flex items-center justify-center mx-auto mb-3 text-xl font-bold border border-yellow-500/30">
                   4
                 </div>
-                <h4 className="font-semibold mb-1">Get Results</h4>
-                <p className="text-sm text-muted-foreground">
+                <h4 className="font-semibold mb-1 text-white">Get Results</h4>
+                <p className="text-sm text-gray-500">
                   Receive ranked matches with detailed insights
                 </p>
               </div>
