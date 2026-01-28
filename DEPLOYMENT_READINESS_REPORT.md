@@ -88,7 +88,7 @@ nginx-proxy  RUNNING   pid 45, uptime 0:08:00
 
 | Variable | Status | Value |
 |----------|--------|-------|
-| `REACT_APP_BACKEND_URL` | ✅ Set | https://darkresume-1.preview.emergentagent.com |
+| `REACT_APP_BACKEND_URL` | ✅ Set | https://match-analyzer-103.preview.emergentagent.com |
 | `WDS_SOCKET_PORT` | ✅ Set | 443 (for WebSocket) |
 | `ENABLE_HEALTH_CHECK` | ✅ Set | false |
 
