@@ -71,32 +71,32 @@ export const ResumeAnalysisPage = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-violet-50 py-12 px-4 sm:px-6 lg:px-8" data-testid="resume-analysis-page">
+    <div className="min-h-screen bg-black py-12 px-4 sm:px-6 lg:px-8" data-testid="resume-analysis-page">
       <div className="max-w-7xl mx-auto">
         {/* Header Section */}
         <div className="mb-8 animate-fade-in">
           <Button
             variant="ghost"
             onClick={() => navigate('/dashboard')}
-            className="mb-4 hover:bg-white/50 transition-all"
+            className="mb-4 text-gray-400 hover:text-white hover:bg-gray-900 transition-all"
             data-testid="back-to-dashboard-btn"
           >
             <ArrowLeft className="mr-2 w-4 h-4" />
             Back to Dashboard
           </Button>
 
-          <div className="bg-white rounded-2xl shadow-lg border border-primary/10 p-8 mb-6">
+          <div className="backdrop-blur-xl bg-black/60 border border-gray-900 rounded-2xl shadow-2xl shadow-indigo-500/10 p-8 mb-6">
             <div className="flex items-start justify-between">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="w-12 h-12 bg-gradient-to-br from-primary to-accent rounded-xl flex items-center justify-center">
+                  <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center">
                     <Sparkles className="w-6 h-6 text-white" />
                   </div>
                   <div>
-                    <h1 className="text-3xl font-heading font-bold text-foreground" data-testid="resume-title">
+                    <h1 className="text-3xl font-heading font-bold text-white" data-testid="resume-title">
                       {resume.filename}
                     </h1>
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+                    <div className="flex items-center gap-2 text-sm text-gray-400 mt-1">
                       <Calendar className="w-4 h-4" />
                       <span>Analyzed on {new Date(resume.upload_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
                     </div>
@@ -105,18 +105,18 @@ export const ResumeAnalysisPage = () => {
                 
                 {/* Quick Stats Bar */}
                 <div className="flex flex-wrap gap-4 mt-6">
-                  <div className="flex items-center gap-2 px-4 py-2 bg-primary/5 rounded-lg">
-                    <Code className="w-5 h-5 text-primary" />
+                  <div className="flex items-center gap-2 px-4 py-2 bg-indigo-500/10 rounded-lg border border-indigo-500/20">
+                    <Code className="w-5 h-5 text-indigo-400" />
                     <div>
-                      <div className="text-xs text-muted-foreground">Skills</div>
-                      <div className="text-lg font-bold text-foreground">{allSkills.length}</div>
+                      <div className="text-xs text-gray-500">Skills</div>
+                      <div className="text-lg font-bold text-white">{allSkills.length}</div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 px-4 py-2 bg-accent/5 rounded-lg">
-                    <TrendingUp className="w-5 h-5 text-accent" />
+                  <div className="flex items-center gap-2 px-4 py-2 bg-purple-500/10 rounded-lg border border-purple-500/20">
+                    <TrendingUp className="w-5 h-5 text-purple-400" />
                     <div>
-                      <div className="text-xs text-muted-foreground">Experience</div>
-                      <div className="text-lg font-bold text-foreground">{analysis.years_of_experience || 0} years</div>
+                      <div className="text-xs text-gray-500">Experience</div>
+                      <div className="text-lg font-bold text-white">{analysis.years_of_experience || 0} years</div>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 px-4 py-2 bg-green-50 rounded-lg">
