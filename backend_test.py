@@ -395,27 +395,25 @@ startxref
 
     # ==================== NEW PHASE 1 TESTS ====================
 
-    def test_health_endpoint(self):
-        """Test health check endpoint"""
+    def test_analytics_user_stats(self):
+        """Test new analytics user stats endpoint"""
         success, response = self.run_test(
-            "Health Check Endpoint",
+            "Analytics User Stats",
             "GET",
-            "health",
+            "analytics/user-stats",
             200
         )
         
         if success:
-            required_fields = ['status', 'version', 'timestamp']
-            missing_fields = [field for field in required_fields if field not in response]
+            # Verify analytics structure
+            required_stats = ['resumes_uploaded', 'jobs_matched', 'resumes_compared', 'versions_created']
+            missing_stats = [field for field in required_stats if field not in response]
             
-            if missing_fields:
-                self.log_test("Health Check Structure", False, f"Missing fields: {missing_fields}")
-                return False
-            elif response.get('status') != 'healthy':
-                self.log_test("Health Check Status", False, f"Status is {response.get('status')}, expected 'healthy'")
+            if missing_stats:
+                self.log_test("Analytics Stats Structure", False, f"Missing stats fields: {missing_stats}")
                 return False
             else:
-                self.log_test("Health Check Structure", True)
+                self.log_test("Analytics Stats Structure", True)
                 return True
         return False
 
