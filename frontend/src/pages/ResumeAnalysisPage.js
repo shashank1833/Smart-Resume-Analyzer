@@ -337,23 +337,23 @@ export const ResumeAnalysisPage = () => {
                     {analysis.domain_expertise.map((domain, idx) => (
                       <div 
                         key={idx} 
-                        className="flex items-center space-x-3 p-3 bg-green-500/10 border border-green-500/20 rounded-lg hover:bg-green-100 transition-colors"
+                        className="flex items-center space-x-3 p-3 bg-green-500/10 border border-green-500/20 rounded-lg hover:bg-green-500/20 transition-colors"
                         data-testid={`domain-${idx}`}
                       >
-                        <div className="w-2 h-2 bg-green-500/10 border border-green-500/200 rounded-full flex-shrink-0"></div>
-                        <p className="text-sm font-medium">{domain}</p>
+                        <div className="w-2 h-2 bg-green-400 rounded-full flex-shrink-0"></div>
+                        <p className="text-sm font-medium text-white">{domain}</p>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-gray-400 text-center py-6">No domain expertise identified</p>
+                  <p className="text-sm text-gray-600 text-center py-6">No domain expertise identified</p>
                 )}
               </CardContent>
             </Card>
 
             {/* CTA Button */}
             <Button
-              className="w-full h-14 text-base font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 bg-gradient-to-r from-primary to-accent"
+              className="w-full h-14 text-base font-semibold shadow-2xl shadow-indigo-500/50 hover:shadow-indigo-500/70 transition-all duration-300 hover:scale-105 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700"
               onClick={() => navigate(`/jobs?resume=${id}`)}
               data-testid="find-matching-jobs-btn"
             >
