@@ -139,18 +139,18 @@ export const LandingPage = () => {
             {features.map((feature, index) => (
               <div 
                 key={index} 
-                className="group relative p-8 rounded-2xl bg-gray-900 border border-gray-800 hover:border-orange-500/50 transition-all duration-500 hover:-translate-y-3 hover:shadow-2xl hover:shadow-orange-500/20 overflow-hidden cursor-pointer"
+                className="group relative p-8 rounded-2xl bg-gray-900 border border-gray-800 hover:border-indigo-500/50 transition-all duration-500 hover:-translate-y-3 hover:shadow-2xl hover:shadow-indigo-500/20 overflow-hidden cursor-pointer"
                 data-testid={`feature-card-${index}`}
               >
                 {/* Hover glow effect */}
-                <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 to-red-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                 
                 {/* Content */}
                 <div className="relative z-10">
                   <div className={`w-16 h-16 bg-gradient-to-br ${feature.color} rounded-xl flex items-center justify-center text-white mb-6 transform group-hover:scale-110 group-hover:rotate-3 transition-transform duration-500 shadow-lg`}>
                     {feature.icon}
                   </div>
-                  <h3 className="text-xl font-heading font-semibold mb-3 text-white group-hover:text-orange-400 transition-colors duration-300">
+                  <h3 className="text-xl font-heading font-semibold mb-3 text-white group-hover:text-indigo-400 transition-colors duration-300">
                     {feature.title}
                   </h3>
                   <p className="text-gray-400 group-hover:text-gray-300 transition-colors duration-300">
@@ -159,7 +159,7 @@ export const LandingPage = () => {
                 </div>
 
                 {/* Corner accent */}
-                <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-orange-500/10 to-transparent rounded-bl-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-indigo-500/10 to-transparent rounded-bl-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
               </div>
             ))}
           </div>
