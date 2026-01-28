@@ -16,6 +16,7 @@ Build an AI-powered Resume Screening application that helps users analyze their 
 4. **Job Matching**: Match resumes with real job listings via JSearch API
 5. **Resume Comparison**: Compare multiple resumes side-by-side
 6. **Job Matching by Skills**: Find jobs that match resume skills
+7. **Theme Toggle**: Light/Dark mode with user preference saved
 
 ## Current Implementation Status
 
@@ -24,7 +25,7 @@ Build an AI-powered Resume Screening application that helps users analyze their 
 - **Resume Management**: Upload, analyze, delete PDF resumes
 - **AI Analysis**: GPT-powered extraction of skills, experience, education
 - **ATS Scoring**: Comprehensive ATS compatibility analysis
-- **Dark Theme UI**: Full dark theme site-wide with blue/purple gradient accents
+- **Theme System**: Light/Dark theme toggle with localStorage persistence
 - **3D Dynamic Landing Page**: Modern landing page with animations
 - **SVG Logo**: Professional scalable logo component
 - **Resume Comparison Page**: Compare 2-3 resumes side-by-side
@@ -33,24 +34,31 @@ Build an AI-powered Resume Screening application that helps users analyze their 
 - **Windows Setup Scripts**: Local development support
 
 ### UI/UX Implementation (Updated: Jan 28, 2026)
-- **Theme**: Dark theme (bg-black) throughout all pages
-- **Cards**: Glass-morphism effect (bg-black/60, backdrop-blur-xl, border-gray-900)
-- **Accents**: Indigo-500, Purple-600, Fuchsia-500 gradients
-- **Animations**: 3D transforms, hover effects, smooth transitions
-- **Typography**: Manrope for headings, Inter for body
-- **Text Colors**: white for headings, gray-400/500 for descriptions
+- **Theme Toggle**: Settings dropdown in Navbar with Switch component
+- **Light Theme (Default)**: Clean white/gradient backgrounds
+- **Dark Theme**: Black backgrounds with glass-morphism cards
+- **Accents**: Indigo-500, Purple-600 gradients in both themes
+- **Persistence**: Theme preference saved in localStorage
 
-### Pages with Dark Theme Applied
-1. ✅ **Landing Page** - 3D dynamic hero, dark background
-2. ✅ **Auth Page** - Dark card with glass-morphism
-3. ✅ **Dashboard** - Dark cards, dark upload area
-4. ✅ **Resume Analysis Page** - Dark ATS Score, Certifications, Domain Expertise cards
-5. ✅ **Jobs Page** - Dark search bar, dark job cards
-6. ✅ **Job Match Page** - Dark score circles, skill gap sections
-7. ✅ **Analytics Page** - Dark metric cards, chart tooltips with dark bg
-8. ✅ **Version Control Page** - Dark version timeline, comparison cards
-9. ✅ **Bulk Matching Page** - Dark configuration panel, progress cards
-10. ✅ **Resume Comparison Page** - Dark comparison layout
+### Theme System Details
+- **ThemeContext**: Manages theme state globally
+- **Default**: Light theme
+- **Toggle Location**: 
+  - Non-logged in: Sun/Moon icon in navbar
+  - Logged in: Settings dropdown with switch
+- **CSS Variables**: Dynamic color scheme via CSS custom properties
+
+### Pages with Theme Support
+1. ✅ **Landing Page** - Both light and dark variants
+2. ✅ **Auth Page** - Responsive to theme
+3. ✅ **Dashboard** - Dark cards in dark mode, light in light
+4. ✅ **Resume Analysis Page** - Theme-aware components
+5. ✅ **Jobs Page** - Responsive styling
+6. ✅ **Job Match Page** - Theme-aware score cards
+7. ✅ **Analytics Page** - Charts with dark tooltips
+8. ✅ **Version Control Page** - Theme-responsive
+9. ✅ **Bulk Matching Page** - Theme-responsive
+10. ✅ **Navbar** - Dynamic based on theme
 
 ### Tech Stack
 - **Frontend**: React, Tailwind CSS, Shadcn/UI components
@@ -77,29 +85,24 @@ Build an AI-powered Resume Screening application that helps users analyze their 
 ```
 /app/
 ├── backend/
-│   ├── server.py          # FastAPI backend
+│   ├── server.py
 │   └── requirements.txt
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
-│   │   │   ├── ATSScoreCard.js   # ATS scoring display (dark theme)
+│   │   │   ├── ATSScoreCard.js
 │   │   │   ├── Footer.js
-│   │   │   ├── Logo.js           # SVG logo
-│   │   │   └── Navbar.js         # Dark navbar
-│   │   ├── pages/
-│   │   │   ├── AuthPage.js       # Dark login/register
-│   │   │   ├── Dashboard.js      # Dark dashboard
-│   │   │   ├── LandingPage.js    # 3D dynamic landing
-│   │   │   ├── ResumeAnalysisPage.js  # Dark analysis
-│   │   │   ├── ResumeComparison.js    # Dark comparison
-│   │   │   ├── JobsPage.js       # Dark job listings
-│   │   │   ├── JobMatchPage.js   # Dark job match details
-│   │   │   ├── AnalyticsPage.js  # Dark analytics charts
-│   │   │   ├── VersionControlPage.js  # Dark version history
-│   │   │   └── BulkMatchingPage.js    # Dark bulk matching
+│   │   │   ├── Logo.js
+│   │   │   └── Navbar.js        # Theme toggle
 │   │   ├── context/
-│   │   │   └── AuthContext.js
-│   │   └── index.css             # Theme variables
+│   │   │   ├── AuthContext.js
+│   │   │   └── ThemeContext.js  # NEW: Theme management
+│   │   ├── pages/
+│   │   │   ├── AuthPage.js
+│   │   │   ├── Dashboard.js
+│   │   │   ├── LandingPage.js   # Theme-aware
+│   │   │   └── ...
+│   │   └── index.css            # Theme CSS variables
 │   └── package.json
 └── memory/
     └── PRD.md
@@ -110,5 +113,5 @@ Build an AI-powered Resume Screening application that helps users analyze their 
 
 ## Last Updated
 - Date: 2026-01-28
-- Task: Comprehensive dark theme applied to ALL pages
-- Status: COMPLETED - All pages now have consistent dark theme styling
+- Task: Added Dark/Light theme toggle feature
+- Status: COMPLETED - Theme toggle working with localStorage persistence
