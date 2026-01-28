@@ -382,33 +382,32 @@ export const VersionControlPage = () => {
                       </Card>
                     </div>
 
-                    {/* ATS Score Comparison */}
+                    {/* Communication Effectiveness Comparison */}
                     {comparison.analysis_diff && (
                       <Card className="backdrop-blur-xl bg-black/60 border-gray-900">
                         <CardHeader>
                           <CardTitle className="flex items-center gap-2 text-white">
                             <TrendingUp className="w-5 h-5 text-indigo-400" />
-                            ATS Score Impact
+                            Communication Effectiveness
                           </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
                           <div className="flex items-center justify-between p-4 bg-gray-900/50 rounded border border-gray-800">
                             <div>
-                              <p className="text-sm text-gray-500">Previous Score</p>
-                              <p className="text-2xl font-bold text-white">{comparison.analysis_diff.ats_score_v1}</p>
+                              <p className="text-sm text-gray-500">Previous</p>
+                              <p className="text-lg font-bold text-white">{comparison.analysis_diff.communication_v1 || 'Not Analyzed'}</p>
                             </div>
                             <div className="text-4xl text-gray-600">→</div>
                             <div>
-                              <p className="text-sm text-gray-500">New Score</p>
-                              <p className="text-2xl font-bold text-white">{comparison.analysis_diff.ats_score_v2}</p>
+                              <p className="text-sm text-gray-500">Current</p>
+                              <p className="text-lg font-bold text-white">{comparison.analysis_diff.communication_v2 || 'Not Analyzed'}</p>
                             </div>
                             <div>
-                              <p className="text-sm text-gray-500">Change</p>
-                              <p className={`text-2xl font-bold ${
-                                comparison.analysis_diff.ats_score_change > 0 ? 'text-green-400' : 'text-red-400'
+                              <p className="text-sm text-gray-500">Status</p>
+                              <p className={`text-lg font-bold ${
+                                comparison.analysis_diff.communication_improved ? 'text-green-400' : 'text-yellow-400'
                               }`}>
-                                {comparison.analysis_diff.ats_score_change > 0 ? '+' : ''}
-                                {comparison.analysis_diff.ats_score_change}
+                                {comparison.analysis_diff.communication_improved ? '✓ Improved' : '→ Same'}
                               </p>
                             </div>
                           </div>
