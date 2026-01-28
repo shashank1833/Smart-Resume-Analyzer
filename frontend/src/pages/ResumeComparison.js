@@ -1,0 +1,240 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import axios from 'axios';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
+import { Button } from '../components/ui/button';
+import { ArrowLeft, GitCompare, CheckCircle, XCircle, TrendingUp, Award, FileText } from 'lucide-react';
+import { toast } from 'sonner';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+export const ResumeComparison = () => {
+  const [searchParams] = useSearchParams();
+  const [resumes, setResumes] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const resumeIds = searchParams.get('resumes')?.split(',') || [];
+    if (resumeIds.length < 2) {
+      toast.error('Please select at least 2 resumes to compare');
+      navigate('/dashboard');
+      return;
+    }
+    fetchResumes(resumeIds);
+  }, [searchParams]);
+
+  const fetchResumes = async (resumeIds) => {
+    try {
+      const promises = resumeIds.map(id => axios.get(`${API}/resumes/${id}`));
+      const responses = await Promise.all(promises);
+      setResumes(responses.map(r => r.data));
+    } catch (error) {
+      toast.error('Failed to fetch resumes');
+      navigate('/dashboard');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getAllSkills = () => {
+    const allSkills = new Set();
+    resumes.forEach(resume => {
+      if (resume.analysis_data) {
+        resume.analysis_data.technical_skills?.forEach(skill => allSkills.add(skill));
+        resume.analysis_data.soft_skills?.forEach(skill => allSkills.add(skill));
+      }
+    });
+    return Array.from(allSkills);
+  };
+
+  const hasSkill = (resume, skill) => {
+    if (!resume.analysis_data) return false;
+    const allSkills = [
+      ...(resume.analysis_data.technical_skills || []),
+      ...(resume.analysis_data.soft_skills || [])
+    ];
+    return allSkills.some(s => s.toLowerCase() === skill.toLowerCase());
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-black flex items-center justify-center">
+        <div className="text-center">
+          <GitCompare className="w-16 h-16 text-indigo-500 mx-auto mb-4 animate-pulse" />
+          <p className="text-gray-400">Loading comparison...</p>
+        </div>
+      </div>
+    );
+  }
+
+  const allSkills = getAllSkills();
+
+  return (
+    <div className="min-h-screen bg-black py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="mb-8">
+          <Button
+            variant="outline"
+            onClick={() => navigate('/dashboard')}
+            className="mb-4 border-gray-800 text-gray-400 hover:bg-gray-900"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Dashboard
+          </Button>
+          <div className="flex items-center gap-4">
+            <GitCompare className="w-10 h-10 text-green-500" />
+            <div>
+              <h1 className="text-4xl font-heading font-bold text-white">Resume Comparison</h1>
+              <p className="text-gray-500">Comparing {resumes.length} resumes side by side</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Overview Cards */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          {resumes.map((resume, index) => (
+            <Card key={resume.id} className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-indigo-500/50 transition-all">
+              <CardHeader>
+                <CardTitle className="text-lg text-white flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-indigo-500" />
+                  Resume {index + 1}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-gray-400 mb-2 truncate">{resume.filename}</p>
+                {resume.analysis_data && (
+                  <div className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-gray-500">ATS Score:</span>
+                      <span className="font-semibold gradient-text">
+                        {resume.analysis_data.ats_analysis?.overall_score || 'N/A'}%
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-500">Experience:</span>
+                      <span className="text-white">{resume.analysis_data.years_of_experience} yrs</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-500">Skills:</span>
+                      <span className="text-white">
+                        {(resume.analysis_data.technical_skills?.length || 0) + 
+                         (resume.analysis_data.soft_skills?.length || 0)}
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* Skills Comparison Matrix */}
+        <Card className="backdrop-blur-xl bg-black/60 border-gray-900 mb-8">
+          <CardHeader>
+            <CardTitle className="text-white flex items-center gap-2">
+              <Award className="w-6 h-6 text-purple-500" />
+              Skills Comparison Matrix
+            </CardTitle>
+          </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-gray-800">
+                    <th className="text-left py-3 px-4 text-gray-400 font-semibold">Skill</th>
+                    {resumes.map((resume, index) => (
+                      <th key={resume.id} className="text-center py-3 px-4 text-white font-semibold">
+                        Resume {index + 1}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {allSkills.map((skill, skillIndex) => (
+                    <tr key={skillIndex} className="border-b border-gray-900 hover:bg-gray-900/50">
+                      <td className="py-3 px-4 text-gray-300">{skill}</td>
+                      {resumes.map((resume) => (
+                        <td key={resume.id} className="text-center py-3 px-4">
+                          {hasSkill(resume, skill) ? (
+                            <CheckCircle className="w-5 h-5 text-green-500 mx-auto" />
+                          ) : (
+                            <XCircle className="w-5 h-5 text-gray-700 mx-auto" />
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Detailed Comparison */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {resumes.map((resume, index) => (
+            <Card key={resume.id} className="backdrop-blur-xl bg-black/60 border-gray-900">
+              <CardHeader>
+                <CardTitle className="text-white">Resume {index + 1} Details</CardTitle>
+                <p className="text-sm text-gray-500 truncate">{resume.filename}</p>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {resume.analysis_data ? (
+                  <>
+                    <div>
+                      <h4 className="font-semibold text-indigo-400 mb-2">Technical Skills</h4>
+                      <div className="flex flex-wrap gap-2">
+                        {resume.analysis_data.technical_skills?.slice(0, 8).map((skill, i) => (
+                          <span key={i} className="px-2 py-1 bg-indigo-500/20 text-indigo-300 rounded text-xs">
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-purple-400 mb-2">Soft Skills</h4>
+                      <div className="flex flex-wrap gap-2">
+                        {resume.analysis_data.soft_skills?.slice(0, 6).map((skill, i) => (
+                          <span key={i} className="px-2 py-1 bg-purple-500/20 text-purple-300 rounded text-xs">
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-green-400 mb-2">Certifications</h4>
+                      {resume.analysis_data.certifications?.length > 0 ? (
+                        <ul className="space-y-1 text-sm text-gray-400">
+                          {resume.analysis_data.certifications.slice(0, 3).map((cert, i) => (
+                            <li key={i} className="flex items-start gap-2">
+                              <CheckCircle className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
+                              <span>{cert}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="text-sm text-gray-600">No certifications listed</p>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-gray-500 text-center py-8">Resume not analyzed yet</p>
+                )}
+                <Button
+                  onClick={() => navigate(`/resume/${resume.id}`)}
+                  className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700"
+                >
+                  View Full Analysis
+                </Button>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
