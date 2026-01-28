@@ -372,40 +372,40 @@ export const VersionControlPage = () => {
                         </CardContent>
                       </Card>
 
-                      <Card className="bg-blue-50 border-blue-200">
+                      <Card className="backdrop-blur-xl bg-blue-500/10 border-blue-500/30">
                         <CardContent className="pt-6 text-center">
-                          <p className="text-3xl font-bold text-blue-700">
+                          <p className="text-3xl font-bold text-blue-400">
                             {comparison.change_stats.similarity_percentage}%
                           </p>
-                          <p className="text-sm text-blue-600">Similarity</p>
+                          <p className="text-sm text-blue-300">Similarity</p>
                         </CardContent>
                       </Card>
                     </div>
 
                     {/* ATS Score Comparison */}
                     {comparison.analysis_diff && (
-                      <Card>
+                      <Card className="backdrop-blur-xl bg-black/60 border-gray-900">
                         <CardHeader>
-                          <CardTitle className="flex items-center gap-2">
-                            <TrendingUp className="w-5 h-5" />
+                          <CardTitle className="flex items-center gap-2 text-white">
+                            <TrendingUp className="w-5 h-5 text-indigo-400" />
                             ATS Score Impact
                           </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                          <div className="flex items-center justify-between p-4 bg-gray-50 rounded">
+                          <div className="flex items-center justify-between p-4 bg-gray-900/50 rounded border border-gray-800">
                             <div>
-                              <p className="text-sm text-muted-foreground">Previous Score</p>
-                              <p className="text-2xl font-bold">{comparison.analysis_diff.ats_score_v1}</p>
+                              <p className="text-sm text-gray-500">Previous Score</p>
+                              <p className="text-2xl font-bold text-white">{comparison.analysis_diff.ats_score_v1}</p>
                             </div>
-                            <div className="text-4xl">→</div>
+                            <div className="text-4xl text-gray-600">→</div>
                             <div>
-                              <p className="text-sm text-muted-foreground">New Score</p>
-                              <p className="text-2xl font-bold">{comparison.analysis_diff.ats_score_v2}</p>
+                              <p className="text-sm text-gray-500">New Score</p>
+                              <p className="text-2xl font-bold text-white">{comparison.analysis_diff.ats_score_v2}</p>
                             </div>
                             <div>
-                              <p className="text-sm text-muted-foreground">Change</p>
+                              <p className="text-sm text-gray-500">Change</p>
                               <p className={`text-2xl font-bold ${
-                                comparison.analysis_diff.ats_score_change > 0 ? 'text-green-600' : 'text-red-600'
+                                comparison.analysis_diff.ats_score_change > 0 ? 'text-green-400' : 'text-red-400'
                               }`}>
                                 {comparison.analysis_diff.ats_score_change > 0 ? '+' : ''}
                                 {comparison.analysis_diff.ats_score_change}
@@ -417,13 +417,13 @@ export const VersionControlPage = () => {
                           <div className="grid md:grid-cols-2 gap-4">
                             {comparison.analysis_diff.skills_added?.length > 0 && (
                               <div>
-                                <h4 className="font-semibold text-green-700 mb-2 flex items-center gap-2">
+                                <h4 className="font-semibold text-green-400 mb-2 flex items-center gap-2">
                                   <CheckCircle2 className="w-4 h-4" />
                                   Skills Added
                                 </h4>
                                 <div className="flex flex-wrap gap-2">
                                   {comparison.analysis_diff.skills_added.map(skill => (
-                                    <Badge key={skill} variant="outline" className="bg-green-50 text-green-700">
+                                    <Badge key={skill} variant="outline" className="bg-green-500/20 text-green-300 border-green-500/30">
                                       {skill}
                                     </Badge>
                                   ))}
@@ -433,13 +433,13 @@ export const VersionControlPage = () => {
 
                             {comparison.analysis_diff.skills_removed?.length > 0 && (
                               <div>
-                                <h4 className="font-semibold text-red-700 mb-2 flex items-center gap-2">
+                                <h4 className="font-semibold text-red-400 mb-2 flex items-center gap-2">
                                   <AlertCircle className="w-4 h-4" />
                                   Skills Removed
                                 </h4>
                                 <div className="flex flex-wrap gap-2">
                                   {comparison.analysis_diff.skills_removed.map(skill => (
-                                    <Badge key={skill} variant="outline" className="bg-red-50 text-red-700">
+                                    <Badge key={skill} variant="outline" className="bg-red-500/20 text-red-300 border-red-500/30">
                                       {skill}
                                     </Badge>
                                   ))}
@@ -452,12 +452,12 @@ export const VersionControlPage = () => {
                     )}
 
                     {/* Text Diff Preview */}
-                    <Card>
+                    <Card className="backdrop-blur-xl bg-black/60 border-gray-900">
                       <CardHeader>
-                        <CardTitle>Text Changes (First 50 lines)</CardTitle>
+                        <CardTitle className="text-white">Text Changes (First 50 lines)</CardTitle>
                       </CardHeader>
                       <CardContent>
-                        <div className="bg-gray-900 text-white p-4 rounded-lg overflow-auto max-h-96 font-mono text-sm">
+                        <div className="bg-gray-950 text-white p-4 rounded-lg overflow-auto max-h-96 font-mono text-sm border border-gray-800">
                           {comparison.text_diff.slice(0, 50).map((diff, idx) => (
                             <div
                               key={idx}
