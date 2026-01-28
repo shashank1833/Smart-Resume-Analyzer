@@ -999,10 +999,16 @@ startxref
         # Advanced PDF Extraction & Version Control (Phase 1)
         print("\n🔧 Advanced PDF Extraction & Version Control Tests")
         if self.test_enhanced_resume_upload():
-            self.test_resume_analysis_with_ats()
+            self.test_resume_analysis_with_communication_insights()
             self.test_version_control_update()
             self.test_version_history()
             self.test_version_comparison()
+        
+        # Job Alignment Engine Tests (Phase 3)
+        print("\n🎯 Job Alignment Engine Tests")
+        if hasattr(self, 'enhanced_resume_id') and hasattr(self, 'job_data'):
+            self.test_job_alignment_engine()
+            self.test_legacy_job_matching_with_alignment()
         
         # Job Search & Advanced Matching (Phase 1)
         print("\n💼 Job Search & Advanced Matching Tests")
