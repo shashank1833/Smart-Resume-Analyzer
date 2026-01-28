@@ -299,40 +299,89 @@ backend:
 
 metadata:
   created_by: "main_agent"
-  version: "2.1.0"
-  test_sequence: 1
+  version: "3.0.0"
+  test_sequence: 2
   run_ui: false
 
 test_plan:
   current_focus:
-    - "Prometheus Metrics Middleware"
-    - "Resume Version Control Service"
-    - "Version History API"
-  stuck_tasks:
-    - "Prometheus Metrics Middleware"
-    - "Resume Version Control Service"
-    - "Version History API"
+    - "Job Alignment Engine"
+    - "Resume Communication Insights"
+    - "Updated Analytics"
+    - "Landing Page Copy"
+  stuck_tasks: []
   test_all: false
-  test_priority: "stuck_first"
+  test_priority: "high_first"
 
 agent_communication:
+  - agent: "main"
+    message: |
+      Phase 3 - Major Refactoring Complete: ATS Removal & Job Alignment Engine
+      
+      REMOVED ALL ATS FUNCTIONALITY:
+      1. ❌ Removed ATSScoreBreakdown model from server.py
+      2. ❌ Removed calculate_ats_score function
+      3. ❌ Removed ATS_SCORE_DISTRIBUTION metric
+      4. ❌ Removed ats_analysis from ResumeAnalysis model
+      5. ❌ Removed ats_score and ats_tips from JobMatch
+      6. ❌ Updated LandingPage to remove ATS references
+      7. ❌ Removed ATSScoreCard usage from ResumeAnalysisPage
+      
+      NEW BACKEND SERVICES IMPLEMENTED:
+      1. ✅ alignment_engine.py - Job Alignment Engine with:
+         - Skill Coverage Analysis (matched/partial/missing)
+         - Experience Signal Evaluation (strong/moderate/weak)
+         - Role Fit Summary (plain-English explanations)
+         - Actionable Insights generation
+      
+      2. ✅ resume_insights.py - Resume Communication Analysis:
+         - What resume clearly communicates
+         - What it fails to communicate
+         - Recruiter impression predictions
+         
+      3. ✅ analytics_tracker.py - Event tracking:
+         - resume_uploaded, job_matched, resume_compared, version_created
+         
+      4. ✅ cache_service.py - Caching service:
+         - Cached parsed resume content
+         - Job embeddings caching
+         - Similarity results caching
+      
+      NEW FRONTEND COMPONENTS:
+      1. ✅ ResumeInsightsCard.js - Replaces ATSScoreCard
+      2. ✅ JobAlignmentCard.js - Shows transparent alignment analysis
+      3. ✅ Updated JobMatchPage.js - Uses new alignment display
+      4. ✅ Updated AnalyticsPage.js - Communication insights instead of ATS
+      
+      API CHANGES:
+      - POST /api/jobs/align - New alignment endpoint
+      - POST /api/jobs/match - Updated to use alignment engine
+      - POST /api/resumes/{id}/analyze - Now returns communication_insights
+      - GET /api/analytics/user-stats - New analytics endpoint
+      
+      Product Repositioning:
+      - Changed title to "Resume Alignment Platform"
+      - Updated landing page copy
+      - Changed version to 3.0.0
+      
+      Ready for backend testing!
+
   - agent: "main"
     message: |
       Phase 2 Frontend Implementation Complete!
       
       NEW PAGES CREATED:
       1. ✅ Analytics Page (/analytics)
-         - ATS Score Timeline with area charts
+         - Resume Evolution Timeline
          - Top Skills bar chart
-         - Match Score Distribution pie chart
-         - Strength/Weakness radar chart
+         - Alignment Distribution pie chart
+         - Communication Effectiveness radar chart
          - Key metrics dashboard
          
       2. ✅ Version Control Page (/versions/:id)
          - Version timeline view
          - Side-by-side version comparison
          - Detailed diff visualization
-         - ATS score impact analysis
          - Skills added/removed tracking
          - Upload new version functionality
          
