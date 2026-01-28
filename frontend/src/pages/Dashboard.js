@@ -142,6 +142,33 @@ export const Dashboard = () => {
     }
   };
 
+  const toggleResumeSelection = (resumeId) => {
+    setSelectedResumes(prev => {
+      if (prev.includes(resumeId)) {
+        return prev.filter(id => id !== resumeId);
+      } else {
+        if (prev.length >= 3) {
+          toast.error('You can only compare up to 3 resumes at a time');
+          return prev;
+        }
+        return [...prev, resumeId];
+      }
+    });
+  };
+
+  const handleCompareResumes = () => {
+    if (selectedResumes.length < 2) {
+      toast.error('Please select at least 2 resumes to compare');
+      return;
+    }
+    navigate(`/compare?resumes=${selectedResumes.join(',')}`);
+  };
+
+  const toggleComparisonMode = () => {
+    setComparisonMode(!comparisonMode);
+    setSelectedResumes([]);
+  };
+
   return (
     <div className="min-h-screen bg-black py-12 px-4 sm:px-6 lg:px-8" data-testid="dashboard">
       <div className="max-w-7xl mx-auto">
