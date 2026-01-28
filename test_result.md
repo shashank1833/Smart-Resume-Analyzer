@@ -379,11 +379,7 @@ metadata:
   run_ui: false
 
 test_plan:
-  current_focus:
-    - "Job Alignment Engine"
-    - "Resume Communication Insights"
-    - "Updated Analytics"
-    - "Landing Page Copy"
+  current_focus: []
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
