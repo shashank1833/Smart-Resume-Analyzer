@@ -341,13 +341,13 @@ export const AnalyticsPage = () => {
           {/* Match Score Distribution */}
           <TabsContent value="matches" className="space-y-4">
             <div className="grid md:grid-cols-2 gap-6">
-              <Card>
+              <Card className="backdrop-blur-xl bg-black/60 border-gray-900">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Target className="w-5 h-5 text-primary" />
+                  <CardTitle className="flex items-center gap-2 text-white">
+                    <Target className="w-5 h-5 text-indigo-400" />
                     Match Score Distribution
                   </CardTitle>
-                  <CardDescription>
+                  <CardDescription className="text-gray-400">
                     How your applications rank against job postings
                   </CardDescription>
                 </CardHeader>
@@ -369,11 +369,11 @@ export const AnalyticsPage = () => {
                             <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                           ))}
                         </Pie>
-                        <Tooltip />
+                        <Tooltip contentStyle={{ backgroundColor: '#1f2937', border: '1px solid #374151', borderRadius: '8px' }} />
                       </PieChart>
                     </ResponsiveContainer>
                   ) : (
-                    <div className="text-center py-12 text-muted-foreground">
+                    <div className="text-center py-12 text-gray-500">
                       No job matches yet. Match your resume with jobs to see distribution.
                     </div>
                   )}
@@ -381,13 +381,13 @@ export const AnalyticsPage = () => {
               </Card>
 
               {/* Best Match Card */}
-              <Card>
+              <Card className="backdrop-blur-xl bg-black/60 border-gray-900">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
+                  <CardTitle className="flex items-center gap-2 text-white">
                     <Star className="w-5 h-5 text-yellow-500" />
                     Best Match
                   </CardTitle>
-                  <CardDescription>
+                  <CardDescription className="text-gray-400">
                     Your highest scoring job match
                   </CardDescription>
                 </CardHeader>
@@ -396,25 +396,25 @@ export const AnalyticsPage = () => {
                     <div className="space-y-4">
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
-                          <h3 className="font-semibold text-lg">{bestMatch.job_data.job_title}</h3>
-                          <p className="text-sm text-muted-foreground">{bestMatch.job_data.employer_name}</p>
-                          <p className="text-xs text-muted-foreground mt-1">
+                          <h3 className="font-semibold text-lg text-white">{bestMatch.job_data.job_title}</h3>
+                          <p className="text-sm text-gray-400">{bestMatch.job_data.employer_name}</p>
+                          <p className="text-xs text-gray-500 mt-1">
                             {bestMatch.job_data.job_city}, {bestMatch.job_data.job_country}
                           </p>
                         </div>
                         <div className="text-right">
-                          <div className="text-3xl font-bold text-green-600">
+                          <div className="text-3xl font-bold text-green-400">
                             {bestMatch.match_score}%
                           </div>
-                          <p className="text-xs text-muted-foreground">Match Score</p>
+                          <p className="text-xs text-gray-500">Match Score</p>
                         </div>
                       </div>
                       
-                      <div className="pt-4 border-t">
-                        <p className="text-sm font-medium mb-2">Matched Skills:</p>
+                      <div className="pt-4 border-t border-gray-800">
+                        <p className="text-sm font-medium mb-2 text-white">Matched Skills:</p>
                         <div className="flex flex-wrap gap-2">
                           {bestMatch.matched_skills.slice(0, 5).map(skill => (
-                            <span key={skill} className="text-xs px-2 py-1 bg-green-100 text-green-700 rounded">
+                            <span key={skill} className="text-xs px-2 py-1 bg-green-500/20 text-green-300 rounded border border-green-500/30">
                               {skill}
                             </span>
                           ))}
@@ -422,14 +422,14 @@ export const AnalyticsPage = () => {
                       </div>
                       
                       <Button 
-                        className="w-full" 
+                        className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700" 
                         onClick={() => navigate('/jobs')}
                       >
                         View All Matches
                       </Button>
                     </div>
                   ) : (
-                    <div className="text-center py-12 text-muted-foreground">
+                    <div className="text-center py-12 text-gray-500">
                       No matches yet. Start matching your resume with jobs!
                     </div>
                   )}
@@ -440,13 +440,13 @@ export const AnalyticsPage = () => {
 
           {/* Strengths & Weaknesses Radar */}
           <TabsContent value="strengths" className="space-y-4">
-            <Card>
+            <Card className="backdrop-blur-xl bg-black/60 border-gray-900">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Users className="w-5 h-5 text-primary" />
+                <CardTitle className="flex items-center gap-2 text-white">
+                  <Users className="w-5 h-5 text-indigo-400" />
                   Resume Strength Analysis
                 </CardTitle>
-                <CardDescription>
+                <CardDescription className="text-gray-400">
                   Radar chart showing your resume's performance across key ATS factors
                 </CardDescription>
               </CardHeader>
@@ -455,38 +455,38 @@ export const AnalyticsPage = () => {
                   <div className="grid md:grid-cols-2 gap-8">
                     <ResponsiveContainer width="100%" height={300}>
                       <RadarChart data={strengthsWeaknesses}>
-                        <PolarGrid />
-                        <PolarAngleAxis dataKey="category" />
-                        <PolarRadiusAxis domain={[0, 25]} />
+                        <PolarGrid stroke="#374151" />
+                        <PolarAngleAxis dataKey="category" stroke="#9ca3af" />
+                        <PolarRadiusAxis domain={[0, 25]} stroke="#9ca3af" />
                         <Radar name="Score" dataKey="score" stroke="#6366f1" fill="#6366f1" fillOpacity={0.6} />
-                        <Tooltip />
+                        <Tooltip contentStyle={{ backgroundColor: '#1f2937', border: '1px solid #374151', borderRadius: '8px' }} />
                       </RadarChart>
                     </ResponsiveContainer>
 
                     <div className="space-y-4">
                       <div>
-                        <h4 className="font-semibold text-green-700 mb-2">Strengths</h4>
+                        <h4 className="font-semibold text-green-400 mb-2">Strengths</h4>
                         <div className="space-y-2">
                           {strengthsWeaknesses
                             .filter(s => s.score >= 20)
                             .map(s => (
-                              <div key={s.category} className="flex items-center justify-between p-2 bg-green-50 rounded">
-                                <span className="text-sm">{s.category}</span>
-                                <span className="font-bold text-green-700">{s.score}/25</span>
+                              <div key={s.category} className="flex items-center justify-between p-2 bg-green-500/10 rounded border border-green-500/30">
+                                <span className="text-sm text-green-200">{s.category}</span>
+                                <span className="font-bold text-green-400">{s.score}/25</span>
                               </div>
                             ))}
                         </div>
                       </div>
 
                       <div>
-                        <h4 className="font-semibold text-orange-700 mb-2">Areas to Improve</h4>
+                        <h4 className="font-semibold text-orange-400 mb-2">Areas to Improve</h4>
                         <div className="space-y-2">
                           {strengthsWeaknesses
                             .filter(s => s.score < 20)
                             .map(s => (
-                              <div key={s.category} className="flex items-center justify-between p-2 bg-orange-50 rounded">
-                                <span className="text-sm">{s.category}</span>
-                                <span className="font-bold text-orange-700">{s.score}/25</span>
+                              <div key={s.category} className="flex items-center justify-between p-2 bg-orange-500/10 rounded border border-orange-500/30">
+                                <span className="text-sm text-orange-200">{s.category}</span>
+                                <span className="font-bold text-orange-400">{s.score}/25</span>
                               </div>
                             ))}
                         </div>
@@ -494,7 +494,7 @@ export const AnalyticsPage = () => {
                     </div>
                   </div>
                 ) : (
-                  <div className="text-center py-12 text-muted-foreground">
+                  <div className="text-center py-12 text-gray-500">
                     No data available. Analyze your resume to see strength analysis.
                   </div>
                 )}
