@@ -218,43 +218,96 @@ export const Dashboard = () => {
         </div>
 
         {/* Quick Actions - New Features */}
-        <div className="grid md:grid-cols-3 gap-6 mb-8">
-          <Card className="hover:shadow-lg transition-all cursor-pointer border-2 border-primary/20 hover:border-primary" onClick={() => navigate('/analytics')}>
+        <div className="grid md:grid-cols-4 gap-6 mb-8">
+          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-indigo-500/50 hover:shadow-2xl hover:shadow-indigo-500/20 transition-all cursor-pointer group" onClick={() => navigate('/analytics')}>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <BarChart3 className="w-5 h-5 text-primary" />
+              <CardTitle className="flex items-center gap-2 text-lg text-white group-hover:gradient-text transition-colors">
+                <BarChart3 className="w-5 h-5 text-indigo-500" />
                 Portfolio Analytics
               </CardTitle>
-              <CardDescription>
+              <CardDescription className="text-gray-600">
                 Visualize your resume performance with charts and insights
               </CardDescription>
             </CardHeader>
           </Card>
 
-          <Card className="hover:shadow-lg transition-all cursor-pointer border-2 border-purple-200 hover:border-purple-500" onClick={() => resumes.length > 0 && navigate(`/versions/${resumes[0].id}`)}>
+          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-purple-500/50 hover:shadow-2xl hover:shadow-purple-500/20 transition-all cursor-pointer group" onClick={() => resumes.length > 0 && navigate(`/versions/${resumes[0].id}`)}>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <GitBranch className="w-5 h-5 text-purple-600" />
+              <CardTitle className="flex items-center gap-2 text-lg text-white group-hover:gradient-text transition-colors">
+                <GitBranch className="w-5 h-5 text-purple-500" />
                 Version Control
               </CardTitle>
-              <CardDescription>
+              <CardDescription className="text-gray-600">
                 Track changes and compare different resume versions
               </CardDescription>
             </CardHeader>
           </Card>
 
-          <Card className="hover:shadow-lg transition-all cursor-pointer border-2 border-yellow-200 hover:border-yellow-500" onClick={() => navigate('/bulk-match')}>
+          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-fuchsia-500/50 hover:shadow-2xl hover:shadow-fuchsia-500/20 transition-all cursor-pointer group" onClick={() => navigate('/bulk-match')}>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Zap className="w-5 h-5 text-yellow-600" />
+              <CardTitle className="flex items-center gap-2 text-lg text-white group-hover:gradient-text transition-colors">
+                <Zap className="w-5 h-5 text-fuchsia-500" />
                 Bulk Job Matching
               </CardTitle>
-              <CardDescription>
+              <CardDescription className="text-gray-600">
                 Match your resume against multiple jobs at once
               </CardDescription>
             </CardHeader>
           </Card>
+
+          <Card 
+            className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-green-500/50 hover:shadow-2xl hover:shadow-green-500/20 transition-all cursor-pointer group" 
+            onClick={toggleComparisonMode}
+          >
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-lg text-white group-hover:gradient-text transition-colors">
+                <GitCompare className="w-5 h-5 text-green-500" />
+                Compare Resumes
+              </CardTitle>
+              <CardDescription className="text-gray-600">
+                {comparisonMode ? 'Exit comparison mode' : 'Select and compare multiple resumes'}
+              </CardDescription>
+            </CardHeader>
+          </Card>
         </div>
+
+        {/* Comparison Mode Banner */}
+        {comparisonMode && (
+          <Card className="mb-8 backdrop-blur-xl bg-gradient-to-r from-green-500/10 to-emerald-500/10 border-green-500/30">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <GitCompare className="w-8 h-8 text-green-500" />
+                  <div>
+                    <h3 className="text-lg font-semibold text-white">Comparison Mode Active</h3>
+                    <p className="text-sm text-gray-400">
+                      {selectedResumes.length === 0 && 'Select 2-3 resumes to compare'}
+                      {selectedResumes.length === 1 && 'Select 1-2 more resumes'}
+                      {selectedResumes.length >= 2 && `${selectedResumes.length} resumes selected - Ready to compare!`}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button
+                    onClick={handleCompareResumes}
+                    disabled={selectedResumes.length < 2}
+                    className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700"
+                  >
+                    <GitCompare className="w-4 h-4 mr-2" />
+                    Compare {selectedResumes.length > 0 && `(${selectedResumes.length})`}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={toggleComparisonMode}
+                    className="border-gray-700 text-gray-300"
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         <Card className="mb-8">
           <CardHeader>
