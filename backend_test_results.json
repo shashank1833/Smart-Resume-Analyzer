@@ -1,224 +1,206 @@
 {
-  "timestamp": "2026-01-28T19:17:48.360920",
-  "total_tests": 36,
-  "passed_tests": 30,
-  "success_rate": 83.33333333333334,
+  "timestamp": "2026-01-28T19:18:52.308624",
+  "total_tests": 33,
+  "passed_tests": 20,
+  "success_rate": 60.60606060606061,
   "test_details": [
     {
       "test": "Health Check Endpoint v3.0.0",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:17:29.626492"
+      "timestamp": "2026-01-28T19:18:22.890423"
     },
     {
       "test": "Health Check v3.0.0",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:17:29.627869"
+      "timestamp": "2026-01-28T19:18:22.890984"
     },
     {
       "test": "Analytics User Stats",
       "success": false,
       "details": "Expected 200, got 403 - Not authenticated",
-      "timestamp": "2026-01-28T19:17:29.683835"
+      "timestamp": "2026-01-28T19:18:42.585070"
     },
     {
       "test": "Prometheus Metrics Endpoint",
       "success": false,
       "details": "Metrics endpoint returning HTML instead of Prometheus format (routing issue)",
-      "timestamp": "2026-01-28T19:17:29.728531"
+      "timestamp": "2026-01-28T19:18:42.648766"
     },
     {
       "test": "User Registration",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:17:29.996710"
+      "timestamp": "2026-01-28T19:18:42.913616"
     },
     {
       "test": "User Login",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:17:30.278805"
+      "timestamp": "2026-01-28T19:18:43.178123"
     },
     {
       "test": "Get Current User",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:17:30.323831"
+      "timestamp": "2026-01-28T19:18:43.221201"
     },
     {
       "test": "Unauthorized Access Protection",
       "success": false,
       "details": "Expected 401, got 403 - Not authenticated",
-      "timestamp": "2026-01-28T19:17:30.381536"
+      "timestamp": "2026-01-28T19:18:43.260630"
     },
     {
       "test": "Resume Upload",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:17:30.441388"
+      "timestamp": "2026-01-28T19:18:43.303934"
     },
     {
       "test": "Resume AI Analysis",
-      "success": true,
-      "details": "",
-      "timestamp": "2026-01-28T19:17:34.779703"
-    },
-    {
-      "test": "Resume Analysis Structure",
-      "success": true,
-      "details": "",
-      "timestamp": "2026-01-28T19:17:34.780323"
+      "success": false,
+      "details": "Expected 200, got 520 - {'error': 'Analysis failed', 'message': 'Resume analysis failed: Failed to generate chat completion: litellm.BadRequestError: OpenAIException - Budget has been exceeded! Current cost: 0.4030635000000001, Max budget: 0.4', 'code': 'ANALYSIS_ERROR'}",
+      "timestamp": "2026-01-28T19:18:43.643545"
     },
     {
       "test": "Get User Resumes",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:17:34.845662"
+      "timestamp": "2026-01-28T19:18:43.681771"
     },
     {
       "test": "Resume List Format",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:17:34.846445"
+      "timestamp": "2026-01-28T19:18:43.682361"
     },
     {
       "test": "Get Single Resume",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:17:34.886590"
+      "timestamp": "2026-01-28T19:18:43.719070"
     },
     {
       "test": "Enhanced Resume Upload",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:17:34.934371"
+      "timestamp": "2026-01-28T19:18:43.762421"
     },
     {
       "test": "PDF Extraction Metadata",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:17:34.935024"
+      "timestamp": "2026-01-28T19:18:43.763112"
     },
     {
       "test": "Resume Analysis with Communication Insights",
-      "success": true,
-      "details": "",
-      "timestamp": "2026-01-28T19:17:37.318227"
-    },
-    {
-      "test": "ATS Removal Verification",
-      "success": true,
-      "details": "ats_analysis correctly removed",
-      "timestamp": "2026-01-28T19:17:37.318852"
-    },
-    {
-      "test": "Communication Insights Structure",
-      "success": true,
-      "details": "",
-      "timestamp": "2026-01-28T19:17:37.318860"
+      "success": false,
+      "details": "Expected 200, got 520 - {'error': 'Analysis failed', 'message': 'Resume analysis failed: Failed to generate chat completion: litellm.BadRequestError: OpenAIException - Budget has been exceeded! Current cost: 0.4030635000000001, Max budget: 0.4', 'code': 'ANALYSIS_ERROR'}",
+      "timestamp": "2026-01-28T19:18:43.865712"
     },
     {
       "test": "Resume Version Update",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:17:37.375706"
+      "timestamp": "2026-01-28T19:18:43.914048"
     },
     {
       "test": "Version Number Increment",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:17:37.376397"
+      "timestamp": "2026-01-28T19:18:43.914691"
     },
     {
       "test": "Version History",
       "success": false,
       "details": "Expected 200, got 520",
-      "timestamp": "2026-01-28T19:17:37.424307"
+      "timestamp": "2026-01-28T19:18:43.957309"
     },
     {
       "test": "Version History",
       "success": false,
       "details": "Version history endpoint has serialization issues (ObjectId not JSON serializable)",
-      "timestamp": "2026-01-28T19:17:37.424916"
+      "timestamp": "2026-01-28T19:18:43.957874"
     },
     {
       "test": "Version Comparison",
       "success": false,
       "details": "Need at least 2 versions to compare",
-      "timestamp": "2026-01-28T19:17:37.424926"
+      "timestamp": "2026-01-28T19:18:43.957885"
     },
     {
       "test": "Job Search",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:17:37.471896"
+      "timestamp": "2026-01-28T19:18:43.998088"
     },
     {
       "test": "Job Search Data Structure",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:17:37.472571"
+      "timestamp": "2026-01-28T19:18:43.998739"
     },
     {
       "test": "Get Job Matches",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:17:37.523430"
+      "timestamp": "2026-01-28T19:18:44.041923"
     },
     {
       "test": "Job Matches List Format",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:17:37.524049"
+      "timestamp": "2026-01-28T19:18:44.042486"
     },
     {
       "test": "Enhanced Resume Analysis (for bulk matching)",
-      "success": true,
-      "details": "",
-      "timestamp": "2026-01-28T19:17:40.386619"
+      "success": false,
+      "details": "Expected 200, got 520 - {'error': 'Analysis failed', 'message': 'Resume analysis failed: Failed to generate chat completion: litellm.BadRequestError: OpenAIException - Budget has been exceeded! Current cost: 0.4030635000000001, Max budget: 0.4', 'code': 'ANALYSIS_ERROR'}",
+      "timestamp": "2026-01-28T19:18:44.125429"
     },
     {
-      "test": "Bulk Job Matching Request",
-      "success": true,
-      "details": "",
-      "timestamp": "2026-01-28T19:17:40.447336"
+      "test": "Bulk Job Matching",
+      "success": false,
+      "details": "Failed to analyze enhanced resume",
+      "timestamp": "2026-01-28T19:18:44.126021"
     },
     {
-      "test": "Bulk Match Session Created",
-      "success": true,
-      "details": "",
-      "timestamp": "2026-01-28T19:17:40.447937"
+      "test": "Enhanced Resume Analysis (for alignment)",
+      "success": false,
+      "details": "Expected 200, got 520 - {'error': 'Analysis failed', 'message': 'Resume analysis failed: Failed to generate chat completion: litellm.BadRequestError: OpenAIException - Budget has been exceeded! Current cost: 0.4030635000000001, Max budget: 0.4', 'code': 'ANALYSIS_ERROR'}",
+      "timestamp": "2026-01-28T19:18:44.274913"
     },
     {
-      "test": "Bulk Match Status Check (5s)",
-      "success": true,
-      "details": "",
-      "timestamp": "2026-01-28T19:17:45.515949"
+      "test": "Job Alignment Engine",
+      "success": false,
+      "details": "Failed to analyze enhanced resume",
+      "timestamp": "2026-01-28T19:18:44.275487"
     },
     {
-      "test": "Bulk Match Completion",
-      "success": true,
-      "details": "",
-      "timestamp": "2026-01-28T19:17:45.516580"
+      "test": "Legacy Job Matching",
+      "success": false,
+      "details": "Expected 200, got 400 - Resume not analyzed yet. Please analyze first.",
+      "timestamp": "2026-01-28T19:18:44.315740"
     },
     {
       "test": "Structured Logging Check",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:17:45.554026"
+      "timestamp": "2026-01-28T19:18:49.490331"
     },
     {
       "test": "Structured Logging",
       "success": true,
       "details": "Logging middleware appears to be working",
-      "timestamp": "2026-01-28T19:17:45.554619"
+      "timestamp": "2026-01-28T19:18:49.490887"
     },
     {
       "test": "Rate Limiting",
       "success": true,
       "details": "Rate limiting not triggered (Redis may not be available)",
-      "timestamp": "2026-01-28T19:17:48.359966"
+      "timestamp": "2026-01-28T19:18:52.307639"
     }
   ]
 }
