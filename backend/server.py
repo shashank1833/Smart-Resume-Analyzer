@@ -99,15 +99,6 @@ class Resume(BaseModel):
     current_version: int = Field(default=1)
     extraction_metadata: Optional[Dict[str, Any]] = None
 
-class ATSScoreBreakdown(BaseModel):
-    overall_score: float
-    format_score: float
-    keyword_score: float
-    structure_score: float
-    completeness_score: float
-    issues: List[str]
-    recommendations: List[str]
-
 class ResumeAnalysis(BaseModel):
     technical_skills: List[str]
     soft_skills: List[str]
@@ -117,20 +108,20 @@ class ResumeAnalysis(BaseModel):
     education: List[Dict[str, str]]
     domain_expertise: List[str]
     summary: str
-    ats_analysis: Optional[ATSScoreBreakdown] = None
+    communication_insights: Optional[Dict[str, Any]] = None
 
-class JobMatch(BaseModel):
+class JobAlignment(BaseModel):
+    """Job alignment analysis result - replaces ATS scoring"""
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     user_id: str
     resume_id: str
     job_data: Dict[str, Any]
-    match_score: float
-    skill_gaps: List[str]
-    matched_skills: List[str]
-    recommendations: List[str]
-    ats_score: float
-    ats_tips: List[str]
+    skill_coverage: Dict[str, Any]
+    experience_evaluation: Dict[str, Any]
+    role_fit_summary: Dict[str, Any]
+    alignment_assessment: Dict[str, Any]
+    actionable_insights: List[Dict[str, Any]]
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 async def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
