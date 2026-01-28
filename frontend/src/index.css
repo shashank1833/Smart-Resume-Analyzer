@@ -17,36 +17,36 @@ code {
 
 @layer base {
     :root {
-        --background: 0 0% 100%;
-        --foreground: 222.2 84% 4.9%;
-        --card: 0 0% 100%;
-        --card-foreground: 222.2 84% 4.9%;
-        --popover: 0 0% 100%;
-        --popover-foreground: 222.2 84% 4.9%;
-        --primary: 249 72% 59%;
-        --primary-foreground: 210 40% 98%;
-        --secondary: 210 40% 96.1%;
-        --secondary-foreground: 222.2 47.4% 11.2%;
-        --muted: 210 40% 96.1%;
-        --muted-foreground: 215.4 16.3% 46.9%;
-        --accent: 262 83% 66%;
-        --accent-foreground: 210 40% 98%;
+        --background: 220 17% 7%;
+        --foreground: 210 40% 98%;
+        --card: 222 20% 10%;
+        --card-foreground: 210 40% 98%;
+        --popover: 222 20% 10%;
+        --popover-foreground: 210 40% 98%;
+        --primary: 32 100% 50%;
+        --primary-foreground: 0 0% 0%;
+        --secondary: 217.2 32.6% 17.5%;
+        --secondary-foreground: 210 40% 98%;
+        --muted: 217.2 32.6% 17.5%;
+        --muted-foreground: 215 20.2% 65.1%;
+        --accent: 32 100% 60%;
+        --accent-foreground: 0 0% 0%;
         --destructive: 0 84.2% 60.2%;
         --destructive-foreground: 210 40% 98%;
-        --border: 214.3 31.8% 91.4%;
-        --input: 214.3 31.8% 91.4%;
-        --ring: 249 72% 59%;
+        --border: 217.2 32.6% 17.5%;
+        --input: 217.2 32.6% 17.5%;
+        --ring: 32 100% 50%;
         --radius: 0.75rem;
     }
     .dark {
-        --background: 222.2 84% 4.9%;
+        --background: 220 17% 7%;
         --foreground: 210 40% 98%;
-        --card: 222.2 84% 4.9%;
+        --card: 222 20% 10%;
         --card-foreground: 210 40% 98%;
-        --popover: 222.2 84% 4.9%;
+        --popover: 222 20% 10%;
         --popover-foreground: 210 40% 98%;
-        --primary: 249 72% 59%;
-        --primary-foreground: 210 40% 98%;
+        --primary: 32 100% 50%;
+        --primary-foreground: 0 0% 0%;
         --secondary: 217.2 32.6% 17.5%;
         --secondary-foreground: 210 40% 98%;
         --muted: 217.2 32.6% 17.5%;
