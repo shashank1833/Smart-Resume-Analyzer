@@ -260,27 +260,45 @@ export const LandingPage = () => {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-indigo-500/10"></div>
-        <div className="max-w-4xl mx-auto text-center relative z-10">
-          <div className="space-y-6">
-            <h2 className="text-3xl md:text-4xl font-heading font-bold text-white">
+      {/* CTA Section with 3D */}
+      <section className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/20 via-purple-500/20 to-fuchsia-500/20 animate-pulse-slow"></div>
+        
+        {/* 3D Floating elements */}
+        <div className="absolute top-10 left-10 w-32 h-32 bg-indigo-500/30 rounded-full blur-2xl animate-float"></div>
+        <div className="absolute bottom-10 right-10 w-40 h-40 bg-purple-500/30 rounded-full blur-2xl animate-bounce3d"></div>
+        
+        <div className="max-w-5xl mx-auto text-center relative z-10">
+          <div className="glass-card p-12 rounded-3xl space-y-8 hover-3d">
+            <h2 className="text-4xl md:text-5xl font-heading font-bold text-white animate-slide-in-left">
               Ready to Transform Your{' '}
-              <span className="gradient-text">Job Search?</span>
+              <span className="gradient-text animate-glow">Job Search?</span>
             </h2>
-            <p className="text-lg text-gray-400">
+            <p className="text-xl text-gray-300 max-w-2xl mx-auto animate-slide-in-right">
               Join thousands of professionals who have successfully landed their dream jobs with AI-powered insights.
             </p>
             <Link to="/auth" data-testid="cta-get-started-btn">
               <Button 
                 size="lg" 
-                className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white shadow-xl shadow-indigo-500/50 hover:shadow-indigo-500/70 transition-all duration-300"
+                className="bg-gradient-to-r from-indigo-500 via-purple-600 to-fuchsia-600 hover:from-indigo-600 hover:via-purple-700 hover:to-fuchsia-700 text-white text-xl px-12 py-8 shadow-2xl shadow-indigo-500/50 hover:shadow-indigo-500/80 transition-all duration-500 hover:scale-110 hover:-translate-y-2 animate-glow"
               >
+                <Rocket className="mr-3 w-6 h-6 animate-bounce3d" />
                 Start Your Free Analysis
-                <ArrowRight className="ml-2 w-4 h-4" />
+                <ArrowRight className="ml-3 w-6 h-6 animate-bounce3d" />
               </Button>
             </Link>
+            
+            {/* Trust indicators */}
+            <div className="flex justify-center items-center gap-8 pt-6">
+              <div className="flex items-center gap-2 text-gray-400">
+                <CheckCircle className="w-5 h-5 text-green-500" />
+                <span>No credit card required</span>
+              </div>
+              <div className="flex items-center gap-2 text-gray-400">
+                <CheckCircle className="w-5 h-5 text-green-500" />
+                <span>Cancel anytime</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
