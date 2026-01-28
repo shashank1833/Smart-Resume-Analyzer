@@ -62,18 +62,18 @@ export const LandingPage = () => {
         <div className="max-w-7xl mx-auto relative z-10">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div className="space-y-8 animate-slide-in-left">
-              <div className="inline-flex items-center space-x-2 glass-effect px-4 py-2 rounded-full hover-3d">
+              <div className={`inline-flex items-center space-x-2 glass-effect px-4 py-2 rounded-full hover-3d ${isDark ? '' : 'bg-white/80 shadow-lg'}`}>
                 <Zap className="w-4 h-4 text-indigo-400 animate-pulse" />
-                <span className="text-sm font-medium text-indigo-400">AI-Powered Resume Analysis</span>
+                <span className={`text-sm font-medium ${isDark ? 'text-indigo-400' : 'text-indigo-600'}`}>AI-Powered Resume Analysis</span>
                 <Rocket className="w-4 h-4 text-purple-400 animate-bounce3d" />
               </div>
               
-              <h1 className="text-4xl sm:text-5xl lg:text-7xl font-heading font-bold tracking-tight text-white hover-3d">
+              <h1 className={`text-4xl sm:text-5xl lg:text-7xl font-heading font-bold tracking-tight hover-3d ${isDark ? 'text-white' : 'text-gray-900'}`}>
                 Land Your Dream Job with{' '}
                 <span className="gradient-text animate-glow">AI Resume Screening</span>
               </h1>
               
-              <p className="text-xl text-gray-300 leading-relaxed">
+              <p className={`text-xl leading-relaxed ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
                 Get instant AI-powered resume analysis, discover perfect job matches, identify skill gaps, and receive personalized recommendations to boost your career.
               </p>
               
@@ -89,7 +89,11 @@ export const LandingPage = () => {
                 </Link>
                 <Button 
                   size="lg" 
-                  className="glass-effect text-gray-300 hover:text-white hover:scale-105 transition-all duration-300 text-lg px-8 py-6"
+                  className={`glass-effect hover:scale-105 transition-all duration-300 text-lg px-8 py-6 ${
+                    isDark 
+                      ? 'text-gray-300 hover:text-white' 
+                      : 'text-gray-700 hover:text-gray-900 bg-white/80 shadow-lg'
+                  }`}
                   data-testid="hero-learn-more-btn"
                 >
                   Learn More
@@ -103,9 +107,13 @@ export const LandingPage = () => {
                   { value: '95%', label: 'Match Rate' },
                   { value: '500K+', label: 'Resumes Analyzed' }
                 ].map((stat, idx) => (
-                  <div key={idx} className="text-center glass-card p-4 rounded-xl hover-3d cursor-pointer">
+                  <div key={idx} className={`text-center p-4 rounded-xl hover-3d cursor-pointer ${
+                    isDark 
+                      ? 'glass-card' 
+                      : 'bg-white/80 shadow-lg border border-gray-200'
+                  }`}>
                     <div className="text-4xl font-bold gradient-text animate-pulse-slow">{stat.value}</div>
-                    <div className="text-sm text-gray-400 mt-1">{stat.label}</div>
+                    <div className={`text-sm mt-1 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>{stat.label}</div>
                   </div>
                 ))}
               </div>
