@@ -61,15 +61,15 @@ export const JobMatchPage = () => {
   };
 
   const getScoreBg = (score) => {
-    if (score >= 80) return 'bg-green-100';
-    if (score >= 60) return 'bg-yellow-100';
-    return 'bg-red-100';
+    if (score >= 80) return 'bg-green-500/20';
+    if (score >= 60) return 'bg-yellow-500/20';
+    return 'bg-red-500/20';
   };
 
   const getPriorityColor = (priority) => {
-    if (priority === 'mandatory') return 'bg-red-100 text-red-700 border-red-300';
-    if (priority === 'recommended') return 'bg-yellow-100 text-yellow-700 border-yellow-300';
-    return 'bg-blue-100 text-blue-700 border-blue-300';
+    if (priority === 'mandatory') return 'bg-red-500/20 text-red-300 border-red-500/30';
+    if (priority === 'recommended') return 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30';
+    return 'bg-blue-500/20 text-blue-300 border-blue-500/30';
   };
 
   const getPriorityIcon = (priority) => {
@@ -84,31 +84,31 @@ export const JobMatchPage = () => {
   const optional_gaps = skill_gap_details.filter(s => s.priority === 'optional');
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-violet-50 py-12 px-4 sm:px-6 lg:px-8" data-testid="job-match-page">
+    <div className="min-h-screen bg-black py-12 px-4 sm:px-6 lg:px-8" data-testid="job-match-page">
       <div className="max-w-7xl mx-auto">
         <Button
           variant="ghost"
           onClick={() => navigate('/jobs')}
-          className="mb-6"
+          className="mb-6 text-gray-400 hover:text-white hover:bg-gray-900"
           data-testid="back-to-jobs-btn"
         >
           <ArrowLeft className="mr-2 w-4 h-4" />
           Back to Jobs
         </Button>
 
-        <div className="mb-8 bg-white rounded-2xl shadow-lg border border-primary/10 p-8">
-          <h1 className="text-3xl font-heading font-bold text-foreground mb-2" data-testid="job-title">
+        <div className="mb-8 backdrop-blur-xl bg-black/60 rounded-2xl border border-gray-900 p-8">
+          <h1 className="text-3xl font-heading font-bold text-white mb-2" data-testid="job-title">
             {match.job_data.job_title}
           </h1>
-          <p className="text-muted-foreground flex items-center gap-2">
-            <Award className="w-4 h-4" />
+          <p className="text-gray-400 flex items-center gap-2">
+            <Award className="w-4 h-4 text-indigo-400" />
             {match.job_data.employer_name} • {match.job_data.job_city}, {match.job_data.job_country}
           </p>
         </div>
 
         {/* Score Overview */}
         <div className="grid lg:grid-cols-3 gap-6 mb-6">
-          <Card className="border-2 hover:shadow-xl transition-shadow" data-testid="match-score-card">
+          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-indigo-500/50 hover:shadow-xl transition-all" data-testid="match-score-card">
             <CardContent className="pt-6">
               <div className="text-center">
                 <div className={`w-32 h-32 rounded-full ${getScoreBg(match.match_score)} mx-auto mb-4 flex items-center justify-center border-4 ${match.match_score >= 80 ? 'border-green-500' : match.match_score >= 60 ? 'border-yellow-500' : 'border-red-500'}`}>
@@ -116,18 +116,18 @@ export const JobMatchPage = () => {
                     <span className={`text-4xl font-bold ${getScoreColor(match.match_score)}`}>
                       {Math.round(match.match_score)}%
                     </span>
-                    <div className="text-xs text-muted-foreground">Match</div>
+                    <div className="text-xs text-gray-500">Match</div>
                   </div>
                 </div>
-                <p className="text-sm font-medium">Overall Match Score</p>
-                <p className="text-xs text-muted-foreground mt-1">
+                <p className="text-sm font-medium text-white">Overall Match Score</p>
+                <p className="text-xs text-gray-500 mt-1">
                   {match.match_score >= 80 ? 'Excellent fit!' : match.match_score >= 60 ? 'Good match' : 'Needs improvement'}
                 </p>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-2 hover:shadow-xl transition-shadow" data-testid="ats-score-card">
+          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-purple-500/50 hover:shadow-xl transition-all" data-testid="ats-score-card">
             <CardContent className="pt-6">
               <div className="text-center">
                 <div className={`w-32 h-32 rounded-full ${getScoreBg(match.ats_score)} mx-auto mb-4 flex items-center justify-center border-4 ${match.ats_score >= 80 ? 'border-green-500' : match.ats_score >= 60 ? 'border-yellow-500' : 'border-red-500'}`}>
@@ -135,39 +135,39 @@ export const JobMatchPage = () => {
                     <span className={`text-4xl font-bold ${getScoreColor(match.ats_score)}`}>
                       {Math.round(match.ats_score)}
                     </span>
-                    <div className="text-xs text-muted-foreground">ATS</div>
+                    <div className="text-xs text-gray-500">ATS</div>
                   </div>
                 </div>
-                <p className="text-sm font-medium">ATS Compatibility</p>
-                <p className="text-xs text-muted-foreground mt-1">
+                <p className="text-sm font-medium text-white">ATS Compatibility</p>
+                <p className="text-xs text-gray-500 mt-1">
                   {match.ats_score >= 80 ? 'System-friendly' : match.ats_score >= 60 ? 'Acceptable' : 'Needs optimization'}
                 </p>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-2 hover:shadow-xl transition-shadow" data-testid="skills-summary-card">
+          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-fuchsia-500/50 hover:shadow-xl transition-all" data-testid="skills-summary-card">
             <CardContent className="pt-6">
               <div className="space-y-4">
                 <div>
                   <div className="flex justify-between items-center mb-2">
-                    <span className="text-sm font-medium flex items-center gap-2">
-                      <CheckCircle className="w-4 h-4 text-green-600" />
+                    <span className="text-sm font-medium flex items-center gap-2 text-white">
+                      <CheckCircle className="w-4 h-4 text-green-400" />
                       Matched
                     </span>
-                    <span className="text-sm font-bold text-green-600">{match.matched_skills.length}</span>
+                    <span className="text-sm font-bold text-green-400">{match.matched_skills.length}</span>
                   </div>
-                  <Progress value={(match.matched_skills.length / (match.matched_skills.length + match.skill_gaps.length)) * 100} className="h-2 bg-green-100" />
+                  <Progress value={(match.matched_skills.length / (match.matched_skills.length + match.skill_gaps.length)) * 100} className="h-2 bg-gray-800" />
                 </div>
                 <div>
                   <div className="flex justify-between items-center mb-2">
-                    <span className="text-sm font-medium flex items-center gap-2">
-                      <AlertCircle className="w-4 h-4 text-red-600" />
+                    <span className="text-sm font-medium flex items-center gap-2 text-white">
+                      <AlertCircle className="w-4 h-4 text-red-400" />
                       Gaps
                     </span>
-                    <span className="text-sm font-bold text-red-600">{match.skill_gaps.length}</span>
+                    <span className="text-sm font-bold text-red-400">{match.skill_gaps.length}</span>
                   </div>
-                  <Progress value={(match.skill_gaps.length / (match.matched_skills.length + match.skill_gaps.length)) * 100} className="h-2 bg-red-100" />
+                  <Progress value={(match.skill_gaps.length / (match.matched_skills.length + match.skill_gaps.length)) * 100} className="h-2 bg-gray-800" />
                 </div>
               </div>
             </CardContent>
