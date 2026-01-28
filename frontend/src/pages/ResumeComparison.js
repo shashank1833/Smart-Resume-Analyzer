@@ -13,6 +13,8 @@ export const ResumeComparison = () => {
   const [searchParams] = useSearchParams();
   const [resumes, setResumes] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [matchingJobs, setMatchingJobs] = useState([]);
+  const [loadingJobs, setLoadingJobs] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
