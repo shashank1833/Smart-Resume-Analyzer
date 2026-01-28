@@ -298,38 +298,38 @@ export const JobMatchPage = () => {
           )}
 
           {/* Matched Skills */}
-          <Card className="border-2 hover:shadow-xl transition-shadow" data-testid="matched-skills-card">
-            <CardHeader className="bg-gradient-to-r from-green-50 to-emerald-50">
-              <CardTitle className="flex items-center font-heading">
-                <CheckCircle className="mr-2 w-5 h-5 text-green-600" />
+          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-green-500/50 hover:shadow-xl transition-all" data-testid="matched-skills-card">
+            <CardHeader className="bg-gradient-to-r from-green-500/10 to-emerald-500/10 border-b border-gray-800">
+              <CardTitle className="flex items-center font-heading text-white">
+                <CheckCircle className="mr-2 w-5 h-5 text-green-400" />
                 Your Matched Skills ({match.matched_skills.length})
               </CardTitle>
-              <CardDescription>Skills you have that match this job</CardDescription>
+              <CardDescription className="text-gray-400">Skills you have that match this job</CardDescription>
             </CardHeader>
             <CardContent className="pt-6">
               {match.matched_skills.length > 0 ? (
                 <div className="flex flex-wrap gap-2">
                   {match.matched_skills.map((skill, idx) => (
-                    <Badge key={idx} className="bg-green-100 text-green-700 hover:bg-green-200 px-3 py-1.5" data-testid={`matched-skill-${idx}`}>
+                    <Badge key={idx} className="bg-green-500/20 text-green-300 border border-green-500/30 hover:bg-green-500/30 px-3 py-1.5" data-testid={`matched-skill-${idx}`}>
                       <CheckCircle className="w-3 h-3 mr-1" />
                       {skill}
                     </Badge>
                   ))}
                 </div>
               ) : (
-                <p className="text-muted-foreground text-center py-4">No matching skills found</p>
+                <p className="text-gray-500 text-center py-4">No matching skills found</p>
               )}
             </CardContent>
           </Card>
 
           {/* Skill Gaps with Priorities */}
-          <Card className="border-2 hover:shadow-xl transition-shadow" data-testid="skill-gaps-card">
-            <CardHeader className="bg-gradient-to-r from-red-50 to-rose-50">
-              <CardTitle className="flex items-center font-heading">
-                <AlertCircle className="mr-2 w-5 h-5 text-red-600" />
+          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-red-500/50 hover:shadow-xl transition-all" data-testid="skill-gaps-card">
+            <CardHeader className="bg-gradient-to-r from-red-500/10 to-rose-500/10 border-b border-gray-800">
+              <CardTitle className="flex items-center font-heading text-white">
+                <AlertCircle className="mr-2 w-5 h-5 text-red-400" />
                 Skill Gaps Analysis ({match.skill_gaps.length})
               </CardTitle>
-              <CardDescription>Skills you need to develop</CardDescription>
+              <CardDescription className="text-gray-400">Skills you need to develop</CardDescription>
             </CardHeader>
             <CardContent className="pt-6">
               {match.skill_gaps.length > 0 ? (
@@ -337,25 +337,25 @@ export const JobMatchPage = () => {
                   {/* Priority-based missing skills with enhanced visuals */}
                   {mandatory_gaps.length > 0 && (
                     <div>
-                      <h4 className="text-sm font-semibold text-red-700 mb-2 flex items-center gap-2">
+                      <h4 className="text-sm font-semibold text-red-400 mb-2 flex items-center gap-2">
                         <AlertTriangle className="w-4 h-4" />
                         Mandatory ({mandatory_gaps.length})
                       </h4>
                       <div className="space-y-2">
                         {mandatory_gaps.map((gap, idx) => (
-                          <div key={idx} className="p-3 rounded-lg border-2 border-red-200 bg-red-50">
+                          <div key={idx} className="p-3 rounded-lg border border-red-500/30 bg-red-500/10">
                             <div className="flex items-start justify-between gap-2">
                               <div className="flex-1">
-                                <div className="font-semibold text-red-900">{gap.skill}</div>
-                                <p className="text-xs text-red-700 mt-1">{gap.reason}</p>
+                                <div className="font-semibold text-red-200">{gap.skill}</div>
+                                <p className="text-xs text-red-300/70 mt-1">{gap.reason}</p>
                                 {gap.learning_resources && (
-                                  <p className="text-xs text-red-600 mt-2 flex items-center gap-1">
+                                  <p className="text-xs text-red-300/70 mt-2 flex items-center gap-1">
                                     <BookOpen className="w-3 h-3" />
                                     {gap.learning_resources}
                                   </p>
                                 )}
                               </div>
-                              <Badge variant="destructive" className="text-xs">Required</Badge>
+                              <Badge variant="destructive" className="text-xs bg-red-500">Required</Badge>
                             </div>
                           </div>
                         ))}
@@ -366,25 +366,25 @@ export const JobMatchPage = () => {
                   {/* Recommended Skills */}
                   {recommended_gaps.length > 0 && (
                     <div>
-                      <h4 className="text-sm font-semibold text-yellow-700 mb-2 flex items-center gap-2">
+                      <h4 className="text-sm font-semibold text-yellow-400 mb-2 flex items-center gap-2">
                         <AlertCircle className="w-4 h-4" />
                         Recommended ({recommended_gaps.length})
                       </h4>
                       <div className="space-y-2">
                         {recommended_gaps.map((gap, idx) => (
-                          <div key={idx} className="p-3 rounded-lg border border-yellow-200 bg-yellow-50">
+                          <div key={idx} className="p-3 rounded-lg border border-yellow-500/30 bg-yellow-500/10">
                             <div className="flex items-start justify-between gap-2">
                               <div className="flex-1">
-                                <div className="font-medium text-yellow-900">{gap.skill}</div>
-                                <p className="text-xs text-yellow-700 mt-1">{gap.reason}</p>
+                                <div className="font-medium text-yellow-200">{gap.skill}</div>
+                                <p className="text-xs text-yellow-300/70 mt-1">{gap.reason}</p>
                                 {gap.learning_resources && (
-                                  <p className="text-xs text-yellow-600 mt-2 flex items-center gap-1">
+                                  <p className="text-xs text-yellow-300/70 mt-2 flex items-center gap-1">
                                     <BookOpen className="w-3 h-3" />
                                     {gap.learning_resources}
                                   </p>
                                 )}
                               </div>
-                              <Badge className="bg-yellow-200 text-yellow-800 text-xs">Important</Badge>
+                              <Badge className="bg-yellow-500 text-white text-xs">Important</Badge>
                             </div>
                           </div>
                         ))}
@@ -395,19 +395,19 @@ export const JobMatchPage = () => {
                   {/* Optional Skills */}
                   {optional_gaps.length > 0 && (
                     <div>
-                      <h4 className="text-sm font-semibold text-blue-700 mb-2 flex items-center gap-2">
+                      <h4 className="text-sm font-semibold text-blue-400 mb-2 flex items-center gap-2">
                         <Lightbulb className="w-4 h-4" />
                         Nice to Have ({optional_gaps.length})
                       </h4>
                       <div className="space-y-2">
                         {optional_gaps.map((gap, idx) => (
-                          <div key={idx} className="p-3 rounded-lg border border-blue-200 bg-blue-50">
+                          <div key={idx} className="p-3 rounded-lg border border-blue-500/30 bg-blue-500/10">
                             <div className="flex items-start justify-between gap-2">
                               <div className="flex-1">
-                                <div className="font-medium text-blue-900">{gap.skill}</div>
-                                <p className="text-xs text-blue-700 mt-1">{gap.reason}</p>
+                                <div className="font-medium text-blue-200">{gap.skill}</div>
+                                <p className="text-xs text-blue-300/70 mt-1">{gap.reason}</p>
                               </div>
-                              <Badge className="bg-blue-200 text-blue-800 text-xs">Optional</Badge>
+                              <Badge className="bg-blue-500 text-white text-xs">Optional</Badge>
                             </div>
                           </div>
                         ))}
@@ -423,28 +423,28 @@ export const JobMatchPage = () => {
                   ))}
                 </div>
               ) : (
-                <p className="text-muted-foreground text-center py-4">No skill gaps - you meet all requirements!</p>
+                <p className="text-gray-500 text-center py-4">No skill gaps - you meet all requirements!</p>
               )}
             </CardContent>
           </Card>
 
           {/* Recommendations */}
-          <Card className="lg:col-span-2 border-2 hover:shadow-xl transition-shadow" data-testid="recommendations-card">
-            <CardHeader className="bg-gradient-to-r from-primary/5 to-accent/5">
-              <CardTitle className="flex items-center font-heading">
-                <TrendingUp className="mr-2 w-5 h-5" />
+          <Card className="lg:col-span-2 backdrop-blur-xl bg-black/60 border-gray-900 hover:border-indigo-500/50 hover:shadow-xl transition-all" data-testid="recommendations-card">
+            <CardHeader className="bg-gradient-to-r from-indigo-500/10 to-purple-500/10 border-b border-gray-800">
+              <CardTitle className="flex items-center font-heading text-white">
+                <TrendingUp className="mr-2 w-5 h-5 text-indigo-400" />
                 Personalized Recommendations ({match.recommendations.length})
               </CardTitle>
-              <CardDescription>Action steps to improve your candidacy</CardDescription>
+              <CardDescription className="text-gray-400">Action steps to improve your candidacy</CardDescription>
             </CardHeader>
             <CardContent className="pt-6">
               <div className="grid md:grid-cols-2 gap-3">
                 {match.recommendations.map((rec, idx) => (
-                  <div key={idx} className="flex items-start space-x-3 p-4 bg-gradient-to-r from-primary/5 to-accent/5 rounded-lg border border-primary/20 hover:shadow-md transition-all" data-testid={`recommendation-${idx}`}>
-                    <div className="w-6 h-6 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <div key={idx} className="flex items-start space-x-3 p-4 bg-indigo-500/10 rounded-lg border border-indigo-500/20 hover:border-indigo-500/40 transition-all" data-testid={`recommendation-${idx}`}>
+                    <div className="w-6 h-6 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
                       <span className="text-white text-xs font-bold">{idx + 1}</span>
                     </div>
-                    <p className="text-sm font-medium">{rec}</p>
+                    <p className="text-sm font-medium text-gray-300">{rec}</p>
                   </div>
                 ))}
               </div>
@@ -453,22 +453,22 @@ export const JobMatchPage = () => {
 
           {/* ATS Tips */}
           {match.ats_tips && match.ats_tips.length > 0 && (
-            <Card className="lg:col-span-2 border-2 hover:shadow-xl transition-shadow" data-testid="ats-tips-card">
-              <CardHeader className="bg-gradient-to-r from-green-50 to-emerald-50">
-                <CardTitle className="flex items-center font-heading">
-                  <Target className="mr-2 w-5 h-5 text-green-600" />
+            <Card className="lg:col-span-2 backdrop-blur-xl bg-black/60 border-gray-900 hover:border-green-500/50 hover:shadow-xl transition-all" data-testid="ats-tips-card">
+              <CardHeader className="bg-gradient-to-r from-green-500/10 to-emerald-500/10 border-b border-gray-800">
+                <CardTitle className="flex items-center font-heading text-white">
+                  <Target className="mr-2 w-5 h-5 text-green-400" />
                   ATS Optimization Tips for This Job
                 </CardTitle>
-                <CardDescription>Make your application system-friendly</CardDescription>
+                <CardDescription className="text-gray-400">Make your application system-friendly</CardDescription>
               </CardHeader>
               <CardContent className="pt-6">
                 <div className="space-y-3">
                   {match.ats_tips.map((tip, idx) => (
-                    <div key={idx} className="flex items-start space-x-3 p-3 bg-green-50 rounded-lg border border-green-200" data-testid={`ats-tip-${idx}`}>
-                      <div className="w-6 h-6 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <div key={idx} className="flex items-start space-x-3 p-3 bg-green-500/10 rounded-lg border border-green-500/20" data-testid={`ats-tip-${idx}`}>
+                      <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
                         <CheckCircle className="w-4 h-4 text-white" />
                       </div>
-                      <p className="text-sm text-green-900">{tip}</p>
+                      <p className="text-sm text-green-200">{tip}</p>
                     </div>
                   ))}
                 </div>
