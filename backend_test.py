@@ -395,25 +395,33 @@ startxref
 
     # ==================== NEW PHASE 1 TESTS ====================
 
-    def test_analytics_user_stats(self):
-        """Test new analytics user stats endpoint"""
+    def test_health_endpoint_v3(self):
+        """Test health check endpoint for v3.0.0"""
         success, response = self.run_test(
-            "Analytics User Stats",
+            "Health Check Endpoint v3.0.0",
             "GET",
-            "analytics/user-stats",
+            "health",
             200
         )
         
         if success:
-            # Verify analytics structure
-            required_stats = ['resumes_uploaded', 'jobs_matched', 'resumes_compared', 'versions_created']
-            missing_stats = [field for field in required_stats if field not in response]
+            required_fields = ['status', 'version', 'description', 'timestamp']
+            missing_fields = [field for field in required_fields if field not in response]
             
-            if missing_stats:
-                self.log_test("Analytics Stats Structure", False, f"Missing stats fields: {missing_stats}")
+            if missing_fields:
+                self.log_test("Health Check Structure", False, f"Missing fields: {missing_fields}")
+                return False
+            elif response.get('status') != 'healthy':
+                self.log_test("Health Check Status", False, f"Status is {response.get('status')}, expected 'healthy'")
+                return False
+            elif response.get('version') != '3.0.0':
+                self.log_test("Health Check Version", False, f"Version is {response.get('version')}, expected '3.0.0'")
+                return False
+            elif response.get('description') != 'Resume Alignment Platform':
+                self.log_test("Health Check Description", False, f"Description is '{response.get('description')}', expected 'Resume Alignment Platform'")
                 return False
             else:
-                self.log_test("Analytics Stats Structure", True)
+                self.log_test("Health Check v3.0.0", True)
                 return True
         return False
 
