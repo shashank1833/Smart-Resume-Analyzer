@@ -42,22 +42,22 @@ export const Footer = () => {
             <h3 className="text-white font-semibold mb-4">Product</h3>
             <ul className="space-y-2">
               <li>
-                <Link to="/" className="text-gray-400 hover:text-indigo-400 transition-colors text-sm">
+                <Link to="/" className="text-gray-600 hover:text-indigo-400 transition-colors text-sm">
                   Features
                 </Link>
               </li>
               <li>
-                <Link to="/" className="text-gray-400 hover:text-indigo-400 transition-colors text-sm">
+                <Link to="/" className="text-gray-600 hover:text-indigo-400 transition-colors text-sm">
                   Pricing
                 </Link>
               </li>
               <li>
-                <Link to="/" className="text-gray-400 hover:text-indigo-400 transition-colors text-sm">
+                <Link to="/" className="text-gray-600 hover:text-indigo-400 transition-colors text-sm">
                   API Access
                 </Link>
               </li>
               <li>
-                <Link to="/" className="text-gray-400 hover:text-indigo-400 transition-colors text-sm">
+                <Link to="/" className="text-gray-600 hover:text-indigo-400 transition-colors text-sm">
                   Integrations
                 </Link>
               </li>
@@ -69,22 +69,22 @@ export const Footer = () => {
             <h3 className="text-white font-semibold mb-4">Resources</h3>
             <ul className="space-y-2">
               <li>
-                <Link to="/" className="text-gray-400 hover:text-indigo-400 transition-colors text-sm">
+                <Link to="/" className="text-gray-600 hover:text-indigo-400 transition-colors text-sm">
                   Documentation
                 </Link>
               </li>
               <li>
-                <Link to="/" className="text-gray-400 hover:text-indigo-400 transition-colors text-sm">
+                <Link to="/" className="text-gray-600 hover:text-indigo-400 transition-colors text-sm">
                   Blog
                 </Link>
               </li>
               <li>
-                <Link to="/" className="text-gray-400 hover:text-indigo-400 transition-colors text-sm">
+                <Link to="/" className="text-gray-600 hover:text-indigo-400 transition-colors text-sm">
                   Support
                 </Link>
               </li>
               <li>
-                <Link to="/" className="text-gray-400 hover:text-indigo-400 transition-colors text-sm">
+                <Link to="/" className="text-gray-600 hover:text-indigo-400 transition-colors text-sm">
                   FAQ
                 </Link>
               </li>
@@ -96,22 +96,22 @@ export const Footer = () => {
             <h3 className="text-white font-semibold mb-4">Company</h3>
             <ul className="space-y-2">
               <li>
-                <Link to="/" className="text-gray-400 hover:text-indigo-400 transition-colors text-sm">
+                <Link to="/" className="text-gray-600 hover:text-indigo-400 transition-colors text-sm">
                   About Us
                 </Link>
               </li>
               <li>
-                <Link to="/" className="text-gray-400 hover:text-indigo-400 transition-colors text-sm">
+                <Link to="/" className="text-gray-600 hover:text-indigo-400 transition-colors text-sm">
                   Careers
                 </Link>
               </li>
               <li>
-                <Link to="/" className="text-gray-400 hover:text-indigo-400 transition-colors text-sm">
+                <Link to="/" className="text-gray-600 hover:text-indigo-400 transition-colors text-sm">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link to="/" className="text-gray-400 hover:text-indigo-400 transition-colors text-sm">
+                <Link to="/" className="text-gray-600 hover:text-indigo-400 transition-colors text-sm">
                   Terms of Service
                 </Link>
               </li>
@@ -120,7 +120,7 @@ export const Footer = () => {
         </div>
 
         {/* Bottom Bar */}
-        <div className="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center">
+        <div className="border-t border-gray-900 pt-8 flex flex-col md:flex-row justify-between items-center">
           <p className="text-gray-400 text-sm">
             © {currentYear} ResumeAI. All rights reserved.
           </p>
