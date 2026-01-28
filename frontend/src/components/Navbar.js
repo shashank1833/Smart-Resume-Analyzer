@@ -1,8 +1,9 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { Logo } from './Logo';
 import { Button } from './ui/button';
-import { LogOut, User, FileText } from 'lucide-react';
+import { LogOut, User } from 'lucide-react';
 
 export const Navbar = () => {
   const { user, logout } = useAuth();
@@ -14,38 +15,50 @@ export const Navbar = () => {
   };
 
   return (
-    <nav className="bg-white border-b border-border/50 sticky top-0 z-50 backdrop-blur-xl bg-white/80">
+    <nav className="bg-gray-950 border-b border-gray-800 sticky top-0 z-50 backdrop-blur-xl bg-gray-950/95">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          <Link to={user ? "/dashboard" : "/"} className="flex items-center space-x-2" data-testid="nav-logo">
-            <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
-              <FileText className="w-6 h-6 text-white" />
-            </div>
-            <span className="text-xl font-heading font-bold text-foreground">ResumeAI</span>
+          <Link to={user ? "/dashboard" : "/"} className="flex items-center space-x-3 group" data-testid="nav-logo">
+            <Logo className="w-10 h-10 transform group-hover:scale-110 transition-transform duration-300" />
+            <span className="text-2xl font-heading font-bold gradient-text">
+              ResumeAI
+            </span>
           </Link>
 
           <div className="flex items-center space-x-4">
             {user ? (
               <>
                 <Link to="/dashboard" data-testid="nav-dashboard">
-                  <Button variant="ghost">Dashboard</Button>
+                  <Button variant="ghost" className="text-gray-300 hover:text-white hover:bg-gray-800">
+                    Dashboard
+                  </Button>
                 </Link>
                 <Link to="/jobs" data-testid="nav-jobs">
-                  <Button variant="ghost">Jobs</Button>
+                  <Button variant="ghost" className="text-gray-300 hover:text-white hover:bg-gray-800">
+                    Jobs
+                  </Button>
                 </Link>
                 <div className="flex items-center space-x-2">
-                  <div className="flex items-center space-x-2 px-3 py-2 rounded-lg bg-secondary/50">
-                    <User className="w-4 h-4" />
-                    <span className="text-sm font-medium">{user.name}</span>
+                  <div className="flex items-center space-x-2 px-3 py-2 rounded-lg bg-gray-800 border border-gray-700">
+                    <User className="w-4 h-4 text-orange-500" />
+                    <span className="text-sm font-medium text-gray-300">{user.name}</span>
                   </div>
-                  <Button variant="ghost" size="icon" onClick={handleLogout} data-testid="nav-logout">
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    onClick={handleLogout} 
+                    data-testid="nav-logout"
+                    className="text-gray-400 hover:text-red-500 hover:bg-gray-800"
+                  >
                     <LogOut className="w-4 h-4" />
                   </Button>
                 </div>
               </>
             ) : (
               <Link to="/auth" data-testid="nav-login">
-                <Button>Get Started</Button>
+                <Button className="bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white shadow-lg shadow-orange-500/30">
+                  Get Started
+                </Button>
               </Link>
             )}
           </div>
