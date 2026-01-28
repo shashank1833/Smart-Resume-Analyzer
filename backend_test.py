@@ -973,7 +973,8 @@ startxref
         
         # Health & Metrics tests (Phase 1)
         print("\n🏥 Health & Metrics Tests")
-        self.test_health_endpoint()
+        self.test_health_endpoint_v3()
+        self.test_analytics_user_stats()
         self.test_metrics_endpoint()
         
         # Authentication tests
