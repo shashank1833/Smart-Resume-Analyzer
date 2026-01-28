@@ -119,7 +119,7 @@ export const ResumeAnalysisPage = () => {
                       <div className="text-lg font-bold text-white">{analysis.years_of_experience || 0} years</div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 px-4 py-2 bg-green-500/10 rounded-lg border border-green-500/20">
+                  <div className="flex items-center gap-2 px-4 py-2 bg-green-500/10 border border-green-500/200/10 rounded-lg border border-green-500/20">
                     <GraduationCap className="w-5 h-5 text-green-400" />
                     <div>
                       <div className="text-xs text-gray-500">Education</div>
@@ -169,7 +169,7 @@ export const ResumeAnalysisPage = () => {
                   Technical Skills
                 </CardTitle>
                 <CardDescription className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-green-600" />
+                  <CheckCircle2 className="w-4 h-4 text-green-400" />
                   {analysis.technical_skills?.length || 0} skills identified
                 </CardDescription>
               </CardHeader>
@@ -327,7 +327,7 @@ export const ResumeAnalysisPage = () => {
             <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-indigo-500/50 hover:shadow-2xl hover:shadow-indigo-500/20 transition-all duration-300 animate-fade-in" data-testid="domain-expertise-card">
               <CardHeader className="bg-gradient-to-br from-green-50 to-emerald-50">
                 <CardTitle className="flex items-center font-heading text-lg">
-                  <TrendingUp className="mr-2 w-5 h-5 text-green-600" />
+                  <TrendingUp className="mr-2 w-5 h-5 text-green-400" />
                   Domain Expertise
                 </CardTitle>
               </CardHeader>
@@ -337,10 +337,10 @@ export const ResumeAnalysisPage = () => {
                     {analysis.domain_expertise.map((domain, idx) => (
                       <div 
                         key={idx} 
-                        className="flex items-center space-x-3 p-3 bg-green-50 rounded-lg hover:bg-green-100 transition-colors"
+                        className="flex items-center space-x-3 p-3 bg-green-500/10 border border-green-500/20 rounded-lg hover:bg-green-100 transition-colors"
                         data-testid={`domain-${idx}`}
                       >
-                        <div className="w-2 h-2 bg-green-500 rounded-full flex-shrink-0"></div>
+                        <div className="w-2 h-2 bg-green-500/10 border border-green-500/200 rounded-full flex-shrink-0"></div>
                         <p className="text-sm font-medium">{domain}</p>
                       </div>
                     ))}
