@@ -42,11 +42,11 @@ export const AuthPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12">
-      <Card className="w-full max-w-md shadow-xl" data-testid="auth-card">
+    <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-black">
+      <Card className="w-full max-w-md shadow-xl backdrop-blur-xl bg-black/60 border-gray-900" data-testid="auth-card">
         <CardHeader>
-          <CardTitle className="text-2xl font-heading">Welcome to ResumeAI</CardTitle>
-          <CardDescription>Get started with AI-powered resume analysis</CardDescription>
+          <CardTitle className="text-2xl font-heading text-white">Welcome to ResumeAI</CardTitle>
+          <CardDescription className="text-gray-400">Get started with AI-powered resume analysis</CardDescription>
         </CardHeader>
         <CardContent>
           <Tabs value={isLogin ? "login" : "register"} onValueChange={(v) => setIsLogin(v === "login")}>
@@ -80,7 +80,7 @@ export const AuthPage = () => {
                     data-testid="login-password-input"
                   />
                 </div>
-                <Button type="submit" className="w-full" disabled={loading} data-testid="login-submit-btn">
+                <Button type="submit" className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700" disabled={loading} data-testid="login-submit-btn">
                   {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Login
                 </Button>
@@ -124,7 +124,7 @@ export const AuthPage = () => {
                     data-testid="register-password-input"
                   />
                 </div>
-                <Button type="submit" className="w-full" disabled={loading} data-testid="register-submit-btn">
+                <Button type="submit" className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700" disabled={loading} data-testid="register-submit-btn">
                   {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Create Account
                 </Button>
