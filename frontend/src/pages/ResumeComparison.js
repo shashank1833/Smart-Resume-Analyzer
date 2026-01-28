@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
-import { ArrowLeft, GitCompare, CheckCircle, XCircle, TrendingUp, Award, FileText } from 'lucide-react';
+import { ArrowLeft, GitCompare, CheckCircle, XCircle, TrendingUp, Award, FileText, Briefcase, MapPin, DollarSign, ExternalLink } from 'lucide-react';
 import { toast } from 'sonner';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
