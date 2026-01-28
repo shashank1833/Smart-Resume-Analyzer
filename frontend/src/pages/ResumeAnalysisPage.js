@@ -160,8 +160,8 @@ export const ResumeAnalysisPage = () => {
             </Card>
 
             {/* Skills Showcase */}
-            <Card className="border-2 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 animate-fade-in" data-testid="technical-skills-card">
-              <CardHeader className="bg-gradient-to-r from-primary/5 to-accent/5">
+            <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-indigo-500/50 hover:shadow-2xl hover:shadow-indigo-500/20 transition-all duration-300 hover:-translate-y-1 animate-fade-in" data-testid="technical-skills-card">
+              <CardHeader className="bg-gradient-to-r from-indigo-500/10 to-purple-500/10 border-b border-gray-800">
                 <CardTitle className="flex items-center font-heading">
                   <div className="w-10 h-10 bg-gradient-to-br from-primary to-accent rounded-lg flex items-center justify-center mr-3">
                     <Code className="w-5 h-5 text-white" />
@@ -190,13 +190,13 @@ export const ResumeAnalysisPage = () => {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-muted-foreground text-center py-4">No technical skills detected</p>
+                  <p className="text-gray-400 text-center py-4">No technical skills detected</p>
                 )}
               </CardContent>
             </Card>
 
             {/* Soft Skills */}
-            <Card className="border-2 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 animate-fade-in" data-testid="soft-skills-card">
+            <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-indigo-500/50 hover:shadow-2xl hover:shadow-indigo-500/20 transition-all duration-300 hover:-translate-y-1 animate-fade-in" data-testid="soft-skills-card">
               <CardHeader className="bg-gradient-to-r from-violet-50 to-indigo-50">
                 <CardTitle className="flex items-center font-heading">
                   <div className="w-10 h-10 bg-violet-500 rounded-lg flex items-center justify-center mr-3">
@@ -220,13 +220,13 @@ export const ResumeAnalysisPage = () => {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-muted-foreground text-center py-4">No soft skills detected</p>
+                  <p className="text-gray-400 text-center py-4">No soft skills detected</p>
                 )}
               </CardContent>
             </Card>
 
             {/* Tools & Frameworks */}
-            <Card className="border-2 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 animate-fade-in" data-testid="tools-frameworks-card">
+            <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-indigo-500/50 hover:shadow-2xl hover:shadow-indigo-500/20 transition-all duration-300 hover:-translate-y-1 animate-fade-in" data-testid="tools-frameworks-card">
               <CardHeader className="bg-gradient-to-r from-orange-50 to-amber-50">
                 <CardTitle className="flex items-center font-heading">
                   <div className="w-10 h-10 bg-orange-500 rounded-lg flex items-center justify-center mr-3">
@@ -249,13 +249,13 @@ export const ResumeAnalysisPage = () => {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-muted-foreground text-center py-4">No tools or frameworks detected</p>
+                  <p className="text-gray-400 text-center py-4">No tools or frameworks detected</p>
                 )}
               </CardContent>
             </Card>
 
             {/* Education */}
-            <Card className="border-2 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 animate-fade-in" data-testid="education-card">
+            <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-indigo-500/50 hover:shadow-2xl hover:shadow-indigo-500/20 transition-all duration-300 hover:-translate-y-1 animate-fade-in" data-testid="education-card">
               <CardHeader className="bg-gradient-to-r from-blue-50 to-cyan-50">
                 <CardTitle className="flex items-center font-heading">
                   <div className="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center mr-3">
@@ -275,12 +275,12 @@ export const ResumeAnalysisPage = () => {
                       >
                         <div className="absolute -left-2 top-0 w-4 h-4 bg-blue-500 rounded-full"></div>
                         <p className="font-semibold text-lg">{edu.degree}</p>
-                        <p className="text-sm text-muted-foreground mt-1">{edu.institution}</p>
+                        <p className="text-sm text-gray-400 mt-1">{edu.institution}</p>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-muted-foreground text-center py-4">No education information found</p>
+                  <p className="text-gray-400 text-center py-4">No education information found</p>
                 )}
               </CardContent>
             </Card>
@@ -296,7 +296,7 @@ export const ResumeAnalysisPage = () => {
             )}
 
             {/* Certifications */}
-            <Card className="border-2 hover:shadow-xl transition-all duration-300 animate-fade-in" data-testid="certifications-card">
+            <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-indigo-500/50 hover:shadow-2xl hover:shadow-indigo-500/20 transition-all duration-300 animate-fade-in" data-testid="certifications-card">
               <CardHeader className="bg-gradient-to-br from-yellow-50 to-orange-50">
                 <CardTitle className="flex items-center font-heading text-lg">
                   <Award className="mr-2 w-5 h-5 text-orange-600" />
@@ -318,13 +318,13 @@ export const ResumeAnalysisPage = () => {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-muted-foreground text-center py-6">No certifications found</p>
+                  <p className="text-sm text-gray-400 text-center py-6">No certifications found</p>
                 )}
               </CardContent>
             </Card>
 
             {/* Domain Expertise */}
-            <Card className="border-2 hover:shadow-xl transition-all duration-300 animate-fade-in" data-testid="domain-expertise-card">
+            <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-indigo-500/50 hover:shadow-2xl hover:shadow-indigo-500/20 transition-all duration-300 animate-fade-in" data-testid="domain-expertise-card">
               <CardHeader className="bg-gradient-to-br from-green-50 to-emerald-50">
                 <CardTitle className="flex items-center font-heading text-lg">
                   <TrendingUp className="mr-2 w-5 h-5 text-green-600" />
@@ -346,7 +346,7 @@ export const ResumeAnalysisPage = () => {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-muted-foreground text-center py-6">No domain expertise identified</p>
+                  <p className="text-sm text-gray-400 text-center py-6">No domain expertise identified</p>
                 )}
               </CardContent>
             </Card>
