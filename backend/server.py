@@ -622,7 +622,19 @@ async def align_job(resume_id: str, job_data: JobMatchRequest, current_user: Use
         # Cache the result
         await cache_service.set_cached_similarity(resume_id, job_data_dict.get('job_id', ''), alignment_dict)
         
-        return alignment_dict
+        # Return the clean alignment result without database artifacts
+        return {
+            'id': job_alignment.id,
+            'user_id': job_alignment.user_id,
+            'resume_id': job_alignment.resume_id,
+            'job_data': job_alignment.job_data,
+            'skill_coverage': job_alignment.skill_coverage,
+            'experience_evaluation': job_alignment.experience_evaluation,
+            'role_fit_summary': job_alignment.role_fit_summary,
+            'alignment_assessment': job_alignment.alignment_assessment,
+            'actionable_insights': job_alignment.actionable_insights,
+            'created_at': job_alignment.created_at.isoformat()
+        }
         
     except HTTPException:
         raise
