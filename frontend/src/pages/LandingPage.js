@@ -138,14 +138,14 @@ export const LandingPage = () => {
       </section>
 
       {/* Features Section with 3D Cards */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-black" style={{ perspective: '2000px' }}>
+      <section className={`py-20 px-4 sm:px-6 lg:px-8 transition-colors duration-300 ${isDark ? 'bg-black' : 'bg-white'}`} style={{ perspective: '2000px' }}>
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16 space-y-4 animate-fade-in">
-            <h2 className="text-4xl md:text-5xl font-heading font-bold text-white hover-3d">
+            <h2 className={`text-4xl md:text-5xl font-heading font-bold hover-3d ${isDark ? 'text-white' : 'text-gray-900'}`}>
               Powerful Features to{' '}
               <span className="gradient-text animate-glow">Accelerate Your Career</span>
             </h2>
-            <p className="text-xl text-gray-400 max-w-2xl mx-auto">
+            <p className={`text-xl max-w-2xl mx-auto ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
               Everything you need to optimize your resume and land your next opportunity
             </p>
           </div>
@@ -154,7 +154,11 @@ export const LandingPage = () => {
             {features.map((feature, index) => (
               <div 
                 key={index} 
-                className="group relative p-8 rounded-2xl backdrop-blur-xl bg-black/60 border border-gray-800/50 hover:border-indigo-500/70 transition-all duration-500 overflow-hidden cursor-pointer"
+                className={`group relative p-8 rounded-2xl backdrop-blur-xl border transition-all duration-500 overflow-hidden cursor-pointer ${
+                  isDark 
+                    ? 'bg-black/60 border-gray-800/50 hover:border-indigo-500/70' 
+                    : 'bg-white border-gray-200 hover:border-indigo-400 shadow-lg hover:shadow-xl'
+                }`}
                 data-testid={`feature-card-${index}`}
                 style={{
                   transform: hoveredCard === index ? 'translateZ(40px) rotateX(5deg) rotateY(5deg) scale(1.05)' : 'translateZ(0)',
@@ -186,10 +190,10 @@ export const LandingPage = () => {
                   >
                     {feature.icon}
                   </div>
-                  <h3 className="text-2xl font-heading font-bold mb-4 text-white group-hover:gradient-text transition-all duration-300">
+                  <h3 className={`text-2xl font-heading font-bold mb-4 group-hover:gradient-text transition-all duration-300 ${isDark ? 'text-white' : 'text-gray-900'}`}>
                     {feature.title}
                   </h3>
-                  <p className="text-gray-500 group-hover:text-gray-300 transition-colors duration-300 leading-relaxed">
+                  <p className={`group-hover:text-gray-300 transition-colors duration-300 leading-relaxed ${isDark ? 'text-gray-500' : 'text-gray-600'}`}>
                     {feature.description}
                   </p>
                 </div>
