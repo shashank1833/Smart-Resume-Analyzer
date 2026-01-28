@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { Footer } from '../components/Footer';
+import { useTheme } from '../context/ThemeContext';
 import { ArrowRight, FileSearch, Target, TrendingUp, Award, Sparkles, CheckCircle, Zap, Rocket } from 'lucide-react';
 
 export const LandingPage = () => {
   const [hoveredCard, setHoveredCard] = useState(null);
+  const { isDark } = useTheme();
 
   const features = [
     {
@@ -47,14 +49,14 @@ export const LandingPage = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-black" style={{ perspective: '1000px' }}>
+    <div className={`min-h-screen transition-colors duration-300 ${isDark ? 'bg-black' : 'bg-gradient-to-br from-indigo-50 via-white to-purple-50'}`} style={{ perspective: '1000px' }}>
       {/* Hero Section with 3D */}
       <section className="relative py-20 lg:py-32 px-4 sm:px-6 lg:px-8 overflow-hidden">
         {/* Animated 3D background elements */}
         <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl animate-float animate-rotate3d"></div>
-          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-float animate-spin3d" style={{ animationDelay: '1s' }}></div>
-          <div className="absolute top-1/2 left-1/2 w-64 h-64 bg-fuchsia-500/5 rounded-full blur-3xl animate-pulse-slow"></div>
+          <div className={`absolute top-1/4 left-1/4 w-96 h-96 rounded-full blur-3xl animate-float animate-rotate3d ${isDark ? 'bg-indigo-500/10' : 'bg-indigo-400/20'}`}></div>
+          <div className={`absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full blur-3xl animate-float animate-spin3d ${isDark ? 'bg-purple-500/10' : 'bg-purple-400/20'}`} style={{ animationDelay: '1s' }}></div>
+          <div className={`absolute top-1/2 left-1/2 w-64 h-64 rounded-full blur-3xl animate-pulse-slow ${isDark ? 'bg-fuchsia-500/5' : 'bg-fuchsia-400/10'}`}></div>
         </div>
 
         <div className="max-w-7xl mx-auto relative z-10">
