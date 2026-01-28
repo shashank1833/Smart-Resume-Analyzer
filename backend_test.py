@@ -526,36 +526,43 @@ startxref
                 return False
         return False
 
-    def test_resume_analysis_with_ats(self):
-        """Test resume analysis with ATS score breakdown"""
+    def test_resume_analysis_with_communication_insights(self):
+        """Test resume analysis with communication insights (replaces ATS)"""
         if not hasattr(self, 'enhanced_resume_id'):
-            self.log_test("Resume Analysis with ATS", False, "No enhanced resume uploaded")
+            self.log_test("Resume Analysis with Communication Insights", False, "No enhanced resume uploaded")
             return False
             
-        print("🔄 Starting enhanced AI analysis with ATS scoring...")
+        print("🔄 Starting enhanced AI analysis with communication insights...")
         success, response = self.run_test(
-            "Resume Analysis with ATS",
+            "Resume Analysis with Communication Insights",
             "POST",
             f"resumes/{self.enhanced_resume_id}/analyze",
             200
         )
         
         if success:
-            # Check for ATS analysis
+            # Verify ATS analysis is NOT present (removed in v3.0.0)
             if 'ats_analysis' in response:
-                ats = response['ats_analysis']
-                required_ats_fields = ['overall_score', 'format_score', 'keyword_score', 
-                                     'structure_score', 'completeness_score', 'issues', 'recommendations']
-                missing_ats_fields = [field for field in required_ats_fields if field not in ats]
+                self.log_test("ATS Removal Verification", False, "ats_analysis still present - should be removed")
+                return False
+            else:
+                self.log_test("ATS Removal Verification", True, "ats_analysis correctly removed")
+            
+            # Check for communication insights (new feature)
+            if 'communication_insights' in response:
+                insights = response['communication_insights']
+                required_insight_fields = ['clearly_communicates', 'unclear_or_missing', 
+                                         'recruiter_impressions', 'overall_assessment']
+                missing_insight_fields = [field for field in required_insight_fields if field not in insights]
                 
-                if missing_ats_fields:
-                    self.log_test("ATS Score Breakdown", False, f"Missing ATS fields: {missing_ats_fields}")
+                if missing_insight_fields:
+                    self.log_test("Communication Insights Structure", False, f"Missing insight fields: {missing_insight_fields}")
                     return False
                 else:
-                    self.log_test("ATS Score Breakdown", True)
+                    self.log_test("Communication Insights Structure", True)
                     return True
             else:
-                self.log_test("ATS Score Breakdown", False, "No ats_analysis in response")
+                self.log_test("Communication Insights Structure", False, "No communication_insights in response")
                 return False
         return False
 
