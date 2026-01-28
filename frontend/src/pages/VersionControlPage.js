@@ -161,24 +161,24 @@ export const VersionControlPage = () => {
         </div>
 
         <div className="grid md:grid-cols-3 gap-6 mb-8">
-          <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
+          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/20 transition-all">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-blue-700 font-medium">Total Versions</p>
-                  <p className="text-3xl font-bold text-blue-900">{versions.length}</p>
+                  <p className="text-sm text-gray-500 font-medium">Total Versions</p>
+                  <p className="text-3xl font-bold gradient-text">{versions.length}</p>
                 </div>
                 <FileText className="w-10 h-10 text-blue-500" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200">
+          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-green-500/50 hover:shadow-xl hover:shadow-green-500/20 transition-all">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-green-700 font-medium">Latest Version</p>
-                  <p className="text-3xl font-bold text-green-900">
+                  <p className="text-sm text-gray-500 font-medium">Latest Version</p>
+                  <p className="text-3xl font-bold gradient-text">
                     v{versions[0]?.version_number || 1}
                   </p>
                 </div>
@@ -187,12 +187,12 @@ export const VersionControlPage = () => {
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200">
+          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-purple-500/50 hover:shadow-xl hover:shadow-purple-500/20 transition-all">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-purple-700 font-medium">Last Updated</p>
-                  <p className="text-lg font-bold text-purple-900">
+                  <p className="text-sm text-gray-500 font-medium">Last Updated</p>
+                  <p className="text-lg font-bold gradient-text">
                     {versions[0] ? new Date(versions[0].created_at).toLocaleDateString() : 'N/A'}
                   </p>
                 </div>
@@ -203,17 +203,17 @@ export const VersionControlPage = () => {
         </div>
 
         <Tabs defaultValue="timeline" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="timeline">Version Timeline</TabsTrigger>
-            <TabsTrigger value="compare">Compare Versions</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2 bg-gray-900 border border-gray-800">
+            <TabsTrigger value="timeline" className="data-[state=active]:bg-indigo-500 data-[state=active]:text-white">Version Timeline</TabsTrigger>
+            <TabsTrigger value="compare" className="data-[state=active]:bg-indigo-500 data-[state=active]:text-white">Compare Versions</TabsTrigger>
           </TabsList>
 
           {/* Timeline */}
           <TabsContent value="timeline" className="space-y-4">
-            <Card>
+            <Card className="backdrop-blur-xl bg-black/60 border-gray-900">
               <CardHeader>
-                <CardTitle>Version History</CardTitle>
-                <CardDescription>
+                <CardTitle className="text-white">Version History</CardTitle>
+                <CardDescription className="text-gray-400">
                   Chronological view of all resume versions
                 </CardDescription>
               </CardHeader>
@@ -222,13 +222,13 @@ export const VersionControlPage = () => {
                   {versions.map((version, index) => (
                     <div
                       key={version.id}
-                      className="flex items-start gap-4 p-4 border rounded-lg hover:bg-gray-50 transition"
+                      className="flex items-start gap-4 p-4 border border-gray-800 rounded-lg hover:bg-gray-900/50 hover:border-indigo-500/50 transition"
                     >
                       <div className="flex-shrink-0">
                         <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
                           index === 0 
-                            ? 'bg-gradient-to-br from-green-400 to-green-600' 
-                            : 'bg-gradient-to-br from-gray-300 to-gray-500'
+                            ? 'bg-gradient-to-br from-green-500 to-green-600' 
+                            : 'bg-gradient-to-br from-gray-700 to-gray-800'
                         }`}>
                           <span className="text-white font-bold">v{version.version_number}</span>
                         </div>
@@ -236,13 +236,13 @@ export const VersionControlPage = () => {
 
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
-                          <h3 className="font-semibold text-lg">{version.filename}</h3>
+                          <h3 className="font-semibold text-lg text-white">{version.filename}</h3>
                           {index === 0 && (
                             <Badge variant="default" className="bg-green-600">Current</Badge>
                           )}
                         </div>
 
-                        <div className="flex items-center gap-4 text-sm text-muted-foreground mb-2">
+                        <div className="flex items-center gap-4 text-sm text-gray-500 mb-2">
                           <span className="flex items-center gap-1">
                             <Calendar className="w-4 h-4" />
                             {new Date(version.created_at).toLocaleString()}
