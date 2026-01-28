@@ -137,7 +137,7 @@ async def verify_token(credentials: HTTPAuthorizationCredentials = Depends(secur
         return User(**user)
     except jwt.ExpiredSignatureError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token expired")
-    except Exception as e:
+    except Exception:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
 
 @api_router.post("/auth/register", response_model=TokenResponse)
