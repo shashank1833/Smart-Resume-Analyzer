@@ -17,37 +17,37 @@ code {
 
 @layer base {
     :root {
-        --background: 220 17% 7%;
+        --background: 0 0% 0%;
         --foreground: 210 40% 98%;
-        --card: 222 20% 10%;
+        --card: 0 0% 3%;
         --card-foreground: 210 40% 98%;
-        --popover: 222 20% 10%;
+        --popover: 0 0% 3%;
         --popover-foreground: 210 40% 98%;
         --primary: 249 72% 59%;
         --primary-foreground: 0 0% 0%;
-        --secondary: 217.2 32.6% 17.5%;
+        --secondary: 0 0% 10%;
         --secondary-foreground: 210 40% 98%;
-        --muted: 217.2 32.6% 17.5%;
-        --muted-foreground: 215 20.2% 65.1%;
+        --muted: 0 0% 10%;
+        --muted-foreground: 215 20.2% 45%;
         --accent: 262 83% 58%;
         --accent-foreground: 0 0% 0%;
         --destructive: 0 84.2% 60.2%;
         --destructive-foreground: 210 40% 98%;
-        --border: 217.2 32.6% 17.5%;
-        --input: 217.2 32.6% 17.5%;
+        --border: 0 0% 10%;
+        --input: 0 0% 10%;
         --ring: 249 72% 59%;
         --radius: 0.75rem;
     }
     .dark {
-        --background: 220 17% 7%;
+        --background: 0 0% 0%;
         --foreground: 210 40% 98%;
-        --card: 222 20% 10%;
+        --card: 0 0% 3%;
         --card-foreground: 210 40% 98%;
-        --popover: 222 20% 10%;
+        --popover: 0 0% 3%;
         --popover-foreground: 210 40% 98%;
         --primary: 249 72% 59%;
         --primary-foreground: 0 0% 0%;
-        --secondary: 217.2 32.6% 17.5%;
+        --secondary: 0 0% 10%;
         --secondary-foreground: 210 40% 98%;
         --muted: 217.2 32.6% 17.5%;
         --muted-foreground: 215 20.2% 65.1%;
