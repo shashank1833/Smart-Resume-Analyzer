@@ -29,12 +29,12 @@ export const Navbar = () => {
             {user ? (
               <>
                 <Link to="/dashboard" data-testid="nav-dashboard">
-                  <Button variant="ghost" className="text-gray-300 hover:text-white hover:bg-gray-800">
+                  <Button variant="ghost" className="text-gray-500 hover:text-white hover:bg-gray-900">
                     Dashboard
                   </Button>
                 </Link>
                 <Link to="/jobs" data-testid="nav-jobs">
-                  <Button variant="ghost" className="text-gray-300 hover:text-white hover:bg-gray-800">
+                  <Button variant="ghost" className="text-gray-500 hover:text-white hover:bg-gray-900">
                     Jobs
                   </Button>
                 </Link>
