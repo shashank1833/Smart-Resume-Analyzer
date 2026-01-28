@@ -179,7 +179,7 @@ export const LandingPage = () => {
                   <h3 className="text-2xl font-heading font-bold mb-4 text-white group-hover:gradient-text transition-all duration-300">
                     {feature.title}
                   </h3>
-                  <p className="text-gray-400 group-hover:text-gray-200 transition-colors duration-300 leading-relaxed">
+                  <p className="text-gray-500 group-hover:text-gray-300 transition-colors duration-300 leading-relaxed">
                     {feature.description}
                   </p>
                 </div>
