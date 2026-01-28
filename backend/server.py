@@ -62,8 +62,9 @@ REDIS_URL = os.environ.get('REDIS_URL', 'redis://localhost:6379/0')
 
 # Initialize services
 version_control = ResumeVersionControl(db)
+analytics_tracker = create_analytics_tracker(db)
 
-app = FastAPI(title="AI Resume Screening System", version="2.0.0")
+app = FastAPI(title="Resume Alignment Platform", version="3.0.0", description="AI-powered resume and job alignment platform")
 api_router = APIRouter(prefix="/api")
 security = HTTPBearer()
 
