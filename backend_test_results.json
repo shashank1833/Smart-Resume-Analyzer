@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-01-28T19:16:24.923770",
+  "timestamp": "2026-01-28T19:17:48.360920",
   "total_tests": 36,
   "passed_tests": 30,
   "success_rate": 83.33333333333334,
@@ -8,217 +8,217 @@
       "test": "Health Check Endpoint v3.0.0",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:16:05.930027"
+      "timestamp": "2026-01-28T19:17:29.626492"
     },
     {
       "test": "Health Check v3.0.0",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:16:05.930691"
+      "timestamp": "2026-01-28T19:17:29.627869"
     },
     {
       "test": "Analytics User Stats",
       "success": false,
       "details": "Expected 200, got 403 - Not authenticated",
-      "timestamp": "2026-01-28T19:16:05.972389"
+      "timestamp": "2026-01-28T19:17:29.683835"
     },
     {
       "test": "Prometheus Metrics Endpoint",
       "success": false,
       "details": "Metrics endpoint returning HTML instead of Prometheus format (routing issue)",
-      "timestamp": "2026-01-28T19:16:06.022488"
+      "timestamp": "2026-01-28T19:17:29.728531"
     },
     {
       "test": "User Registration",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:16:06.344235"
+      "timestamp": "2026-01-28T19:17:29.996710"
     },
     {
       "test": "User Login",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:16:06.624775"
+      "timestamp": "2026-01-28T19:17:30.278805"
     },
     {
       "test": "Get Current User",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:16:06.673290"
+      "timestamp": "2026-01-28T19:17:30.323831"
     },
     {
       "test": "Unauthorized Access Protection",
       "success": false,
       "details": "Expected 401, got 403 - Not authenticated",
-      "timestamp": "2026-01-28T19:16:06.716942"
+      "timestamp": "2026-01-28T19:17:30.381536"
     },
     {
       "test": "Resume Upload",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:16:06.811911"
+      "timestamp": "2026-01-28T19:17:30.441388"
     },
     {
       "test": "Resume AI Analysis",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:16:11.122854"
+      "timestamp": "2026-01-28T19:17:34.779703"
     },
     {
       "test": "Resume Analysis Structure",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:16:11.123848"
+      "timestamp": "2026-01-28T19:17:34.780323"
     },
     {
       "test": "Get User Resumes",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:16:11.194181"
+      "timestamp": "2026-01-28T19:17:34.845662"
     },
     {
       "test": "Resume List Format",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:16:11.194898"
+      "timestamp": "2026-01-28T19:17:34.846445"
     },
     {
       "test": "Get Single Resume",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:16:11.235634"
+      "timestamp": "2026-01-28T19:17:34.886590"
     },
     {
       "test": "Enhanced Resume Upload",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:16:11.281826"
+      "timestamp": "2026-01-28T19:17:34.934371"
     },
     {
       "test": "PDF Extraction Metadata",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:16:11.282511"
+      "timestamp": "2026-01-28T19:17:34.935024"
     },
     {
       "test": "Resume Analysis with Communication Insights",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:16:13.314161"
+      "timestamp": "2026-01-28T19:17:37.318227"
     },
     {
       "test": "ATS Removal Verification",
       "success": true,
       "details": "ats_analysis correctly removed",
-      "timestamp": "2026-01-28T19:16:13.314805"
+      "timestamp": "2026-01-28T19:17:37.318852"
     },
     {
       "test": "Communication Insights Structure",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:16:13.314815"
+      "timestamp": "2026-01-28T19:17:37.318860"
     },
     {
       "test": "Resume Version Update",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:16:13.361626"
+      "timestamp": "2026-01-28T19:17:37.375706"
     },
     {
       "test": "Version Number Increment",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:16:13.362323"
+      "timestamp": "2026-01-28T19:17:37.376397"
     },
     {
       "test": "Version History",
       "success": false,
       "details": "Expected 200, got 520",
-      "timestamp": "2026-01-28T19:16:13.429294"
+      "timestamp": "2026-01-28T19:17:37.424307"
     },
     {
       "test": "Version History",
       "success": false,
       "details": "Version history endpoint has serialization issues (ObjectId not JSON serializable)",
-      "timestamp": "2026-01-28T19:16:13.429886"
+      "timestamp": "2026-01-28T19:17:37.424916"
     },
     {
       "test": "Version Comparison",
       "success": false,
       "details": "Need at least 2 versions to compare",
-      "timestamp": "2026-01-28T19:16:13.429896"
+      "timestamp": "2026-01-28T19:17:37.424926"
     },
     {
       "test": "Job Search",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:16:13.472916"
+      "timestamp": "2026-01-28T19:17:37.471896"
     },
     {
       "test": "Job Search Data Structure",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:16:13.473511"
+      "timestamp": "2026-01-28T19:17:37.472571"
     },
     {
       "test": "Get Job Matches",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:16:13.515069"
+      "timestamp": "2026-01-28T19:17:37.523430"
     },
     {
       "test": "Job Matches List Format",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:16:13.515661"
+      "timestamp": "2026-01-28T19:17:37.524049"
     },
     {
       "test": "Enhanced Resume Analysis (for bulk matching)",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:16:16.929753"
+      "timestamp": "2026-01-28T19:17:40.386619"
     },
     {
       "test": "Bulk Job Matching Request",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:16:17.019991"
+      "timestamp": "2026-01-28T19:17:40.447336"
     },
     {
       "test": "Bulk Match Session Created",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:16:17.020614"
+      "timestamp": "2026-01-28T19:17:40.447937"
     },
     {
       "test": "Bulk Match Status Check (5s)",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:16:22.076243"
+      "timestamp": "2026-01-28T19:17:45.515949"
     },
     {
       "test": "Bulk Match Completion",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:16:22.076920"
+      "timestamp": "2026-01-28T19:17:45.516580"
     },
     {
       "test": "Structured Logging Check",
       "success": true,
       "details": "",
-      "timestamp": "2026-01-28T19:16:22.115508"
+      "timestamp": "2026-01-28T19:17:45.554026"
     },
     {
       "test": "Structured Logging",
       "success": true,
       "details": "Logging middleware appears to be working",
-      "timestamp": "2026-01-28T19:16:22.116201"
+      "timestamp": "2026-01-28T19:17:45.554619"
     },
     {
       "test": "Rate Limiting",
       "success": true,
       "details": "Rate limiting not triggered (Redis may not be available)",
-      "timestamp": "2026-01-28T19:16:24.922872"
+      "timestamp": "2026-01-28T19:17:48.359966"
     }
   ]
 }
