@@ -10,37 +10,37 @@ export const LandingPage = () => {
       icon: <FileSearch className="w-8 h-8" />,
       title: "Resume Analysis",
       description: "AI extracts technical skills, soft skills, certifications, experience, and domain expertise automatically.",
-      color: "from-yellow-400 to-orange-500"
+      color: "from-indigo-400 to-purple-500"
     },
     {
       icon: <Target className="w-8 h-8" />,
       title: "Job Role Suggestions",
       description: "Browse real job listings from JSearch API with match scores and skill comparisons.",
-      color: "from-orange-500 to-red-500"
+      color: "from-purple-500 to-violet-600"
     },
     {
       icon: <TrendingUp className="w-8 h-8" />,
       title: "Job Matching",
       description: "Compare your resume against job descriptions with precise match percentages.",
-      color: "from-red-500 to-pink-500"
+      color: "from-violet-500 to-fuchsia-500"
     },
     {
       icon: <Award className="w-8 h-8" />,
       title: "Skill Gap Analysis",
       description: "Identify missing skills with priority levels and mandatory requirements.",
-      color: "from-yellow-400 to-orange-500"
+      color: "from-indigo-400 to-purple-500"
     },
     {
       icon: <Sparkles className="w-8 h-8" />,
       title: "Personalized Recommendations",
       description: "Get tailored course, certification, and portfolio project suggestions.",
-      color: "from-orange-500 to-red-500"
+      color: "from-purple-500 to-violet-600"
     },
     {
       icon: <CheckCircle className="w-8 h-8" />,
       title: "ATS Optimization",
       description: "Actionable tips to improve your resume's ATS score and pass automated screening.",
-      color: "from-red-500 to-pink-500"
+      color: "from-violet-500 to-fuchsia-500"
     }
   ];
 
