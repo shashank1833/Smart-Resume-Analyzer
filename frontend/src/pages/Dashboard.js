@@ -88,7 +88,7 @@ export const Dashboard = () => {
           existingResumeId: detail.existing_resume_id
         });
       } else {
-        toast.error(error.response?.data?.detail || 'Failed to upload resume');
+        toast.error(getErrorMessage(error, 'Failed to upload resume'));
       }
     } finally {
       setUploading(false);
