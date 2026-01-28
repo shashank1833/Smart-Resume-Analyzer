@@ -16,28 +16,41 @@ code {
 }
 
 @layer base {
-    :root {
-        --background: 0 0% 0%;
-        --foreground: 210 40% 98%;
-        --card: 0 0% 3%;
-        --card-foreground: 210 40% 98%;
-        --popover: 0 0% 3%;
-        --popover-foreground: 210 40% 98%;
+    /* Light theme (default) */
+    :root, .light {
+        --background: 0 0% 100%;
+        --foreground: 222.2 84% 4.9%;
+        --card: 0 0% 100%;
+        --card-foreground: 222.2 84% 4.9%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 222.2 84% 4.9%;
         --primary: 249 72% 59%;
-        --primary-foreground: 0 0% 0%;
-        --secondary: 0 0% 10%;
-        --secondary-foreground: 210 40% 98%;
-        --muted: 0 0% 10%;
-        --muted-foreground: 215 20.2% 45%;
+        --primary-foreground: 210 40% 98%;
+        --secondary: 210 40% 96.1%;
+        --secondary-foreground: 222.2 47.4% 11.2%;
+        --muted: 210 40% 96.1%;
+        --muted-foreground: 215.4 16.3% 46.9%;
         --accent: 262 83% 58%;
-        --accent-foreground: 0 0% 0%;
+        --accent-foreground: 222.2 47.4% 11.2%;
         --destructive: 0 84.2% 60.2%;
         --destructive-foreground: 210 40% 98%;
-        --border: 0 0% 10%;
-        --input: 0 0% 10%;
+        --border: 214.3 31.8% 91.4%;
+        --input: 214.3 31.8% 91.4%;
         --ring: 249 72% 59%;
         --radius: 0.75rem;
+        
+        /* Custom theme variables for light mode */
+        --theme-bg: #ffffff;
+        --theme-bg-secondary: #f8fafc;
+        --theme-card: #ffffff;
+        --theme-card-hover: #f8fafc;
+        --theme-border: #e2e8f0;
+        --theme-text: #0f172a;
+        --theme-text-secondary: #64748b;
+        --theme-text-muted: #94a3b8;
     }
+    
+    /* Dark theme */
     .dark {
         --background: 0 0% 0%;
         --foreground: 210 40% 98%;
@@ -58,6 +71,16 @@ code {
         --border: 217.2 32.6% 17.5%;
         --input: 217.2 32.6% 17.5%;
         --ring: 249 72% 59%;
+        
+        /* Custom theme variables for dark mode */
+        --theme-bg: #000000;
+        --theme-bg-secondary: #0a0a0a;
+        --theme-card: rgba(0, 0, 0, 0.6);
+        --theme-card-hover: rgba(0, 0, 0, 0.8);
+        --theme-border: #1f2937;
+        --theme-text: #ffffff;
+        --theme-text-secondary: #9ca3af;
+        --theme-text-muted: #6b7280;
     }
 }
 
