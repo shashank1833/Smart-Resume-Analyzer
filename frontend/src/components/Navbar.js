@@ -40,7 +40,7 @@ export const Navbar = () => {
                 </Link>
                 <div className="flex items-center space-x-2">
                   <div className="flex items-center space-x-2 px-3 py-2 rounded-lg bg-gray-800 border border-gray-700">
-                    <User className="w-4 h-4 text-orange-500" />
+                    <User className="w-4 h-4 text-indigo-400" />
                     <span className="text-sm font-medium text-gray-300">{user.name}</span>
                   </div>
                   <Button 
@@ -56,7 +56,7 @@ export const Navbar = () => {
               </>
             ) : (
               <Link to="/auth" data-testid="nav-login">
-                <Button className="bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white shadow-lg shadow-orange-500/30">
+                <Button className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white shadow-lg shadow-indigo-500/30">
                   Get Started
                 </Button>
               </Link>
