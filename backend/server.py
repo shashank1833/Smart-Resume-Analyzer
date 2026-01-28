@@ -924,7 +924,7 @@ async def process_bulk_matches(
     resume_dict: Dict,
     jobs: List[Dict]
 ):
-    """Background task to process bulk matches"""
+    """Background task to process bulk matches using alignment engine"""
     
     try:
         analysis = resume_dict['analysis_data']
@@ -932,54 +932,60 @@ async def process_bulk_matches(
         
         for job in jobs:
             try:
-                # Use advanced matching algorithm
-                match_result = job_matcher.calculate_role_weighted_score(
+                # Use alignment engine for transparent analysis
+                alignment_result = alignment_engine.analyze_alignment(
                     resume_analysis=analysis,
                     job_data=job,
                     resume_text=resume_dict['raw_text']
                 )
                 
-                # Create match record
-                job_match = {
+                # Calculate a simple alignment score for sorting
+                skill_coverage = alignment_result['skill_coverage']
+                match_count = skill_coverage.get('match_count', 0)
+                gap_count = skill_coverage.get('gap_count', 0)
+                alignment_score = (match_count / max(match_count + gap_count, 1)) * 100
+                
+                # Create alignment record
+                job_alignment = {
                     'id': str(uuid.uuid4()),
                     'user_id': user_id,
                     'resume_id': resume_id,
                     'job_data': job,
-                    'match_score': match_result['overall_score'],
-                    'role_weighted_score': match_result['overall_score'],
-                    'skill_gaps': match_result['critical_gaps'],
-                    'matched_skills': [],
-                    'recommendations': match_result['recommendations'],
-                    'ats_score': analysis.get('ats_analysis', {}).get('overall_score', 75),
-                    'ats_tips': [],
-                    'created_at': datetime.now(timezone.utc).isoformat(),
-                    'breakdown': match_result['breakdown']
+                    'match_score': alignment_score,  # For backward compatibility
+                    'skill_coverage': skill_coverage,
+                    'experience_evaluation': alignment_result['experience_evaluation'],
+                    'role_fit_summary': alignment_result['role_fit_summary'],
+                    'alignment_assessment': alignment_result['alignment_assessment'],
+                    'actionable_insights': alignment_result['actionable_insights'],
+                    'created_at': datetime.now(timezone.utc).isoformat()
                 }
                 
-                # Save match
-                await db.job_matches.insert_one(job_match)
-                matches.append(job_match['id'])
+                # Save alignment
+                await db.job_alignments.insert_one(job_alignment)
+                matches.append(job_alignment['id'])
                 
                 # Record metric
-                MATCH_SCORE_DISTRIBUTION.observe(match_result['overall_score'])
+                MATCH_SCORE_DISTRIBUTION.observe(alignment_score)
                 
             except Exception as e:
-                logger.error(f"Failed to match job {job.get('job_id')}: {str(e)}")
+                logger.error(f"Failed to align job {job.get('job_id')}: {str(e)}")
                 continue
         
-        # Sort matches by score and get top 5
-        all_matches = await db.job_matches.find(
+        # Sort alignments by score and get top 5
+        all_alignments = await db.job_alignments.find(
             {"id": {"$in": matches}},
             {"_id": 0}
         ).sort("match_score", -1).to_list(100)
         
         top_matches = []
-        for match in all_matches[:5]:
+        for alignment in all_alignments[:5]:
+            assessment = alignment.get('alignment_assessment', {})
             top_matches.append({
-                'job_title': match['job_data'].get('job_title'),
-                'employer': match['job_data'].get('employer_name'),
-                'match_score': match['match_score'],
-                'match_id': match['id']
+                'job_title': alignment['job_data'].get('job_title'),
+                'employer': alignment['job_data'].get('employer_name'),
+                'alignment': assessment.get('assessment', 'Unknown'),
+                'confidence': assessment.get('confidence', 'moderate'),
+                'match_id': alignment['id']
             })
         
         # Update session
