@@ -727,8 +727,12 @@ class JobMatchRequest(BaseModel):
     job_city: Optional[str] = None
     job_country: Optional[str] = None
 
-@api_router.post("/jobs/match", response_model=JobMatch)
-async def match_job(resume_id: str, job_data: JobMatchRequest, current_user: User = Depends(verify_token)):
+@api_router.post("/jobs/align")
+async def align_job(resume_id: str, job_data: JobMatchRequest, current_user: User = Depends(verify_token)):
+    """
+    Analyze alignment between resume and job posting.
+    Provides transparent, explanatory analysis instead of arbitrary scores.
+    """
     resume_dict = await db.resumes.find_one({"id": resume_id, "user_id": current_user.id}, {"_id": 0})
     if not resume_dict:
         raise HTTPException(status_code=404, detail="Resume not found")
@@ -740,143 +744,127 @@ async def match_job(resume_id: str, job_data: JobMatchRequest, current_user: Use
         analysis = resume_dict['analysis_data']
         job_data_dict = job_data.model_dump()
         
-        # Use advanced matching algorithm
-        match_result = job_matcher.calculate_role_weighted_score(
+        # Check cache first
+        cached = await cache_service.get_cached_similarity(resume_id, job_data_dict.get('job_id', ''))
+        if cached:
+            return cached
+        
+        # Use alignment engine for transparent analysis
+        alignment_result = alignment_engine.analyze_alignment(
             resume_analysis=analysis,
             job_data=job_data_dict,
             resume_text=resume_dict['raw_text']
         )
         
-        # Extract all skills from resume (for backward compatibility)
-        resume_skills = set()
-        resume_skills.update([s.lower() for s in analysis.get('technical_skills', [])])
-        resume_skills.update([s.lower() for s in analysis.get('soft_skills', [])])
-        resume_skills.update([s.lower() for s in analysis.get('tools_and_frameworks', [])])
-        
-        # Extract job required skills
-        job_skills = set([s.lower() for s in job_data_dict.get('job_required_skills', [])])
-        
-        # Calculate matches and gaps
-        matched_skills = list(resume_skills.intersection(job_skills))
-        skill_gaps = list(job_skills - resume_skills)
-        
-        # Use the detailed ATS score from resume analysis if available
-        base_ats_score = 75
-        if analysis.get('ats_analysis'):
-            base_ats_score = analysis['ats_analysis']['overall_score']
-        
-        # Generate ATS tips using AI
-        chat = LlmChat(
-            api_key=EMERGENT_LLM_KEY,
-            session_id=f"job_match_{resume_id}_{job_data_dict.get('job_id', 'unknown')}",
-            system_message="You are an expert career advisor analyzing job matches."
-        ).with_model("openai", "gpt-5.2")
-        
-        prompt = f"""Generate 5 specific ATS optimization tips for this job application.
-
-Job Title: {job_data_dict.get('job_title')}
-Job Description: {job_data_dict.get('job_description')[:500]}
-Match Score: {match_result['overall_score']:.1f}%
-Missing Skills: {', '.join(match_result['critical_gaps'][:5])}
-
-Provide actionable ATS tips as a JSON array of strings."""
-        
-        user_message = UserMessage(text=prompt)
-        ats_response = await chat.send_message(user_message)
-        
-        try:
-            ats_tips = json.loads(ats_response)
-            if not isinstance(ats_tips, list):
-                ats_tips = [
-                    "Use exact keywords from the job description",
-                    "Match your job titles to the posting when possible",
-                    "Include relevant metrics and achievements",
-                    "Format dates consistently (MM/YYYY)",
-                    "Save resume as 'FirstName_LastName_Resume.pdf'"
-                ]
-        except:
-            ats_tips = [
-                "Use exact keywords from the job description",
-                "Match your job titles to the posting when possible",
-                "Include relevant metrics and achievements",
-                "Format dates consistently (MM/YYYY)",
-                "Save resume as 'FirstName_LastName_Resume.pdf'"
-            ]
-        
-        job_match = JobMatch(
+        # Create alignment record
+        job_alignment = JobAlignment(
             user_id=current_user.id,
             resume_id=resume_id,
             job_data=job_data_dict,
-            match_score=round(match_result['overall_score'], 1),
-            skill_gaps=skill_gaps,
-            matched_skills=matched_skills,
-            recommendations=match_result['recommendations'],
-            ats_score=base_ats_score,
-            ats_tips=ats_tips
+            skill_coverage=alignment_result['skill_coverage'],
+            experience_evaluation=alignment_result['experience_evaluation'],
+            role_fit_summary=alignment_result['role_fit_summary'],
+            alignment_assessment=alignment_result['alignment_assessment'],
+            actionable_insights=alignment_result['actionable_insights']
         )
         
-        match_dict = job_match.model_dump()
-        match_dict['created_at'] = match_dict['created_at'].isoformat()
-        match_dict['role_weighted_breakdown'] = match_result['breakdown']
-        match_dict['critical_gaps_detailed'] = match_result['critical_gaps']
+        alignment_dict = job_alignment.model_dump()
+        alignment_dict['created_at'] = alignment_dict['created_at'].isoformat()
         
-        await db.job_matches.insert_one(match_dict)
+        await db.job_alignments.insert_one(alignment_dict)
+        
+        # Record metrics and analytics
+        JOB_MATCHES.labels(status='success').inc()
+        await analytics_tracker.track_job_matched(
+            current_user.id,
+            resume_id,
+            job_data_dict.get('job_id', ''),
+            job_data_dict.get('job_title', '')
+        )
+        
+        # Cache the result
+        await cache_service.set_cached_similarity(resume_id, job_data_dict.get('job_id', ''), alignment_dict)
+        
+        return alignment_dict
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        JOB_MATCHES.labels(status='failed').inc()
+        logger.error(f"Job alignment failed: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "error": "Alignment analysis failed",
+                "message": f"Failed to analyze job alignment: {str(e)}",
+                "code": "ALIGNMENT_ERROR"
+            }
+        )
+
+# Legacy endpoint for backward compatibility - redirects to new alignment API
+@api_router.post("/jobs/match")
+async def match_job(resume_id: str, job_data: JobMatchRequest, current_user: User = Depends(verify_token)):
+    """Legacy endpoint - uses new alignment engine internally"""
+    resume_dict = await db.resumes.find_one({"id": resume_id, "user_id": current_user.id}, {"_id": 0})
+    if not resume_dict:
+        raise HTTPException(status_code=404, detail="Resume not found")
+    
+    if not resume_dict.get('analysis_data'):
+        raise HTTPException(status_code=400, detail="Resume not analyzed yet. Please analyze first.")
+    
+    try:
+        analysis = resume_dict['analysis_data']
+        job_data_dict = job_data.model_dump()
+        
+        # Use alignment engine
+        alignment_result = alignment_engine.analyze_alignment(
+            resume_analysis=analysis,
+            job_data=job_data_dict,
+            resume_text=resume_dict['raw_text']
+        )
+        
+        # Extract skill info for legacy response format
+        skill_coverage = alignment_result['skill_coverage']
+        matched_skills = [s['skill'] for s in skill_coverage.get('matched_skills', [])]
+        skill_gaps = [s['skill'] for s in skill_coverage.get('missing_critical', [])]
+        
+        # Convert to legacy format
+        legacy_response = {
+            'id': str(uuid.uuid4()),
+            'user_id': current_user.id,
+            'resume_id': resume_id,
+            'job_data': job_data_dict,
+            'match_score': skill_coverage['match_count'] / max(skill_coverage['match_count'] + skill_coverage['gap_count'], 1) * 100,
+            'skill_gaps': skill_gaps,
+            'matched_skills': matched_skills,
+            'recommendations': [i['insight'] for i in alignment_result['actionable_insights'][:5]],
+            'alignment_assessment': alignment_result['alignment_assessment'],
+            'skill_coverage': skill_coverage,
+            'experience_evaluation': alignment_result['experience_evaluation'],
+            'role_fit_summary': alignment_result['role_fit_summary'],
+            'created_at': datetime.now(timezone.utc).isoformat()
+        }
+        
+        # Store in database
+        await db.job_alignments.insert_one(legacy_response.copy())
         
         # Record metrics
         JOB_MATCHES.labels(status='success').inc()
-        MATCH_SCORE_DISTRIBUTION.observe(match_result['overall_score'])
+        await analytics_tracker.track_job_matched(
+            current_user.id,
+            resume_id,
+            job_data_dict.get('job_id', ''),
+            job_data_dict.get('job_title', '')
+        )
         
-        # Return with additional fields
-        response = job_match.model_dump()
-        response['role_weighted_breakdown'] = match_result['breakdown']
-        response['critical_gaps_detailed'] = match_result['critical_gaps']
-        
-        return response
+        return legacy_response
         
     except HTTPException:
         raise
     except Exception as e:
         JOB_MATCHES.labels(status='failed').inc()
         logger.error(f"Job matching failed: {str(e)}", exc_info=True)
-        
-        # Check for API credit/quota errors
-        error_message = str(e).lower()
-        
-        if "insufficient" in error_message or "quota" in error_message or "credit" in error_message:
-            raise HTTPException(
-                status_code=402,
-                detail={
-                    "error": "Insufficient credits",
-                    "message": "You have run out of API credits. The job matching used basic algorithms. Please top up your Emergent account for AI-powered matching.",
-                    "code": "INSUFFICIENT_CREDITS"
-                }
-            )
-        
-        # Fallback to basic matching without AI tips
-        logger.warning(f"Falling back to basic matching due to error: {str(e)}")
-        
-        job_match = JobMatch(
-            user_id=current_user.id,
-            resume_id=resume_id,
-            job_data=job_data_dict,
-            match_score=50.0,
-            skill_gaps=[],
-            matched_skills=[],
-            recommendations=["Error occurred during AI matching. Using basic matching algorithm."],
-            ats_score=base_ats_score if analysis.get('ats_analysis') else 75,
-            ats_tips=[
-                "Use exact keywords from the job description",
-                "Match your job titles to the posting when possible",
-                "Include relevant metrics and achievements"
-            ]
-        )
-        
-        match_dict = job_match.model_dump()
-        match_dict['created_at'] = match_dict['created_at'].isoformat()
-        
-        await db.job_matches.insert_one(match_dict)
-        
-        return job_match
+        raise HTTPException(status_code=500, detail=f"Job matching failed: {str(e)}")
 
 @api_router.get("/matches/{resume_id}")
 async def get_matches(resume_id: str, current_user: User = Depends(verify_token)):
