@@ -297,10 +297,10 @@ export const ResumeAnalysisPage = () => {
 
           {/* Sidebar */}
           <div className="space-y-6">
-            {/* ATS Score Card */}
-            {analysis.ats_analysis && (
+            {/* Resume Insights Card - Replaces ATS Score */}
+            {analysis.communication_insights && (
               <div className="animate-fade-in">
-                <ATSScoreCard atsAnalysis={analysis.ats_analysis} />
+                <ResumeInsightsCard communicationInsights={analysis.communication_insights} />
               </div>
             )}
 
