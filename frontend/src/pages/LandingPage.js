@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { Footer } from '../components/Footer';
-import { ArrowRight, FileSearch, Target, TrendingUp, Award, Sparkles, CheckCircle, Zap } from 'lucide-react';
+import { ArrowRight, FileSearch, Target, TrendingUp, Award, Sparkles, CheckCircle, Zap, Rocket } from 'lucide-react';
 
 export const LandingPage = () => {
+  const [hoveredCard, setHoveredCard] = useState(null);
+
   const features = [
     {
       icon: <FileSearch className="w-8 h-8" />,
@@ -45,19 +47,85 @@ export const LandingPage = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-950 via-gray-900 to-gray-950">
-      {/* Hero Section */}
+    <div className="min-h-screen bg-gradient-to-b from-gray-950 via-gray-900 to-gray-950" style={{ perspective: '1000px' }}>
+      {/* Hero Section with 3D */}
       <section className="relative py-20 lg:py-32 px-4 sm:px-6 lg:px-8 overflow-hidden">
-        {/* Animated background elements */}
+        {/* Animated 3D background elements */}
         <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl animate-float"></div>
-          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-float" style={{ animationDelay: '1s' }}></div>
+          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl animate-float animate-rotate3d"></div>
+          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-float animate-spin3d" style={{ animationDelay: '1s' }}></div>
+          <div className="absolute top-1/2 left-1/2 w-64 h-64 bg-fuchsia-500/10 rounded-full blur-3xl animate-pulse-slow"></div>
         </div>
 
         <div className="max-w-7xl mx-auto relative z-10">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div className="space-y-8 animate-fade-in">
-              <div className="inline-flex items-center space-x-2 bg-gradient-to-r from-indigo-500/10 to-purple-500/10 border border-indigo-500/20 px-4 py-2 rounded-full">
+            <div className="space-y-8 animate-slide-in-left">
+              <div className="inline-flex items-center space-x-2 glass-effect px-4 py-2 rounded-full hover-3d">
+                <Zap className="w-4 h-4 text-indigo-400 animate-pulse" />
+                <span className="text-sm font-medium text-indigo-400">AI-Powered Resume Analysis</span>
+                <Rocket className="w-4 h-4 text-purple-400 animate-bounce3d" />
+              </div>
+              
+              <h1 className="text-4xl sm:text-5xl lg:text-7xl font-heading font-bold tracking-tight text-white hover-3d">
+                Land Your Dream Job with{' '}
+                <span className="gradient-text animate-glow">AI Resume Screening</span>
+              </h1>
+              
+              <p className="text-xl text-gray-300 leading-relaxed">
+                Get instant AI-powered resume analysis, discover perfect job matches, identify skill gaps, and receive personalized recommendations to boost your career.
+              </p>
+              
+              <div className="flex flex-wrap gap-4">
+                <Link to="/auth" data-testid="hero-get-started-btn">
+                  <Button 
+                    size="lg" 
+                    className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white shadow-2xl shadow-indigo-500/50 hover:shadow-indigo-500/70 transition-all duration-500 hover:scale-110 hover:-translate-y-1 text-lg px-8 py-6"
+                  >
+                    Get Started Free
+                    <ArrowRight className="ml-2 w-5 h-5 animate-bounce3d" />
+                  </Button>
+                </Link>
+                <Button 
+                  size="lg" 
+                  className="glass-effect text-gray-300 hover:text-white hover:scale-105 transition-all duration-300 text-lg px-8 py-6"
+                  data-testid="hero-learn-more-btn"
+                >
+                  Learn More
+                </Button>
+              </div>
+
+              {/* 3D Stats */}
+              <div className="grid grid-cols-3 gap-6 pt-8">
+                {[
+                  { value: '10K+', label: 'Active Users' },
+                  { value: '95%', label: 'Match Rate' },
+                  { value: '500K+', label: 'Resumes Analyzed' }
+                ].map((stat, idx) => (
+                  <div key={idx} className="text-center glass-card p-4 rounded-xl hover-3d cursor-pointer">
+                    <div className="text-4xl font-bold gradient-text animate-pulse-slow">{stat.value}</div>
+                    <div className="text-sm text-gray-400 mt-1">{stat.label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="relative lg:pl-8 animate-slide-in-right">
+              <div className="relative group">
+                <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500/30 to-purple-500/30 blur-3xl rounded-full animate-pulse-slow"></div>
+                <img 
+                  src="https://images.pexels.com/photos/3184649/pexels-photo-3184649.jpeg" 
+                  alt="Professional resume analysis" 
+                  className="relative rounded-2xl shadow-2xl w-full h-auto object-cover border-2 border-indigo-500/30 animate-float hover:scale-105 transition-transform duration-500"
+                  style={{ transform: 'rotateY(5deg) rotateX(-2deg)', transformStyle: 'preserve-3d' }}
+                />
+                {/* 3D Floating elements */}
+                <div className="absolute -top-4 -right-4 w-20 h-20 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full animate-bounce3d shadow-2xl"></div>
+                <div className="absolute -bottom-4 -left-4 w-16 h-16 bg-gradient-to-br from-purple-500 to-fuchsia-600 rounded-full animate-float shadow-2xl"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
                 <Zap className="w-4 h-4 text-indigo-400" />
                 <span className="text-sm font-medium text-indigo-400">AI-Powered Resume Analysis</span>
               </div>
