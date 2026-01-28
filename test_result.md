@@ -132,6 +132,54 @@ backend:
         agent: "testing"
         comment: "✅ PASSED - Advanced PDF extraction working correctly. Hybrid approach with pypdf + pdfminer fallback, quality scoring, and metadata extraction all functional. Extraction metadata properly returned with quality scores."
 
+  - task: "Job Alignment Engine"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/services/alignment_engine.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented Job Alignment Engine replacing ATS scoring. Provides skill coverage analysis (matched/partial/missing), experience signal evaluation, role fit summaries, and actionable insights. All outputs are transparent and defensible."
+
+  - task: "Resume Communication Insights"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/services/resume_insights.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented Resume Insights Engine to analyze what a resume communicates vs fails to communicate, generate recruiter impressions, and provide communication effectiveness assessment."
+
+  - task: "Analytics Tracker Service"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/services/analytics_tracker.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented analytics tracking for resume_uploaded, job_matched, resume_compared, version_created events. Includes user stats and retention analytics."
+
+  - task: "Caching Service"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/services/cache_service.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented caching service for parsed resume content, job analysis, and similarity results. Uses in-memory cache with optional Redis backend."
+
   - task: "Structured Logging Middleware"
     implemented: true
     working: true
