@@ -213,20 +213,24 @@ export const LandingPage = () => {
       </section>
 
       {/* CTA Section with 3D */}
-      <section className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-black">
+      <section className={`py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden transition-colors duration-300 ${isDark ? 'bg-black' : 'bg-gradient-to-br from-indigo-50 to-purple-50'}`}>
         <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-fuchsia-500/10 animate-pulse-slow"></div>
         
         {/* 3D Floating elements */}
-        <div className="absolute top-10 left-10 w-32 h-32 bg-indigo-500/20 rounded-full blur-2xl animate-float"></div>
-        <div className="absolute bottom-10 right-10 w-40 h-40 bg-purple-500/20 rounded-full blur-2xl animate-bounce3d"></div>
+        <div className={`absolute top-10 left-10 w-32 h-32 rounded-full blur-2xl animate-float ${isDark ? 'bg-indigo-500/20' : 'bg-indigo-400/30'}`}></div>
+        <div className={`absolute bottom-10 right-10 w-40 h-40 rounded-full blur-2xl animate-bounce3d ${isDark ? 'bg-purple-500/20' : 'bg-purple-400/30'}`}></div>
         
         <div className="max-w-5xl mx-auto text-center relative z-10">
-          <div className="backdrop-blur-xl bg-black/60 border border-gray-800/50 p-12 rounded-3xl space-y-8 hover-3d shadow-2xl shadow-indigo-500/20">
-            <h2 className="text-4xl md:text-5xl font-heading font-bold text-white animate-slide-in-left">
+          <div className={`backdrop-blur-xl border p-12 rounded-3xl space-y-8 hover-3d shadow-2xl ${
+            isDark 
+              ? 'bg-black/60 border-gray-800/50 shadow-indigo-500/20' 
+              : 'bg-white/80 border-gray-200 shadow-indigo-500/10'
+          }`}>
+            <h2 className={`text-4xl md:text-5xl font-heading font-bold animate-slide-in-left ${isDark ? 'text-white' : 'text-gray-900'}`}>
               Ready to Transform Your{' '}
               <span className="gradient-text animate-glow">Job Search?</span>
             </h2>
-            <p className="text-xl text-gray-300 max-w-2xl mx-auto animate-slide-in-right">
+            <p className={`text-xl max-w-2xl mx-auto animate-slide-in-right ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
               Join thousands of professionals who have successfully landed their dream jobs with AI-powered insights.
             </p>
             <Link to="/auth" data-testid="cta-get-started-btn">
@@ -242,11 +246,11 @@ export const LandingPage = () => {
             
             {/* Trust indicators */}
             <div className="flex justify-center items-center gap-8 pt-6">
-              <div className="flex items-center gap-2 text-gray-400">
+              <div className={`flex items-center gap-2 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
                 <CheckCircle className="w-5 h-5 text-green-500" />
                 <span>No credit card required</span>
               </div>
-              <div className="flex items-center gap-2 text-gray-400">
+              <div className={`flex items-center gap-2 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
                 <CheckCircle className="w-5 h-5 text-green-500" />
                 <span>Cancel anytime</span>
               </div>
