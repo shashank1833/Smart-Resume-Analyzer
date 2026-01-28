@@ -126,69 +126,6 @@ export const LandingPage = () => {
           </div>
         </div>
       </section>
-                <Zap className="w-4 h-4 text-indigo-400" />
-                <span className="text-sm font-medium text-indigo-400">AI-Powered Resume Analysis</span>
-              </div>
-              
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-heading font-bold tracking-tight text-white">
-                Land Your Dream Job with{' '}
-                <span className="gradient-text">AI Resume Screening</span>
-              </h1>
-              
-              <p className="text-lg text-gray-400 leading-relaxed">
-                Get instant AI-powered resume analysis, discover perfect job matches, identify skill gaps, and receive personalized recommendations to boost your career.
-              </p>
-              
-              <div className="flex flex-wrap gap-4">
-                <Link to="/auth" data-testid="hero-get-started-btn">
-                  <Button 
-                    size="lg" 
-                    className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white shadow-lg shadow-indigo-500/50 hover:shadow-indigo-500/70 transition-all duration-300 animate-glow"
-                  >
-                    Get Started Free
-                    <ArrowRight className="ml-2 w-4 h-4" />
-                  </Button>
-                </Link>
-                <Button 
-                  size="lg" 
-                  variant="outline" 
-                  className="border-gray-700 text-gray-300 hover:bg-gray-800 hover:text-white hover:border-orange-500 transition-all duration-300"
-                  data-testid="hero-learn-more-btn"
-                >
-                  Learn More
-                </Button>
-              </div>
-
-              {/* Stats */}
-              <div className="grid grid-cols-3 gap-6 pt-8">
-                <div className="text-center">
-                  <div className="text-3xl font-bold gradient-text">10K+</div>
-                  <div className="text-sm text-gray-400 mt-1">Active Users</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-3xl font-bold gradient-text">95%</div>
-                  <div className="text-sm text-gray-400 mt-1">Match Rate</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-3xl font-bold gradient-text">500K+</div>
-                  <div className="text-sm text-gray-400 mt-1">Resumes Analyzed</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="relative lg:pl-8">
-              <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500/20 to-purple-500/20 blur-3xl rounded-full"></div>
-                <img 
-                  src="https://images.pexels.com/photos/3184649/pexels-photo-3184649.jpeg" 
-                  alt="Professional resume analysis" 
-                  className="relative rounded-2xl shadow-2xl w-full h-auto object-cover border border-gray-800 animate-float"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* Features Section with 3D Cards */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-gray-900 to-gray-950" style={{ perspective: '2000px' }}>
