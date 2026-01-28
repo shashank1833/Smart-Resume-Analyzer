@@ -168,7 +168,7 @@ export const LandingPage = () => {
 
       {/* CTA Section */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-orange-500/10 via-red-500/10 to-orange-500/10"></div>
+        <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-indigo-500/10"></div>
         <div className="max-w-4xl mx-auto text-center relative z-10">
           <div className="space-y-6">
             <h2 className="text-3xl md:text-4xl font-heading font-bold text-white">
@@ -181,7 +181,7 @@ export const LandingPage = () => {
             <Link to="/auth" data-testid="cta-get-started-btn">
               <Button 
                 size="lg" 
-                className="bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white shadow-xl shadow-orange-500/50 hover:shadow-orange-500/70 transition-all duration-300"
+                className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white shadow-xl shadow-indigo-500/50 hover:shadow-indigo-500/70 transition-all duration-300"
               >
                 Start Your Free Analysis
                 <ArrowRight className="ml-2 w-4 h-4" />
