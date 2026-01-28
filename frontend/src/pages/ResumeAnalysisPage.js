@@ -323,16 +323,16 @@ export const ResumeAnalysisPage = () => {
                     {analysis.certifications.map((cert, idx) => (
                       <div 
                         key={idx} 
-                        className="flex items-start space-x-3 p-3 bg-orange-50 rounded-lg hover:bg-orange-100 transition-colors"
+                        className="flex items-start space-x-3 p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg hover:bg-amber-500/20 hover:border-amber-400 transition-all duration-300 group"
                         data-testid={`certification-${idx}`}
                       >
-                        <div className="w-2 h-2 bg-orange-500 rounded-full mt-2 flex-shrink-0"></div>
-                        <p className="text-sm font-medium">{cert}</p>
+                        <div className="w-2 h-2 bg-amber-500 rounded-full mt-2 flex-shrink-0 group-hover:scale-125 transition-transform"></div>
+                        <p className="text-sm font-medium text-white group-hover:text-amber-200">{cert}</p>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-gray-400 text-center py-6">No certifications found</p>
+                  <p className="text-sm text-gray-600 text-center py-6">No certifications found</p>
                 )}
               </CardContent>
             </Card>
