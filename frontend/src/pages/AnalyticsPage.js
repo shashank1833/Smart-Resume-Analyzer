@@ -59,15 +59,14 @@ export const AnalyticsPage = () => {
   };
 
   // Calculate analytics metrics
-  const getATSTimeline = () => {
-    const analyzed = resumes.filter(r => r.analysis_data?.ats_analysis);
+  const getSkillsOverview = () => {
+    const analyzed = resumes.filter(r => r.analysis_data);
     return analyzed.map(r => ({
       name: r.filename.slice(0, 15) + '...',
-      score: r.analysis_data.ats_analysis.overall_score,
-      format: r.analysis_data.ats_analysis.format_score,
-      keywords: r.analysis_data.ats_analysis.keyword_score,
-      structure: r.analysis_data.ats_analysis.structure_score,
-      completeness: r.analysis_data.ats_analysis.completeness_score,
+      technical: r.analysis_data.technical_skills?.length || 0,
+      soft: r.analysis_data.soft_skills?.length || 0,
+      tools: r.analysis_data.tools_and_frameworks?.length || 0,
+      experience: r.analysis_data.years_of_experience || 0,
       date: new Date(r.upload_date).toLocaleDateString()
     }));
   };
@@ -92,49 +91,52 @@ export const AnalyticsPage = () => {
       .map(([name, count]) => ({ name, count }));
   };
 
-  const getMatchScoreDistribution = () => {
+  const getAlignmentDistribution = () => {
     const distribution = {
-      'Excellent (90-100)': 0,
-      'Great (80-89)': 0,
-      'Good (70-79)': 0,
-      'Fair (60-69)': 0,
-      'Poor (0-59)': 0
+      'Strong Alignment': 0,
+      'Moderate Alignment': 0,
+      'Limited Alignment': 0,
+      'Not Evaluated': 0
     };
 
     matches.forEach(match => {
-      const score = match.match_score;
-      if (score >= 90) distribution['Excellent (90-100)']++;
-      else if (score >= 80) distribution['Great (80-89)']++;
-      else if (score >= 70) distribution['Good (70-79)']++;
-      else if (score >= 60) distribution['Fair (60-69)']++;
-      else distribution['Poor (0-59)']++;
+      const assessment = match.alignment_assessment?.assessment;
+      if (assessment?.includes('Strong')) distribution['Strong Alignment']++;
+      else if (assessment?.includes('Moderate')) distribution['Moderate Alignment']++;
+      else if (assessment?.includes('Limited')) distribution['Limited Alignment']++;
+      else distribution['Not Evaluated']++;
     });
 
     return Object.entries(distribution).map(([name, value]) => ({ name, value }));
   };
 
-  const getStrengthsWeaknesses = () => {
-    if (resumes.length === 0) return { strengths: [], weaknesses: [] };
+  const getCommunicationStrengths = () => {
+    if (resumes.length === 0) return [];
 
     const latestResume = resumes
-      .filter(r => r.analysis_data?.ats_analysis)
+      .filter(r => r.analysis_data?.communication_insights)
       .sort((a, b) => new Date(b.upload_date) - new Date(a.upload_date))[0];
 
-    if (!latestResume) return { strengths: [], weaknesses: [] };
+    if (!latestResume || !latestResume.analysis_data?.communication_insights) {
+      return [
+        { category: 'Technical Skills', value: 0, fullMark: 100 },
+        { category: 'Experience', value: 0, fullMark: 100 },
+        { category: 'Education', value: 0, fullMark: 100 },
+        { category: 'Certifications', value: 0, fullMark: 100 }
+      ];
+    }
 
-    const ats = latestResume.analysis_data.ats_analysis;
-    const scores = {
-      'Format': ats.format_score,
-      'Keywords': ats.keyword_score,
-      'Structure': ats.structure_score,
-      'Completeness': ats.completeness_score
-    };
-
-    return Object.entries(scores).map(([category, score]) => ({
-      category,
-      score,
-      fullMark: 25
-    }));
+    const insights = latestResume.analysis_data.communication_insights;
+    const clearCount = insights.clearly_communicates?.length || 0;
+    const unclearCount = insights.unclear_or_missing?.length || 0;
+    
+    return [
+      { category: 'Clear Communication', value: clearCount * 20, fullMark: 100 },
+      { category: 'Areas to Improve', value: Math.max(0, 100 - unclearCount * 15), fullMark: 100 },
+      { category: 'Strengths', value: (insights.communication_strengths?.length || 0) * 20, fullMark: 100 },
+      { category: 'Overall', value: insights.overall_assessment?.effectiveness === 'Highly Effective' ? 90 : 
+                            insights.overall_assessment?.effectiveness === 'Moderately Effective' ? 60 : 30, fullMark: 100 }
+    ];
   };
 
   const getAverageMatchScore = () => {
