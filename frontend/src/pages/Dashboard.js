@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { Upload, FileText, TrendingUp, Target, Loader2, AlertTriangle, Trash2, BarChart3, GitBranch, Zap, GitCompare, CheckCircle2 } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
+import { Upload, FileText, TrendingUp, Target, Loader2, AlertTriangle, Trash2, BarChart3, GitBranch, Zap, GitCompare, CheckCircle2, Sparkles, Rocket, Star, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   AlertDialog,
@@ -27,6 +28,9 @@ export const Dashboard = () => {
   const [pendingFile, setPendingFile] = useState(null);
   const [selectedResumes, setSelectedResumes] = useState([]);
   const [comparisonMode, setComparisonMode] = useState(false);
+  const [hoveredCard, setHoveredCard] = useState(null);
+  const [hoveredAction, setHoveredAction] = useState(null);
+  const { isDark } = useTheme();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -65,7 +69,6 @@ export const Dashboard = () => {
       await handleAnalyze(response.data.id);
     } catch (error) {
       if (error.response?.status === 409) {
-        // Duplicate file detected
         const detail = error.response.data.detail;
         setPendingFile(file);
         setDuplicateDialog({
@@ -77,7 +80,7 @@ export const Dashboard = () => {
       }
     } finally {
       setUploading(false);
-      e.target.value = ''; // Reset file input
+      e.target.value = '';
     }
   };
 
@@ -169,156 +172,328 @@ export const Dashboard = () => {
     setSelectedResumes([]);
   };
 
+  const statsData = [
+    { 
+      label: 'Total Resumes', 
+      value: resumes.length, 
+      icon: FileText, 
+      color: 'indigo',
+      gradient: 'from-indigo-500 to-blue-600'
+    },
+    { 
+      label: 'Analyzed', 
+      value: resumes.filter(r => r.analysis_data).length, 
+      icon: TrendingUp, 
+      color: 'purple',
+      gradient: 'from-purple-500 to-violet-600'
+    },
+    { 
+      label: 'Job Matches', 
+      value: 0, 
+      icon: Target, 
+      color: 'fuchsia',
+      gradient: 'from-fuchsia-500 to-pink-600'
+    }
+  ];
+
+  const quickActions = [
+    { 
+      title: 'Portfolio Analytics', 
+      desc: 'Visualize your resume performance with charts and insights',
+      icon: BarChart3, 
+      color: 'indigo',
+      gradient: 'from-indigo-500 to-blue-600',
+      onClick: () => navigate('/analytics')
+    },
+    { 
+      title: 'Version Control', 
+      desc: 'Track changes and compare different resume versions',
+      icon: GitBranch, 
+      color: 'purple',
+      gradient: 'from-purple-500 to-violet-600',
+      onClick: () => resumes.length > 0 && navigate(`/versions/${resumes[0].id}`)
+    },
+    { 
+      title: 'Bulk Job Matching', 
+      desc: 'Match your resume against multiple jobs at once',
+      icon: Zap, 
+      color: 'fuchsia',
+      gradient: 'from-fuchsia-500 to-pink-600',
+      onClick: () => navigate('/bulk-match')
+    },
+    { 
+      title: 'Compare Resumes', 
+      desc: comparisonMode ? 'Exit comparison mode' : 'Select and compare multiple resumes',
+      icon: GitCompare, 
+      color: 'green',
+      gradient: 'from-green-500 to-emerald-600',
+      onClick: toggleComparisonMode
+    }
+  ];
+
   return (
-    <div className="min-h-screen bg-black py-12 px-4 sm:px-6 lg:px-8" data-testid="dashboard">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-4xl font-heading font-bold text-white mb-2">Dashboard</h1>
-          <p className="text-gray-500">Upload your resume and get AI-powered insights</p>
+    <div 
+      className={`min-h-screen py-12 px-4 sm:px-6 lg:px-8 transition-colors duration-500 ${
+        isDark ? 'bg-black' : 'bg-gradient-to-br from-indigo-50 via-white to-purple-50'
+      }`} 
+      style={{ perspective: '2000px' }}
+      data-testid="dashboard"
+    >
+      {/* Animated Background Elements */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className={`absolute top-20 left-10 w-72 h-72 rounded-full blur-3xl animate-float ${
+          isDark ? 'bg-indigo-500/10' : 'bg-indigo-400/20'
+        }`}></div>
+        <div className={`absolute top-40 right-20 w-96 h-96 rounded-full blur-3xl animate-pulse-slow ${
+          isDark ? 'bg-purple-500/10' : 'bg-purple-400/20'
+        }`} style={{ animationDelay: '1s' }}></div>
+        <div className={`absolute bottom-20 left-1/3 w-64 h-64 rounded-full blur-3xl animate-bounce3d ${
+          isDark ? 'bg-fuchsia-500/5' : 'bg-fuchsia-400/15'
+        }`} style={{ animationDelay: '2s' }}></div>
+      </div>
+
+      <div className="max-w-7xl mx-auto relative z-10">
+        {/* Header with 3D effect */}
+        <div className="mb-12 text-center animate-slide-in-left">
+          <div className={`inline-flex items-center space-x-2 px-4 py-2 rounded-full mb-6 ${
+            isDark ? 'glass-effect' : 'bg-white/80 shadow-lg border border-gray-200'
+          }`}>
+            <Sparkles className="w-4 h-4 text-indigo-500 animate-pulse" />
+            <span className={`text-sm font-medium ${isDark ? 'text-indigo-400' : 'text-indigo-600'}`}>
+              AI-Powered Resume Management
+            </span>
+            <Rocket className="w-4 h-4 text-purple-500 animate-bounce" />
+          </div>
+          
+          <h1 className={`text-5xl md:text-6xl font-heading font-bold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            Your <span className="gradient-text animate-glow">Dashboard</span>
+          </h1>
+          <p className={`text-xl ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+            Upload, analyze, and optimize your resumes with AI
+          </p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-6 mb-8">
-          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-indigo-500/50 hover:shadow-2xl hover:shadow-indigo-500/20 transition-all" data-testid="stat-resumes">
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-500">Total Resumes</p>
-                  <p className="text-3xl font-bold gradient-text">{resumes.length}</p>
+        {/* Stats Cards with 3D Transform */}
+        <div className="grid md:grid-cols-3 gap-6 mb-12">
+          {statsData.map((stat, index) => (
+            <div
+              key={index}
+              className="group relative"
+              style={{ perspective: '1000px' }}
+              onMouseEnter={() => setHoveredCard(`stat-${index}`)}
+              onMouseLeave={() => setHoveredCard(null)}
+              data-testid={`stat-${stat.label.toLowerCase().replace(' ', '-')}`}
+            >
+              <div
+                className={`relative p-6 rounded-2xl backdrop-blur-xl border transition-all duration-500 overflow-hidden cursor-pointer ${
+                  isDark 
+                    ? 'bg-black/60 border-gray-800 hover:border-' + stat.color + '-500/50' 
+                    : 'bg-white/80 border-gray-200 hover:border-' + stat.color + '-400 shadow-lg hover:shadow-xl'
+                }`}
+                style={{
+                  transform: hoveredCard === `stat-${index}` 
+                    ? 'translateZ(30px) rotateX(5deg) rotateY(-5deg) scale(1.02)' 
+                    : 'translateZ(0)',
+                  transformStyle: 'preserve-3d',
+                  boxShadow: hoveredCard === `stat-${index}` 
+                    ? `0 25px 50px -12px rgba(${stat.color === 'indigo' ? '99, 102, 241' : stat.color === 'purple' ? '168, 85, 247' : '217, 70, 239'}, 0.4)` 
+                    : 'none'
+                }}
+              >
+                {/* Animated gradient overlay */}
+                <div className={`absolute inset-0 bg-gradient-to-br ${stat.gradient} opacity-0 group-hover:opacity-10 transition-opacity duration-500`}></div>
+                
+                {/* Floating particles */}
+                <div className="absolute inset-0 overflow-hidden opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                  <div className={`absolute top-2 right-2 w-2 h-2 bg-${stat.color}-500 rounded-full animate-ping`}></div>
+                  <div className={`absolute bottom-4 left-4 w-1.5 h-1.5 bg-${stat.color}-400 rounded-full animate-bounce`}></div>
                 </div>
-                <FileText className="w-10 h-10 text-indigo-500" />
-              </div>
-            </CardContent>
-          </Card>
 
-          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-purple-500/50 hover:shadow-2xl hover:shadow-purple-500/20 transition-all" data-testid="stat-analyzed">
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-500">Analyzed</p>
-                  <p className="text-3xl font-bold gradient-text">
-                    {resumes.filter(r => r.analysis_data).length}
-                  </p>
+                <div className="relative z-10 flex items-center justify-between">
+                  <div>
+                    <p className={`text-sm font-medium mb-2 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                      {stat.label}
+                    </p>
+                    <p className="text-5xl font-bold gradient-text animate-pulse-slow">{stat.value}</p>
+                  </div>
+                  <div 
+                    className={`w-16 h-16 bg-gradient-to-br ${stat.gradient} rounded-2xl flex items-center justify-center shadow-lg group-hover:shadow-${stat.color}-500/50 transition-all duration-500`}
+                    style={{
+                      transform: hoveredCard === `stat-${index}` ? 'translateZ(20px) rotate(12deg) scale(1.1)' : 'translateZ(0)',
+                    }}
+                  >
+                    <stat.icon className="w-8 h-8 text-white" />
+                  </div>
                 </div>
-                <TrendingUp className="w-10 h-10 text-purple-500" />
-              </div>
-            </CardContent>
-          </Card>
 
-          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-fuchsia-500/50 hover:shadow-2xl hover:shadow-fuchsia-500/20 transition-all" data-testid="stat-jobs">
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-500">Job Matches</p>
-                  <p className="text-3xl font-bold gradient-text">0</p>
-                </div>
-                <Target className="w-10 h-10 text-fuchsia-500" />
+                {/* 3D bottom glow */}
+                <div className={`absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r ${stat.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500`}></div>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          ))}
         </div>
 
-        {/* Quick Actions - New Features */}
-        <div className="grid md:grid-cols-4 gap-6 mb-8">
-          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-indigo-500/50 hover:shadow-2xl hover:shadow-indigo-500/20 transition-all cursor-pointer group" onClick={() => navigate('/analytics')}>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg text-white group-hover:gradient-text transition-colors">
-                <BarChart3 className="w-5 h-5 text-indigo-500" />
-                Portfolio Analytics
-              </CardTitle>
-              <CardDescription className="text-gray-600">
-                Visualize your resume performance with charts and insights
-              </CardDescription>
-            </CardHeader>
-          </Card>
+        {/* Quick Actions Grid with 3D Cards */}
+        <div className="grid md:grid-cols-4 gap-6 mb-12">
+          {quickActions.map((action, index) => (
+            <div
+              key={index}
+              className="group relative"
+              style={{ perspective: '1000px' }}
+              onMouseEnter={() => setHoveredAction(index)}
+              onMouseLeave={() => setHoveredAction(null)}
+            >
+              <div
+                onClick={action.onClick}
+                className={`relative p-6 rounded-2xl backdrop-blur-xl border transition-all duration-500 overflow-hidden cursor-pointer h-full ${
+                  isDark 
+                    ? 'bg-black/60 border-gray-800 hover:border-' + action.color + '-500/50' 
+                    : 'bg-white/80 border-gray-200 hover:border-' + action.color + '-400 shadow-lg hover:shadow-xl'
+                }`}
+                style={{
+                  transform: hoveredAction === index 
+                    ? 'translateZ(40px) rotateX(8deg) rotateY(8deg) scale(1.05)' 
+                    : 'translateZ(0)',
+                  transformStyle: 'preserve-3d',
+                  boxShadow: hoveredAction === index 
+                    ? `0 30px 60px -15px rgba(${action.color === 'indigo' ? '99, 102, 241' : action.color === 'purple' ? '168, 85, 247' : action.color === 'fuchsia' ? '217, 70, 239' : '34, 197, 94'}, 0.5)` 
+                    : 'none'
+                }}
+              >
+                {/* Animated gradient background */}
+                <div className={`absolute inset-0 bg-gradient-to-br ${action.gradient} opacity-0 group-hover:opacity-10 transition-opacity duration-500`}></div>
+                
+                {/* Icon with 3D transform */}
+                <div 
+                  className={`w-14 h-14 bg-gradient-to-br ${action.gradient} rounded-xl flex items-center justify-center mb-4 shadow-lg`}
+                  style={{
+                    transform: hoveredAction === index ? 'translateZ(30px) rotate(-8deg) scale(1.15)' : 'translateZ(0)',
+                    transition: 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)'
+                  }}
+                >
+                  <action.icon className="w-7 h-7 text-white" />
+                </div>
 
-          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-purple-500/50 hover:shadow-2xl hover:shadow-purple-500/20 transition-all cursor-pointer group" onClick={() => resumes.length > 0 && navigate(`/versions/${resumes[0].id}`)}>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg text-white group-hover:gradient-text transition-colors">
-                <GitBranch className="w-5 h-5 text-purple-500" />
-                Version Control
-              </CardTitle>
-              <CardDescription className="text-gray-600">
-                Track changes and compare different resume versions
-              </CardDescription>
-            </CardHeader>
-          </Card>
+                <h3 className={`text-lg font-bold mb-2 group-hover:gradient-text transition-all duration-300 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                  {action.title}
+                </h3>
+                <p className={`text-sm ${isDark ? 'text-gray-500' : 'text-gray-600'}`}>
+                  {action.desc}
+                </p>
 
-          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-fuchsia-500/50 hover:shadow-2xl hover:shadow-fuchsia-500/20 transition-all cursor-pointer group" onClick={() => navigate('/bulk-match')}>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg text-white group-hover:gradient-text transition-colors">
-                <Zap className="w-5 h-5 text-fuchsia-500" />
-                Bulk Job Matching
-              </CardTitle>
-              <CardDescription className="text-gray-600">
-                Match your resume against multiple jobs at once
-              </CardDescription>
-            </CardHeader>
-          </Card>
+                {/* Arrow indicator */}
+                <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-x-2 group-hover:translate-x-0">
+                  <ArrowRight className={`w-5 h-5 ${isDark ? 'text-gray-400' : 'text-gray-500'}`} />
+                </div>
 
-          <Card 
-            className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-green-500/50 hover:shadow-2xl hover:shadow-green-500/20 transition-all cursor-pointer group" 
-            onClick={toggleComparisonMode}
-          >
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg text-white group-hover:gradient-text transition-colors">
-                <GitCompare className="w-5 h-5 text-green-500" />
-                Compare Resumes
-              </CardTitle>
-              <CardDescription className="text-gray-600">
-                {comparisonMode ? 'Exit comparison mode' : 'Select and compare multiple resumes'}
-              </CardDescription>
-            </CardHeader>
-          </Card>
+                {/* Glowing border effect */}
+                <div className={`absolute inset-0 rounded-2xl border-2 border-transparent group-hover:border-${action.color}-500/30 transition-all duration-500`}></div>
+              </div>
+            </div>
+          ))}
         </div>
 
         {/* Comparison Mode Banner */}
         {comparisonMode && (
-          <Card className="mb-8 backdrop-blur-xl bg-gradient-to-r from-green-500/10 to-emerald-500/10 border-green-500/30">
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <GitCompare className="w-8 h-8 text-green-500" />
-                  <div>
-                    <h3 className="text-lg font-semibold text-white">Comparison Mode Active</h3>
-                    <p className="text-sm text-gray-400">
-                      {selectedResumes.length === 0 && 'Select 2-3 resumes to compare'}
-                      {selectedResumes.length === 1 && 'Select 1-2 more resumes'}
-                      {selectedResumes.length >= 2 && `${selectedResumes.length} resumes selected - Ready to compare!`}
-                    </p>
-                  </div>
+          <div 
+            className={`mb-8 p-6 rounded-2xl backdrop-blur-xl border animate-slide-in-left ${
+              isDark 
+                ? 'bg-gradient-to-r from-green-500/10 to-emerald-500/10 border-green-500/30' 
+                : 'bg-gradient-to-r from-green-50 to-emerald-50 border-green-300'
+            }`}
+            style={{ 
+              boxShadow: isDark ? '0 0 40px rgba(34, 197, 94, 0.2)' : '0 10px 40px rgba(34, 197, 94, 0.15)'
+            }}
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center animate-pulse">
+                  <GitCompare className="w-7 h-7 text-white" />
                 </div>
-                <div className="flex items-center gap-2">
-                  <Button
-                    onClick={handleCompareResumes}
-                    disabled={selectedResumes.length < 2}
-                    className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700"
-                  >
-                    <GitCompare className="w-4 h-4 mr-2" />
-                    Compare {selectedResumes.length > 0 && `(${selectedResumes.length})`}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={toggleComparisonMode}
-                    className="border-gray-700 text-gray-300"
-                  >
-                    Cancel
-                  </Button>
+                <div>
+                  <h3 className={`text-xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                    Comparison Mode Active
+                  </h3>
+                  <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                    {selectedResumes.length === 0 && 'Select 2-3 resumes to compare'}
+                    {selectedResumes.length === 1 && 'Select 1-2 more resumes'}
+                    {selectedResumes.length >= 2 && `${selectedResumes.length} resumes selected - Ready to compare!`}
+                  </p>
                 </div>
               </div>
-            </CardContent>
-          </Card>
+              <div className="flex items-center gap-3">
+                <Button
+                  onClick={handleCompareResumes}
+                  disabled={selectedResumes.length < 2}
+                  className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 shadow-lg shadow-green-500/30"
+                >
+                  <GitCompare className="w-4 h-4 mr-2" />
+                  Compare {selectedResumes.length > 0 && `(${selectedResumes.length})`}
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={toggleComparisonMode}
+                  className={isDark ? 'border-gray-700 text-gray-300 hover:bg-gray-800' : 'border-gray-300 hover:bg-gray-100'}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          </div>
         )}
 
-        <Card className="mb-8 backdrop-blur-xl bg-black/60 border-gray-900">
-          <CardHeader>
-            <CardTitle className="font-heading text-white">Upload Resume</CardTitle>
-            <CardDescription className="text-gray-500">Upload your resume in PDF format for AI analysis</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="border-2 border-dashed border-gray-800 hover:border-indigo-500/50 rounded-xl p-12 text-center transition-colors" data-testid="upload-area">
-              <Upload className="w-12 h-12 text-gray-600 mx-auto mb-4" />
-              <p className="text-lg font-medium text-white mb-2">Drop your PDF resume here</p>
-              <p className="text-sm text-gray-500 mb-4">or click to browse</p>
+        {/* Upload Section with 3D effect */}
+        <div 
+          className="mb-8 group"
+          style={{ perspective: '1000px' }}
+        >
+          <div
+            className={`p-8 rounded-2xl backdrop-blur-xl border transition-all duration-500 ${
+              isDark 
+                ? 'bg-black/60 border-gray-800 hover:border-indigo-500/50' 
+                : 'bg-white/80 border-gray-200 hover:border-indigo-400 shadow-lg hover:shadow-xl'
+            }`}
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center">
+                <Upload className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h2 className={`text-2xl font-heading font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                  Upload Resume
+                </h2>
+                <p className={`text-sm ${isDark ? 'text-gray-500' : 'text-gray-600'}`}>
+                  Upload your resume in PDF format for AI analysis
+                </p>
+              </div>
+            </div>
+
+            <div 
+              className={`relative border-2 border-dashed rounded-2xl p-16 text-center transition-all duration-500 group-hover:scale-[1.01] ${
+                isDark 
+                  ? 'border-gray-700 hover:border-indigo-500/50 hover:bg-indigo-500/5' 
+                  : 'border-gray-300 hover:border-indigo-400 hover:bg-indigo-50/50'
+              }`}
+              style={{
+                boxShadow: 'inset 0 0 60px rgba(99, 102, 241, 0.05)'
+              }}
+              data-testid="upload-area"
+            >
+              {/* Animated upload icon */}
+              <div className="relative inline-block mb-6">
+                <div className={`absolute inset-0 w-20 h-20 rounded-full ${isDark ? 'bg-indigo-500/20' : 'bg-indigo-100'} animate-ping`}></div>
+                <div className={`relative w-20 h-20 rounded-full ${isDark ? 'bg-indigo-500/30' : 'bg-indigo-100'} flex items-center justify-center`}>
+                  <Upload className={`w-10 h-10 ${isDark ? 'text-indigo-400' : 'text-indigo-500'} animate-bounce`} />
+                </div>
+              </div>
+              
+              <p className={`text-xl font-bold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                Drop your PDF resume here
+              </p>
+              <p className={`text-sm mb-6 ${isDark ? 'text-gray-500' : 'text-gray-600'}`}>
+                or click to browse your files
+              </p>
+              
               <input
                 type="file"
                 accept=".pdf"
@@ -329,67 +504,133 @@ export const Dashboard = () => {
                 data-testid="file-input"
               />
               <label htmlFor="resume-upload">
-                <Button disabled={uploading} asChild data-testid="upload-btn" className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700">
-                  <span>
-                    {uploading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    {uploading ? 'Uploading...' : 'Select PDF'}
+                <Button 
+                  disabled={uploading} 
+                  asChild 
+                  data-testid="upload-btn" 
+                  className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 hover:scale-105 transition-all duration-300"
+                >
+                  <span className="px-8 py-3">
+                    {uploading && <Loader2 className="mr-2 h-5 w-5 animate-spin" />}
+                    {uploading ? 'Uploading...' : 'Select PDF File'}
                   </span>
                 </Button>
               </label>
-            </div>
-          </CardContent>
-        </Card>
 
-        <Card className="backdrop-blur-xl bg-black/60 border-gray-900">
-          <CardHeader>
-            <CardTitle className="font-heading text-white">Your Resumes</CardTitle>
-            <CardDescription className="text-gray-500">View and analyze your uploaded resumes</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {resumes.length === 0 ? (
-              <div className="text-center py-12" data-testid="no-resumes">
-                <FileText className="w-16 h-16 text-gray-700 mx-auto mb-4" />
-                <p className="text-gray-600">No resumes uploaded yet</p>
+              {/* Corner decorations */}
+              <div className={`absolute top-4 left-4 w-8 h-8 border-t-2 border-l-2 rounded-tl-lg ${isDark ? 'border-indigo-500/30' : 'border-indigo-300'}`}></div>
+              <div className={`absolute top-4 right-4 w-8 h-8 border-t-2 border-r-2 rounded-tr-lg ${isDark ? 'border-indigo-500/30' : 'border-indigo-300'}`}></div>
+              <div className={`absolute bottom-4 left-4 w-8 h-8 border-b-2 border-l-2 rounded-bl-lg ${isDark ? 'border-indigo-500/30' : 'border-indigo-300'}`}></div>
+              <div className={`absolute bottom-4 right-4 w-8 h-8 border-b-2 border-r-2 rounded-br-lg ${isDark ? 'border-indigo-500/30' : 'border-indigo-300'}`}></div>
+            </div>
+          </div>
+        </div>
+
+        {/* Resumes List with 3D Cards */}
+        <div
+          className={`p-8 rounded-2xl backdrop-blur-xl border transition-all duration-500 ${
+            isDark 
+              ? 'bg-black/60 border-gray-800' 
+              : 'bg-white/80 border-gray-200 shadow-lg'
+          }`}
+        >
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-fuchsia-600 rounded-xl flex items-center justify-center">
+              <FileText className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <h2 className={`text-2xl font-heading font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                Your Resumes
+              </h2>
+              <p className={`text-sm ${isDark ? 'text-gray-500' : 'text-gray-600'}`}>
+                View and analyze your uploaded resumes
+              </p>
+            </div>
+          </div>
+
+          {resumes.length === 0 ? (
+            <div className="text-center py-16" data-testid="no-resumes">
+              <div className="relative inline-block mb-6">
+                <div className={`w-24 h-24 rounded-full ${isDark ? 'bg-gray-800' : 'bg-gray-100'} flex items-center justify-center`}>
+                  <FileText className={`w-12 h-12 ${isDark ? 'text-gray-600' : 'text-gray-400'}`} />
+                </div>
               </div>
-            ) : (
-              <div className="space-y-4">
-                {resumes.map((resume) => (
-                  <div
-                    key={resume.id}
-                    className={`flex items-center justify-between p-4 border rounded-lg transition-all ${
-                      comparisonMode && selectedResumes.includes(resume.id)
-                        ? 'border-green-500 bg-green-500/10'
-                        : 'border-gray-800 hover:bg-gray-900'
-                    }`}
-                    data-testid={`resume-item-${resume.id}`}
-                  >
+              <p className={`text-xl font-medium mb-2 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                No resumes uploaded yet
+              </p>
+              <p className={`text-sm ${isDark ? 'text-gray-600' : 'text-gray-500'}`}>
+                Upload your first resume to get started
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {resumes.map((resume, index) => (
+                <div
+                  key={resume.id}
+                  className={`group relative p-5 rounded-xl border transition-all duration-500 ${
+                    comparisonMode && selectedResumes.includes(resume.id)
+                      ? isDark 
+                        ? 'border-green-500 bg-green-500/10' 
+                        : 'border-green-400 bg-green-50'
+                      : isDark 
+                        ? 'border-gray-800 hover:border-indigo-500/50 hover:bg-gray-900/50' 
+                        : 'border-gray-200 hover:border-indigo-300 hover:bg-indigo-50/50'
+                  }`}
+                  style={{
+                    transform: 'translateZ(0)',
+                    transition: 'all 0.3s ease'
+                  }}
+                  data-testid={`resume-item-${resume.id}`}
+                >
+                  <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-4 flex-1">
                       {comparisonMode && (
                         <div
-                          className="cursor-pointer"
+                          className="cursor-pointer transform hover:scale-110 transition-transform"
                           onClick={() => toggleResumeSelection(resume.id)}
                         >
-                          <div className={`w-6 h-6 rounded border-2 flex items-center justify-center transition-all ${
+                          <div className={`w-7 h-7 rounded-lg border-2 flex items-center justify-center transition-all ${
                             selectedResumes.includes(resume.id)
-                              ? 'bg-green-500 border-green-500'
-                              : 'border-gray-700 hover:border-green-500'
+                              ? 'bg-gradient-to-br from-green-500 to-emerald-600 border-green-500'
+                              : isDark 
+                                ? 'border-gray-600 hover:border-green-500' 
+                                : 'border-gray-300 hover:border-green-400'
                           }`}>
                             {selectedResumes.includes(resume.id) && (
-                              <CheckCircle2 className="w-4 h-4 text-white" />
+                              <CheckCircle2 className="w-5 h-5 text-white" />
                             )}
                           </div>
                         </div>
                       )}
-                      <div className="w-12 h-12 bg-indigo-500/20 rounded-lg flex items-center justify-center">
-                        <FileText className="w-6 h-6 text-indigo-500" />
+                      
+                      <div 
+                        className={`w-14 h-14 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-110 ${
+                          resume.analysis_data 
+                            ? 'bg-gradient-to-br from-indigo-500 to-purple-600' 
+                            : isDark ? 'bg-gray-800' : 'bg-gray-200'
+                        }`}
+                      >
+                        <FileText className={`w-7 h-7 ${resume.analysis_data ? 'text-white' : isDark ? 'text-gray-500' : 'text-gray-400'}`} />
                       </div>
+                      
                       <div>
-                        <p className="font-medium text-white">{resume.filename}</p>
-                        <p className="text-sm text-gray-500">
-                          {new Date(resume.upload_date).toLocaleDateString()}
+                        <p className={`font-bold text-lg ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                          {resume.filename}
                         </p>
+                        <div className="flex items-center gap-3">
+                          <p className={`text-sm ${isDark ? 'text-gray-500' : 'text-gray-600'}`}>
+                            {new Date(resume.upload_date).toLocaleDateString()}
+                          </p>
+                          {resume.analysis_data && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-gradient-to-r from-green-500/20 to-emerald-500/20 text-green-400 border border-green-500/30">
+                              <CheckCircle2 className="w-3 h-3" />
+                              Analyzed
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
+                    
                     {!comparisonMode && (
                       <div className="flex items-center space-x-2">
                         {resume.analysis_data ? (
@@ -398,14 +639,14 @@ export const Dashboard = () => {
                               variant="outline"
                               onClick={() => navigate(`/resume/${resume.id}`)}
                               data-testid={`view-btn-${resume.id}`}
-                              className="border-gray-700 text-gray-300 hover:bg-gray-800"
+                              className={`${isDark ? 'border-gray-700 text-gray-300 hover:bg-gray-800' : 'border-gray-300 hover:bg-gray-100'}`}
                             >
                               View Analysis
                             </Button>
                             <Button
                               variant="outline"
                               onClick={() => navigate(`/versions/${resume.id}`)}
-                              className="gap-1 border-gray-700 text-gray-300 hover:bg-gray-800"
+                              className={`gap-1 ${isDark ? 'border-gray-700 text-gray-300 hover:bg-gray-800' : 'border-gray-300 hover:bg-gray-100'}`}
                             >
                               <GitBranch className="w-4 h-4" />
                               Versions
@@ -413,8 +654,9 @@ export const Dashboard = () => {
                             <Button
                               onClick={() => navigate(`/jobs?resume=${resume.id}`)}
                               data-testid={`find-jobs-btn-${resume.id}`}
-                              className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700"
+                              className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 shadow-lg shadow-indigo-500/20"
                             >
+                              <Target className="w-4 h-4 mr-2" />
                               Find Jobs
                             </Button>
                           </>
@@ -423,10 +665,10 @@ export const Dashboard = () => {
                             onClick={() => handleAnalyze(resume.id)}
                             disabled={analyzing === resume.id}
                             data-testid={`analyze-btn-${resume.id}`}
-                            className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700"
+                            className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 shadow-lg shadow-indigo-500/20"
                           >
                             {analyzing === resume.id && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                            {analyzing === resume.id ? 'Analyzing...' : 'Analyze'}
+                            {analyzing === resume.id ? 'Analyzing...' : 'Analyze Resume'}
                           </Button>
                         )}
                         <Button
@@ -441,24 +683,24 @@ export const Dashboard = () => {
                       </div>
                     )}
                   </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Duplicate Resume Dialog */}
       <AlertDialog open={!!duplicateDialog} onOpenChange={() => setDuplicateDialog(null)}>
-        <AlertDialogContent>
+        <AlertDialogContent className={isDark ? 'bg-gray-900 border-gray-800' : ''}>
           <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-yellow-600" />
+            <AlertDialogTitle className={`flex items-center gap-2 ${isDark ? 'text-white' : ''}`}>
+              <AlertTriangle className="w-5 h-5 text-yellow-500" />
               Resume Already Exists
             </AlertDialogTitle>
-            <AlertDialogDescription className="space-y-2">
+            <AlertDialogDescription className={`space-y-2 ${isDark ? 'text-gray-400' : ''}`}>
               <p>
-                A resume with the filename <span className="font-semibold text-foreground">"{duplicateDialog?.filename}"</span> already exists in your account.
+                A resume with the filename <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>"{duplicateDialog?.filename}"</span> already exists in your account.
               </p>
               <p>
                 Would you like to replace the old resume with the new one, or keep both?
@@ -466,12 +708,12 @@ export const Dashboard = () => {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={handleKeepBoth}>
+            <AlertDialogCancel onClick={handleKeepBoth} className={isDark ? 'border-gray-700 text-gray-300 hover:bg-gray-800' : ''}>
               Cancel Upload
             </AlertDialogCancel>
             <AlertDialogAction 
               onClick={handleReplaceResume}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-red-500 hover:bg-red-600 text-white"
             >
               Replace Old Resume
             </AlertDialogAction>
