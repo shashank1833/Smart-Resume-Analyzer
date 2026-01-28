@@ -39,10 +39,10 @@ export const ResumeAnalysisPage = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-violet-50">
+      <div className="min-h-screen flex items-center justify-center bg-black">
         <div className="text-center space-y-4">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-primary mx-auto"></div>
-          <p className="text-muted-foreground animate-pulse">Analyzing your resume...</p>
+          <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-indigo-500 mx-auto"></div>
+          <p className="text-gray-400 animate-pulse">Analyzing your resume...</p>
         </div>
       </div>
     );
@@ -50,11 +50,13 @@ export const ResumeAnalysisPage = () => {
 
   if (!resume || !resume.analysis_data) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Card className="max-w-md">
+      <div className="min-h-screen flex items-center justify-center bg-black">
+        <Card className="max-w-md backdrop-blur-xl bg-black/60 border-gray-900">
           <CardContent className="pt-6 text-center">
-            <p className="text-muted-foreground">Resume not analyzed yet</p>
-            <Button onClick={() => navigate('/dashboard')} className="mt-4">Go to Dashboard</Button>
+            <p className="text-gray-400">Resume not analyzed yet</p>
+            <Button onClick={() => navigate('/dashboard')} className="mt-4 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700">
+              Go to Dashboard
+            </Button>
           </CardContent>
         </Card>
       </div>
