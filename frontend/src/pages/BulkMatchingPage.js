@@ -108,26 +108,26 @@ export const BulkMatchingPage = () => {
   };
 
   return (
-    <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-indigo-50 via-white to-violet-50">
+    <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8 bg-black">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
           <Button
             variant="ghost"
             onClick={() => navigate('/dashboard')}
-            className="mb-4"
+            className="mb-4 text-gray-400 hover:text-white hover:bg-gray-900"
           >
             <ArrowLeft className="mr-2 w-4 h-4" />
             Back to Dashboard
           </Button>
           
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-12 h-12 bg-gradient-to-br from-primary to-accent rounded-xl flex items-center justify-center">
+            <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center">
               <Zap className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h1 className="text-4xl font-heading font-bold text-foreground">Bulk Job Matching</h1>
-              <p className="text-muted-foreground">Match your resume against multiple jobs at once</p>
+              <h1 className="text-4xl font-heading font-bold text-white">Bulk Job Matching</h1>
+              <p className="text-gray-500">Match your resume against multiple jobs at once</p>
             </div>
           </div>
         </div>
