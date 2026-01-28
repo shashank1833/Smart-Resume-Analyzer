@@ -72,7 +72,7 @@ export const VersionControlPage = () => {
       setComparison(response.data);
       toast.success('Versions compared successfully');
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Failed to compare versions');
+      toast.error(getErrorMessage(error, 'Failed to compare versions'));
     } finally {
       setComparing(false);
     }
@@ -99,7 +99,7 @@ export const VersionControlPage = () => {
       await fetchVersions();
       setComparison(null);
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Failed to upload new version');
+      toast.error(getErrorMessage(error, 'Failed to upload new version'));
     } finally {
       setUploading(false);
       e.target.value = '';
