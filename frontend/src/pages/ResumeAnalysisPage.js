@@ -338,10 +338,12 @@ export const ResumeAnalysisPage = () => {
             </Card>
 
             {/* Domain Expertise */}
-            <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-indigo-500/50 hover:shadow-2xl hover:shadow-indigo-500/20 transition-all duration-300 animate-fade-in" data-testid="domain-expertise-card">
-              <CardHeader className="bg-gradient-to-br from-green-50 to-emerald-50">
-                <CardTitle className="flex items-center font-heading text-lg">
-                  <TrendingUp className="mr-2 w-5 h-5 text-green-400" />
+            <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-green-500/50 hover:shadow-2xl hover:shadow-green-500/20 transition-all duration-300 animate-fade-in" data-testid="domain-expertise-card">
+              <CardHeader className="bg-gradient-to-br from-green-500/10 to-emerald-500/10 border-b border-gray-800">
+                <CardTitle className="flex items-center font-heading text-lg text-white">
+                  <div className="w-8 h-8 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg flex items-center justify-center mr-2">
+                    <TrendingUp className="w-4 h-4 text-white" />
+                  </div>
                   Domain Expertise
                 </CardTitle>
               </CardHeader>
@@ -351,16 +353,16 @@ export const ResumeAnalysisPage = () => {
                     {analysis.domain_expertise.map((domain, idx) => (
                       <div 
                         key={idx} 
-                        className="flex items-center space-x-3 p-3 bg-green-500/10 border border-green-500/20 rounded-lg hover:bg-green-500/20 transition-colors"
+                        className="flex items-center space-x-3 p-3 bg-green-500/10 border border-green-500/20 rounded-lg hover:bg-green-500/20 hover:border-green-500/40 transition-colors group"
                         data-testid={`domain-${idx}`}
                       >
-                        <div className="w-2 h-2 bg-green-400 rounded-full flex-shrink-0"></div>
-                        <p className="text-sm font-medium text-white">{domain}</p>
+                        <div className="w-2 h-2 bg-green-400 rounded-full flex-shrink-0 group-hover:scale-125 transition-transform"></div>
+                        <p className="text-sm font-medium text-white group-hover:text-green-200">{domain}</p>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-gray-600 text-center py-6">No domain expertise identified</p>
+                  <p className="text-sm text-gray-500 text-center py-6">No domain expertise identified</p>
                 )}
               </CardContent>
             </Card>
