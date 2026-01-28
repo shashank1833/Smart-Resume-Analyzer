@@ -439,27 +439,27 @@ export const AnalyticsPage = () => {
             </div>
           </TabsContent>
 
-          {/* Strengths & Weaknesses Radar */}
-          <TabsContent value="strengths" className="space-y-4">
+          {/* Communication Strengths Radar */}
+          <TabsContent value="communication" className="space-y-4">
             <Card className="backdrop-blur-xl bg-black/60 border-gray-900">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-white">
                   <Users className="w-5 h-5 text-indigo-400" />
-                  Resume Strength Analysis
+                  Communication Effectiveness
                 </CardTitle>
                 <CardDescription className="text-gray-400">
-                  Radar chart showing your resume's performance across key ATS factors
+                  How effectively your resume communicates your qualifications
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                {strengthsWeaknesses.length > 0 ? (
+                {communicationStrengths.length > 0 ? (
                   <div className="grid md:grid-cols-2 gap-8">
                     <ResponsiveContainer width="100%" height={300}>
-                      <RadarChart data={strengthsWeaknesses}>
+                      <RadarChart data={communicationStrengths}>
                         <PolarGrid stroke="#374151" />
                         <PolarAngleAxis dataKey="category" stroke="#9ca3af" />
-                        <PolarRadiusAxis domain={[0, 25]} stroke="#9ca3af" />
-                        <Radar name="Score" dataKey="score" stroke="#6366f1" fill="#6366f1" fillOpacity={0.6} />
+                        <PolarRadiusAxis domain={[0, 100]} stroke="#9ca3af" />
+                        <Radar name="Effectiveness" dataKey="value" stroke="#6366f1" fill="#6366f1" fillOpacity={0.6} />
                         <Tooltip contentStyle={{ backgroundColor: '#1f2937', border: '1px solid #374151', borderRadius: '8px' }} />
                       </RadarChart>
                     </ResponsiveContainer>
@@ -468,12 +468,12 @@ export const AnalyticsPage = () => {
                       <div>
                         <h4 className="font-semibold text-green-400 mb-2">Strengths</h4>
                         <div className="space-y-2">
-                          {strengthsWeaknesses
-                            .filter(s => s.score >= 20)
+                          {communicationStrengths
+                            .filter(s => s.value >= 70)
                             .map(s => (
                               <div key={s.category} className="flex items-center justify-between p-2 bg-green-500/10 rounded border border-green-500/30">
                                 <span className="text-sm text-green-200">{s.category}</span>
-                                <span className="font-bold text-green-400">{s.score}/25</span>
+                                <span className="font-bold text-green-400">{s.value}%</span>
                               </div>
                             ))}
                         </div>
@@ -482,12 +482,12 @@ export const AnalyticsPage = () => {
                       <div>
                         <h4 className="font-semibold text-orange-400 mb-2">Areas to Improve</h4>
                         <div className="space-y-2">
-                          {strengthsWeaknesses
-                            .filter(s => s.score < 20)
+                          {communicationStrengths
+                            .filter(s => s.value < 70)
                             .map(s => (
                               <div key={s.category} className="flex items-center justify-between p-2 bg-orange-500/10 rounded border border-orange-500/30">
                                 <span className="text-sm text-orange-200">{s.category}</span>
-                                <span className="font-bold text-orange-400">{s.score}/25</span>
+                                <span className="font-bold text-orange-400">{s.value}%</span>
                               </div>
                             ))}
                         </div>
@@ -496,7 +496,7 @@ export const AnalyticsPage = () => {
                   </div>
                 ) : (
                   <div className="text-center py-12 text-gray-500">
-                    No data available. Analyze your resume to see strength analysis.
+                    No data available. Analyze your resume to see communication insights.
                   </div>
                 )}
               </CardContent>
