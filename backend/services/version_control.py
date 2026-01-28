@@ -250,17 +250,25 @@ class ResumeVersionControl:
         tools1 = set(analysis1.get('tools_and_frameworks', []))
         tools2 = set(analysis2.get('tools_and_frameworks', []))
         
-        # Calculate ATS score change
-        ats1 = analysis1.get('ats_analysis', {}).get('overall_score', 0)
-        ats2 = analysis2.get('ats_analysis', {}).get('overall_score', 0)
+        # Compare communication effectiveness (replaces ATS scoring)
+        comm1 = analysis1.get('communication_insights', {}).get('overall_assessment', {})
+        comm2 = analysis2.get('communication_insights', {}).get('overall_assessment', {})
+        
+        effectiveness1 = comm1.get('effectiveness', 'Unknown')
+        effectiveness2 = comm2.get('effectiveness', 'Unknown')
+        
+        # Determine improvement
+        effectiveness_levels = {'Needs Improvement': 1, 'Moderately Effective': 2, 'Highly Effective': 3, 'Unknown': 0}
+        level1 = effectiveness_levels.get(effectiveness1, 0)
+        level2 = effectiveness_levels.get(effectiveness2, 0)
         
         return {
             'skills_added': list(skills2 - skills1),
             'skills_removed': list(skills1 - skills2),
             'tools_added': list(tools2 - tools1),
             'tools_removed': list(tools1 - tools2),
-            'ats_score_change': round(ats2 - ats1, 1),
-            'ats_score_v1': ats1,
-            'ats_score_v2': ats2,
+            'communication_v1': effectiveness1,
+            'communication_v2': effectiveness2,
+            'communication_improved': level2 > level1,
             'experience_change': analysis2.get('years_of_experience', 0) - analysis1.get('years_of_experience', 0)
         }
