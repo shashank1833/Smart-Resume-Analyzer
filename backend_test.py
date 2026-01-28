@@ -968,8 +968,8 @@ startxref
         return success
 
     def run_all_tests(self):
-        """Run all backend tests including Phase 1 features"""
-        print("🚀 Starting AI Resume Screening System Backend Tests - Phase 1")
+        """Run all backend tests including Phase 3 Job Alignment Engine"""
+        print("🚀 Starting AI Resume Screening System Backend Tests - Phase 3")
         print(f"📍 Testing against: {self.base_url}")
         print("=" * 70)
         
