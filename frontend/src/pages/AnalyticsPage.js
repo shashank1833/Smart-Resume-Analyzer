@@ -246,58 +246,57 @@ export const AnalyticsPage = () => {
         </div>
 
         {/* Main Analytics */}
-        <Tabs defaultValue="ats-timeline" className="space-y-6">
+        <Tabs defaultValue="skills-overview" className="space-y-6">
           <TabsList className="grid w-full grid-cols-4 bg-gray-900 border border-gray-800">
-            <TabsTrigger value="ats-timeline" className="data-[state=active]:bg-indigo-500 data-[state=active]:text-white">ATS Timeline</TabsTrigger>
+            <TabsTrigger value="skills-overview" className="data-[state=active]:bg-indigo-500 data-[state=active]:text-white">Resume Overview</TabsTrigger>
             <TabsTrigger value="skills" className="data-[state=active]:bg-indigo-500 data-[state=active]:text-white">Skills Analysis</TabsTrigger>
-            <TabsTrigger value="matches" className="data-[state=active]:bg-indigo-500 data-[state=active]:text-white">Match Performance</TabsTrigger>
-            <TabsTrigger value="strengths" className="data-[state=active]:bg-indigo-500 data-[state=active]:text-white">Strengths/Gaps</TabsTrigger>
+            <TabsTrigger value="alignments" className="data-[state=active]:bg-indigo-500 data-[state=active]:text-white">Job Alignments</TabsTrigger>
+            <TabsTrigger value="communication" className="data-[state=active]:bg-indigo-500 data-[state=active]:text-white">Communication</TabsTrigger>
           </TabsList>
 
-          {/* ATS Timeline Chart */}
-          <TabsContent value="ats-timeline" className="space-y-4">
+          {/* Skills Overview Chart */}
+          <TabsContent value="skills-overview" className="space-y-4">
             <Card className="backdrop-blur-xl bg-black/60 border-gray-900">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-white">
                   <TrendingUp className="w-5 h-5 text-indigo-400" />
-                  ATS Score Timeline
+                  Resume Evolution
                 </CardTitle>
                 <CardDescription className="text-gray-400">
-                  Track how your ATS scores evolve across different resume versions
+                  Track how your skills and experience develop across resume versions
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                {atsTimeline.length > 0 ? (
+                {skillsOverview.length > 0 ? (
                   <ResponsiveContainer width="100%" height={400}>
-                    <AreaChart data={atsTimeline}>
+                    <AreaChart data={skillsOverview}>
                       <defs>
-                        <linearGradient id="colorScore" x1="0" y1="0" x2="0" y2="1">
+                        <linearGradient id="colorTech" x1="0" y1="0" x2="0" y2="1">
                           <stop offset="5%" stopColor="#6366f1" stopOpacity={0.8}/>
                           <stop offset="95%" stopColor="#6366f1" stopOpacity={0}/>
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
                       <XAxis dataKey="date" stroke="#9ca3af" />
-                      <YAxis domain={[0, 100]} stroke="#9ca3af" />
+                      <YAxis stroke="#9ca3af" />
                       <Tooltip contentStyle={{ backgroundColor: '#1f2937', border: '1px solid #374151', borderRadius: '8px' }} />
                       <Legend />
                       <Area 
                         type="monotone" 
-                        dataKey="score" 
+                        dataKey="technical" 
                         stroke="#6366f1" 
                         fillOpacity={1} 
-                        fill="url(#colorScore)" 
-                        name="Overall Score"
+                        fill="url(#colorTech)" 
+                        name="Technical Skills"
                       />
-                      <Line type="monotone" dataKey="format" stroke="#10b981" name="Format" />
-                      <Line type="monotone" dataKey="keywords" stroke="#f59e0b" name="Keywords" />
-                      <Line type="monotone" dataKey="structure" stroke="#ec4899" name="Structure" />
-                      <Line type="monotone" dataKey="completeness" stroke="#8b5cf6" name="Completeness" />
+                      <Line type="monotone" dataKey="soft" stroke="#10b981" name="Soft Skills" />
+                      <Line type="monotone" dataKey="tools" stroke="#f59e0b" name="Tools & Frameworks" />
+                      <Line type="monotone" dataKey="experience" stroke="#ec4899" name="Years of Experience" />
                     </AreaChart>
                   </ResponsiveContainer>
                 ) : (
                   <div className="text-center py-12 text-gray-500">
-                    No analyzed resumes yet. Upload and analyze a resume to see timeline.
+                    No analyzed resumes yet. Upload and analyze a resume to see your evolution.
                   </div>
                 )}
               </CardContent>
