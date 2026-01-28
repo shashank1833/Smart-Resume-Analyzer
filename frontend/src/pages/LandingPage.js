@@ -128,14 +128,14 @@ export const LandingPage = () => {
       </section>
 
       {/* Features Section with 3D Cards */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-gray-900 to-gray-950" style={{ perspective: '2000px' }}>
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-black" style={{ perspective: '2000px' }}>
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16 space-y-4 animate-fade-in">
             <h2 className="text-4xl md:text-5xl font-heading font-bold text-white hover-3d">
               Powerful Features to{' '}
               <span className="gradient-text animate-glow">Accelerate Your Career</span>
             </h2>
-            <p className="text-xl text-gray-300 max-w-2xl mx-auto">
+            <p className="text-xl text-gray-400 max-w-2xl mx-auto">
               Everything you need to optimize your resume and land your next opportunity
             </p>
           </div>
@@ -144,12 +144,13 @@ export const LandingPage = () => {
             {features.map((feature, index) => (
               <div 
                 key={index} 
-                className="group relative p-8 rounded-2xl glass-card hover:border-indigo-500/70 transition-all duration-500 overflow-hidden cursor-pointer"
+                className="group relative p-8 rounded-2xl backdrop-blur-xl bg-black/60 border border-gray-800/50 hover:border-indigo-500/70 transition-all duration-500 overflow-hidden cursor-pointer"
                 data-testid={`feature-card-${index}`}
                 style={{
                   transform: hoveredCard === index ? 'translateZ(40px) rotateX(5deg) rotateY(5deg) scale(1.05)' : 'translateZ(0)',
                   transformStyle: 'preserve-3d',
-                  transition: 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)'
+                  transition: 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)',
+                  boxShadow: hoveredCard === index ? '0 25px 50px -12px rgba(99, 102, 241, 0.5)' : 'none'
                 }}
                 onMouseEnter={() => setHoveredCard(index)}
                 onMouseLeave={() => setHoveredCard(null)}
