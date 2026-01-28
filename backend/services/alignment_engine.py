@@ -428,7 +428,7 @@ class AlignmentEngine:
         if skill_coverage['match_count'] >= skill_coverage['gap_count']:
             recruiter_likely_view = f"A recruiter reviewing this resume for {job_title} would likely see you as a viable candidate with relevant skills."
             if skill_coverage['gap_count'] > 0:
-                recruiter_likely_view += f" However, they may question your experience with some specific requirements."
+                recruiter_likely_view += " However, they may question your experience with some specific requirements."
         else:
             recruiter_likely_view = f"A recruiter may perceive a skills gap between your background and the specific requirements for {job_title}."
         
@@ -438,7 +438,7 @@ class AlignmentEngine:
         elif "Strong" in skill_coverage['coverage_assessment'] or "Strong" in experience_evaluation['overall_assessment']:
             fit_statement = f"You show promise for {job_title}, though some areas could be strengthened."
         else:
-            fit_statement = f"This role may require additional preparation or skill development for optimal alignment."
+            fit_statement = "This role may require additional preparation or skill development for optimal alignment."
         
         return {
             'what_resume_communicates': communicates,
