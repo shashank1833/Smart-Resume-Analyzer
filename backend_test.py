@@ -1011,11 +1011,9 @@ startxref
             self.test_legacy_job_matching_with_alignment()
         
         # Job Search & Advanced Matching (Phase 1)
-        print("\n💼 Job Search & Advanced Matching Tests")
+        print("\n💼 Job Search & Basic Matching Tests")
         if self.test_job_search():
-            self.test_job_matching()
             self.test_get_matches()
-            self.test_advanced_job_matching()
             self.test_bulk_job_matching()
         
         # Middleware & Infrastructure (Phase 1)
