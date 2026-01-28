@@ -199,15 +199,15 @@ export const LandingPage = () => {
       </section>
 
       {/* CTA Section with 3D */}
-      <section className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/20 via-purple-500/20 to-fuchsia-500/20 animate-pulse-slow"></div>
+      <section className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-black">
+        <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-fuchsia-500/10 animate-pulse-slow"></div>
         
         {/* 3D Floating elements */}
-        <div className="absolute top-10 left-10 w-32 h-32 bg-indigo-500/30 rounded-full blur-2xl animate-float"></div>
-        <div className="absolute bottom-10 right-10 w-40 h-40 bg-purple-500/30 rounded-full blur-2xl animate-bounce3d"></div>
+        <div className="absolute top-10 left-10 w-32 h-32 bg-indigo-500/20 rounded-full blur-2xl animate-float"></div>
+        <div className="absolute bottom-10 right-10 w-40 h-40 bg-purple-500/20 rounded-full blur-2xl animate-bounce3d"></div>
         
         <div className="max-w-5xl mx-auto text-center relative z-10">
-          <div className="glass-card p-12 rounded-3xl space-y-8 hover-3d">
+          <div className="backdrop-blur-xl bg-black/60 border border-gray-800/50 p-12 rounded-3xl space-y-8 hover-3d shadow-2xl shadow-indigo-500/20">
             <h2 className="text-4xl md:text-5xl font-heading font-bold text-white animate-slide-in-left">
               Ready to Transform Your{' '}
               <span className="gradient-text animate-glow">Job Search?</span>
