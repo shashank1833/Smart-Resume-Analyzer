@@ -339,25 +339,25 @@ export const AnalyticsPage = () => {
             </Card>
           </TabsContent>
 
-          {/* Match Score Distribution */}
-          <TabsContent value="matches" className="space-y-4">
+          {/* Job Alignment Distribution */}
+          <TabsContent value="alignments" className="space-y-4">
             <div className="grid md:grid-cols-2 gap-6">
               <Card className="backdrop-blur-xl bg-black/60 border-gray-900">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-white">
                     <Target className="w-5 h-5 text-indigo-400" />
-                    Match Score Distribution
+                    Alignment Distribution
                   </CardTitle>
                   <CardDescription className="text-gray-400">
-                    How your applications rank against job postings
+                    How your applications align with job requirements
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  {matchDistribution.some(d => d.value > 0) ? (
+                  {alignmentDistribution.some(d => d.value > 0) ? (
                     <ResponsiveContainer width="100%" height={300}>
                       <PieChart>
                         <Pie
-                          data={matchDistribution.filter(d => d.value > 0)}
+                          data={alignmentDistribution.filter(d => d.value > 0)}
                           cx="50%"
                           cy="50%"
                           labelLine={false}
@@ -366,7 +366,7 @@ export const AnalyticsPage = () => {
                           fill="#8884d8"
                           dataKey="value"
                         >
-                          {matchDistribution.map((entry, index) => (
+                          {alignmentDistribution.map((entry, index) => (
                             <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                           ))}
                         </Pie>
@@ -375,7 +375,7 @@ export const AnalyticsPage = () => {
                     </ResponsiveContainer>
                   ) : (
                     <div className="text-center py-12 text-gray-500">
-                      No job matches yet. Match your resume with jobs to see distribution.
+                      No job alignments yet. Match your resume with jobs to see distribution.
                     </div>
                   )}
                 </CardContent>
@@ -386,10 +386,10 @@ export const AnalyticsPage = () => {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-white">
                     <Star className="w-5 h-5 text-yellow-500" />
-                    Best Match
+                    Best Alignment
                   </CardTitle>
                   <CardDescription className="text-gray-400">
-                    Your highest scoring job match
+                    Your strongest job alignment
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -397,24 +397,24 @@ export const AnalyticsPage = () => {
                     <div className="space-y-4">
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
-                          <h3 className="font-semibold text-lg text-white">{bestMatch.job_data.job_title}</h3>
-                          <p className="text-sm text-gray-400">{bestMatch.job_data.employer_name}</p>
+                          <h3 className="font-semibold text-lg text-white">{bestMatch.job_data?.job_title}</h3>
+                          <p className="text-sm text-gray-400">{bestMatch.job_data?.employer_name}</p>
                           <p className="text-xs text-gray-500 mt-1">
-                            {bestMatch.job_data.job_city}, {bestMatch.job_data.job_country}
+                            {bestMatch.job_data?.job_city}, {bestMatch.job_data?.job_country}
                           </p>
                         </div>
                         <div className="text-right">
-                          <div className="text-3xl font-bold text-green-400">
-                            {bestMatch.match_score}%
+                          <div className="text-xl font-bold text-green-400">
+                            {bestMatch.alignment_assessment?.assessment || 'Analyzing'}
                           </div>
-                          <p className="text-xs text-gray-500">Match Score</p>
+                          <p className="text-xs text-gray-500">{bestMatch.alignment_assessment?.confidence || ''} confidence</p>
                         </div>
                       </div>
                       
                       <div className="pt-4 border-t border-gray-800">
                         <p className="text-sm font-medium mb-2 text-white">Matched Skills:</p>
                         <div className="flex flex-wrap gap-2">
-                          {bestMatch.matched_skills.slice(0, 5).map(skill => (
+                          {(bestMatch.matched_skills || bestMatch.skill_coverage?.matched_skills?.map(s => s.skill) || []).slice(0, 5).map(skill => (
                             <span key={skill} className="text-xs px-2 py-1 bg-green-500/20 text-green-300 rounded border border-green-500/30">
                               {skill}
                             </span>
@@ -426,12 +426,12 @@ export const AnalyticsPage = () => {
                         className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700" 
                         onClick={() => navigate('/jobs')}
                       >
-                        View All Matches
+                        View All Alignments
                       </Button>
                     </div>
                   ) : (
                     <div className="text-center py-12 text-gray-500">
-                      No matches yet. Start matching your resume with jobs!
+                      No alignments yet. Start matching your resume with jobs!
                     </div>
                   )}
                 </CardContent>
