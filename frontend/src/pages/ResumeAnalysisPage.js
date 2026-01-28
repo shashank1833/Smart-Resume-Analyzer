@@ -230,13 +230,16 @@ export const ResumeAnalysisPage = () => {
 
             {/* Tools & Frameworks */}
             <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-indigo-500/50 hover:shadow-2xl hover:shadow-indigo-500/20 transition-all duration-300 hover:-translate-y-1 animate-fade-in" data-testid="tools-frameworks-card">
-              <CardHeader className="bg-gradient-to-r from-orange-50 to-amber-50">
-                <CardTitle className="flex items-center font-heading">
-                  <div className="w-10 h-10 bg-orange-500 rounded-lg flex items-center justify-center mr-3">
+              <CardHeader className="bg-gradient-to-r from-indigo-500/10 to-cyan-500/10 border-b border-gray-800">
+                <CardTitle className="flex items-center font-heading text-white">
+                  <div className="w-10 h-10 bg-gradient-to-br from-indigo-500 to-cyan-600 rounded-lg flex items-center justify-center mr-3">
                     <Target className="w-5 h-5 text-white" />
                   </div>
                   Tools & Frameworks
                 </CardTitle>
+                <CardDescription className="text-gray-400">
+                  Technologies and frameworks you're proficient in
+                </CardDescription>
               </CardHeader>
               <CardContent className="pt-6">
                 {analysis.tools_and_frameworks?.length > 0 ? (
@@ -244,7 +247,7 @@ export const ResumeAnalysisPage = () => {
                     {analysis.tools_and_frameworks.map((tool, idx) => (
                       <Badge 
                         key={idx} 
-                        className="px-3 py-1.5 bg-orange-100 text-orange-700 hover:bg-orange-500 hover:text-white transition-all duration-200 text-sm"
+                        className="px-4 py-2 bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500 hover:text-white hover:scale-105 transition-all duration-300 text-sm font-medium"
                         data-testid={`tool-${idx}`}
                       >
                         {tool}
@@ -252,20 +255,23 @@ export const ResumeAnalysisPage = () => {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-gray-400 text-center py-4">No tools or frameworks detected</p>
+                  <p className="text-gray-600 text-center py-4">No tools or frameworks detected</p>
                 )}
               </CardContent>
             </Card>
 
             {/* Education */}
-            <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-indigo-500/50 hover:shadow-2xl hover:shadow-indigo-500/20 transition-all duration-300 hover:-translate-y-1 animate-fade-in" data-testid="education-card">
-              <CardHeader className="bg-gradient-to-r from-blue-50 to-cyan-50">
-                <CardTitle className="flex items-center font-heading">
-                  <div className="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center mr-3">
+            <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-cyan-500/50 hover:shadow-2xl hover:shadow-cyan-500/20 transition-all duration-300 hover:-translate-y-1 animate-fade-in" data-testid="education-card">
+              <CardHeader className="bg-gradient-to-r from-cyan-500/10 to-blue-500/10 border-b border-gray-800">
+                <CardTitle className="flex items-center font-heading text-white">
+                  <div className="w-10 h-10 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-lg flex items-center justify-center mr-3">
                     <GraduationCap className="w-5 h-5 text-white" />
                   </div>
                   Education Background
                 </CardTitle>
+                <CardDescription className="text-gray-400">
+                  Your academic qualifications
+                </CardDescription>
               </CardHeader>
               <CardContent className="pt-6">
                 {analysis.education?.length > 0 ? (
@@ -273,11 +279,11 @@ export const ResumeAnalysisPage = () => {
                     {analysis.education.map((edu, idx) => (
                       <div 
                         key={idx} 
-                        className="relative pl-6 pb-4 border-l-4 border-blue-500 hover:border-blue-600 transition-colors"
+                        className="relative pl-6 pb-4 border-l-2 border-cyan-500/50 hover:border-cyan-400 transition-colors group"
                         data-testid={`education-${idx}`}
                       >
-                        <div className="absolute -left-2 top-0 w-4 h-4 bg-blue-500 rounded-full"></div>
-                        <p className="font-semibold text-lg">{edu.degree}</p>
+                        <div className="absolute -left-2 top-0 w-4 h-4 bg-cyan-500 rounded-full group-hover:scale-125 transition-transform"></div>
+                        <p className="font-semibold text-lg text-white">{edu.degree}</p>
                         <p className="text-sm text-gray-400 mt-1">{edu.institution}</p>
                       </div>
                     ))}
