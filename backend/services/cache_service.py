@@ -195,7 +195,7 @@ class CacheService:
                     'backend': 'redis',
                     'used_memory': info.get('used_memory_human', 'unknown')
                 }
-            except:
+            except Exception:
                 pass
         
         return {
