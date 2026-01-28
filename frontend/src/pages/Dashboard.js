@@ -141,48 +141,48 @@ export const Dashboard = () => {
   };
 
   return (
-    <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8" data-testid="dashboard">
+    <div className="min-h-screen bg-black py-12 px-4 sm:px-6 lg:px-8" data-testid="dashboard">
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-4xl font-heading font-bold text-foreground mb-2">Dashboard</h1>
-          <p className="text-muted-foreground">Upload your resume and get AI-powered insights</p>
+          <h1 className="text-4xl font-heading font-bold text-white mb-2">Dashboard</h1>
+          <p className="text-gray-500">Upload your resume and get AI-powered insights</p>
         </div>
 
         <div className="grid md:grid-cols-3 gap-6 mb-8">
-          <Card className="hover:shadow-lg transition-shadow" data-testid="stat-resumes">
+          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-indigo-500/50 hover:shadow-2xl hover:shadow-indigo-500/20 transition-all" data-testid="stat-resumes">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-muted-foreground">Total Resumes</p>
-                  <p className="text-3xl font-bold text-foreground">{resumes.length}</p>
+                  <p className="text-sm text-gray-500">Total Resumes</p>
+                  <p className="text-3xl font-bold gradient-text">{resumes.length}</p>
                 </div>
-                <FileText className="w-10 h-10 text-primary" />
+                <FileText className="w-10 h-10 text-indigo-500" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-lg transition-shadow" data-testid="stat-analyzed">
+          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-purple-500/50 hover:shadow-2xl hover:shadow-purple-500/20 transition-all" data-testid="stat-analyzed">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-muted-foreground">Analyzed</p>
-                  <p className="text-3xl font-bold text-foreground">
+                  <p className="text-sm text-gray-500">Analyzed</p>
+                  <p className="text-3xl font-bold gradient-text">
                     {resumes.filter(r => r.analysis_data).length}
                   </p>
                 </div>
-                <TrendingUp className="w-10 h-10 text-accent" />
+                <TrendingUp className="w-10 h-10 text-purple-500" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-lg transition-shadow" data-testid="stat-jobs">
+          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-fuchsia-500/50 hover:shadow-2xl hover:shadow-fuchsia-500/20 transition-all" data-testid="stat-jobs">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-muted-foreground">Job Matches</p>
-                  <p className="text-3xl font-bold text-foreground">0</p>
+                  <p className="text-sm text-gray-500">Job Matches</p>
+                  <p className="text-3xl font-bold gradient-text">0</p>
                 </div>
-                <Target className="w-10 h-10 text-primary" />
+                <Target className="w-10 h-10 text-fuchsia-500" />
               </div>
             </CardContent>
           </Card>
