@@ -1,126 +1,198 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../components/ui/button';
-import { ArrowRight, FileSearch, Target, TrendingUp, Award, Sparkles, CheckCircle } from 'lucide-react';
+import { Footer } from '../components/Footer';
+import { ArrowRight, FileSearch, Target, TrendingUp, Award, Sparkles, CheckCircle, Zap } from 'lucide-react';
 
 export const LandingPage = () => {
+  const features = [
+    {
+      icon: <FileSearch className="w-8 h-8" />,
+      title: "Resume Analysis",
+      description: "AI extracts technical skills, soft skills, certifications, experience, and domain expertise automatically.",
+      color: "from-yellow-400 to-orange-500"
+    },
+    {
+      icon: <Target className="w-8 h-8" />,
+      title: "Job Role Suggestions",
+      description: "Browse real job listings from JSearch API with match scores and skill comparisons.",
+      color: "from-orange-500 to-red-500"
+    },
+    {
+      icon: <TrendingUp className="w-8 h-8" />,
+      title: "Job Matching",
+      description: "Compare your resume against job descriptions with precise match percentages.",
+      color: "from-red-500 to-pink-500"
+    },
+    {
+      icon: <Award className="w-8 h-8" />,
+      title: "Skill Gap Analysis",
+      description: "Identify missing skills with priority levels and mandatory requirements.",
+      color: "from-yellow-400 to-orange-500"
+    },
+    {
+      icon: <Sparkles className="w-8 h-8" />,
+      title: "Personalized Recommendations",
+      description: "Get tailored course, certification, and portfolio project suggestions.",
+      color: "from-orange-500 to-red-500"
+    },
+    {
+      icon: <CheckCircle className="w-8 h-8" />,
+      title: "ATS Optimization",
+      description: "Actionable tips to improve your resume's ATS score and pass automated screening.",
+      color: "from-red-500 to-pink-500"
+    }
+  ];
+
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-gradient-to-b from-gray-950 via-gray-900 to-gray-950">
+      {/* Hero Section */}
       <section className="relative py-20 lg:py-32 px-4 sm:px-6 lg:px-8 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-indigo-50 via-white to-violet-50 -z-10"></div>
-        <div className="max-w-7xl mx-auto">
+        {/* Animated background elements */}
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl animate-float"></div>
+          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-yellow-500/10 rounded-full blur-3xl animate-float" style={{ animationDelay: '1s' }}></div>
+        </div>
+
+        <div className="max-w-7xl mx-auto relative z-10">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div className="space-y-8 animate-fade-in">
-              <div className="inline-flex items-center space-x-2 bg-primary/10 px-4 py-2 rounded-full">
-                <Sparkles className="w-4 h-4 text-primary" />
-                <span className="text-sm font-medium text-primary">AI-Powered Resume Analysis</span>
+              <div className="inline-flex items-center space-x-2 bg-gradient-to-r from-orange-500/10 to-red-500/10 border border-orange-500/20 px-4 py-2 rounded-full">
+                <Zap className="w-4 h-4 text-orange-500" />
+                <span className="text-sm font-medium text-orange-400">AI-Powered Resume Analysis</span>
               </div>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-heading font-bold tracking-tight text-foreground">
-                Land Your Dream Job with <span className="gradient-text">AI Resume Screening</span>
+              
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-heading font-bold tracking-tight text-white">
+                Land Your Dream Job with{' '}
+                <span className="gradient-text">AI Resume Screening</span>
               </h1>
-              <p className="text-lg text-muted-foreground leading-relaxed">
+              
+              <p className="text-lg text-gray-400 leading-relaxed">
                 Get instant AI-powered resume analysis, discover perfect job matches, identify skill gaps, and receive personalized recommendations to boost your career.
               </p>
+              
               <div className="flex flex-wrap gap-4">
                 <Link to="/auth" data-testid="hero-get-started-btn">
-                  <Button size="lg" className="shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-all duration-300">
+                  <Button 
+                    size="lg" 
+                    className="bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white shadow-lg shadow-orange-500/50 hover:shadow-orange-500/70 transition-all duration-300 animate-glow"
+                  >
                     Get Started Free
                     <ArrowRight className="ml-2 w-4 h-4" />
                   </Button>
                 </Link>
-                <Button size="lg" variant="outline" data-testid="hero-learn-more-btn">
+                <Button 
+                  size="lg" 
+                  variant="outline" 
+                  className="border-gray-700 text-gray-300 hover:bg-gray-800 hover:text-white hover:border-orange-500 transition-all duration-300"
+                  data-testid="hero-learn-more-btn"
+                >
                   Learn More
                 </Button>
               </div>
+
+              {/* Stats */}
+              <div className="grid grid-cols-3 gap-6 pt-8">
+                <div className="text-center">
+                  <div className="text-3xl font-bold gradient-text">10K+</div>
+                  <div className="text-sm text-gray-400 mt-1">Active Users</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-3xl font-bold gradient-text">95%</div>
+                  <div className="text-sm text-gray-400 mt-1">Match Rate</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-3xl font-bold gradient-text">500K+</div>
+                  <div className="text-sm text-gray-400 mt-1">Resumes Analyzed</div>
+                </div>
+              </div>
             </div>
-            <div className="relative">
-              <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 to-accent/20 blur-3xl rounded-full"></div>
-              <img 
-                src="https://images.pexels.com/photos/3184649/pexels-photo-3184649.jpeg" 
-                alt="Professional resume analysis" 
-                className="relative rounded-2xl shadow-2xl w-full h-auto object-cover"
-              />
+
+            <div className="relative lg:pl-8">
+              <div className="relative">
+                <div className="absolute inset-0 bg-gradient-to-tr from-orange-500/20 to-red-500/20 blur-3xl rounded-full"></div>
+                <img 
+                  src="https://images.pexels.com/photos/3184649/pexels-photo-3184649.jpeg" 
+                  alt="Professional resume analysis" 
+                  className="relative rounded-2xl shadow-2xl w-full h-auto object-cover border border-gray-800 animate-float"
+                />
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-white">
+      {/* Features Section */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-gray-900 to-gray-950">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-heading font-bold text-foreground mb-4">
-              Powerful Features to Accelerate Your Career
+          <div className="text-center mb-16 space-y-4">
+            <h2 className="text-3xl md:text-4xl font-heading font-bold text-white">
+              Powerful Features to{' '}
+              <span className="gradient-text">Accelerate Your Career</span>
             </h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+            <p className="text-lg text-gray-400 max-w-2xl mx-auto">
               Everything you need to optimize your resume and land your next opportunity
             </p>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[
-              {
-                icon: <FileSearch className="w-6 h-6" />,
-                title: "Resume Analysis",
-                description: "AI extracts technical skills, soft skills, certifications, experience, and domain expertise automatically."
-              },
-              {
-                icon: <Target className="w-6 h-6" />,
-                title: "Job Role Suggestions",
-                description: "Browse real job listings from JSearch API with match scores and skill comparisons."
-              },
-              {
-                icon: <TrendingUp className="w-6 h-6" />,
-                title: "Job Matching",
-                description: "Compare your resume against job descriptions with precise match percentages."
-              },
-              {
-                icon: <Award className="w-6 h-6" />,
-                title: "Skill Gap Analysis",
-                description: "Identify missing skills with priority levels and mandatory requirements."
-              },
-              {
-                icon: <Sparkles className="w-6 h-6" />,
-                title: "Personalized Recommendations",
-                description: "Get tailored course, certification, and portfolio project suggestions."
-              },
-              {
-                icon: <CheckCircle className="w-6 h-6" />,
-                title: "ATS Optimization",
-                description: "Actionable tips to improve your resume's ATS score and pass automated screening."
-              }
-            ].map((feature, index) => (
+            {features.map((feature, index) => (
               <div 
                 key={index} 
-                className="p-6 rounded-xl border border-border/50 bg-card hover:shadow-lg transition-all duration-300 hover:-translate-y-1"
+                className="group relative p-8 rounded-2xl bg-gray-900 border border-gray-800 hover:border-orange-500/50 transition-all duration-500 hover:-translate-y-3 hover:shadow-2xl hover:shadow-orange-500/20 overflow-hidden cursor-pointer"
                 data-testid={`feature-card-${index}`}
               >
-                <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center text-primary mb-4">
-                  {feature.icon}
+                {/* Hover glow effect */}
+                <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 to-red-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                
+                {/* Content */}
+                <div className="relative z-10">
+                  <div className={`w-16 h-16 bg-gradient-to-br ${feature.color} rounded-xl flex items-center justify-center text-white mb-6 transform group-hover:scale-110 group-hover:rotate-3 transition-transform duration-500 shadow-lg`}>
+                    {feature.icon}
+                  </div>
+                  <h3 className="text-xl font-heading font-semibold mb-3 text-white group-hover:text-orange-400 transition-colors duration-300">
+                    {feature.title}
+                  </h3>
+                  <p className="text-gray-400 group-hover:text-gray-300 transition-colors duration-300">
+                    {feature.description}
+                  </p>
                 </div>
-                <h3 className="text-xl font-heading font-semibold mb-2">{feature.title}</h3>
-                <p className="text-muted-foreground">{feature.description}</p>
+
+                {/* Corner accent */}
+                <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-orange-500/10 to-transparent rounded-bl-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-primary to-accent">
-        <div className="max-w-4xl mx-auto text-center text-white">
-          <h2 className="text-3xl md:text-4xl font-heading font-bold mb-6">
-            Ready to Transform Your Job Search?
-          </h2>
-          <p className="text-lg mb-8 opacity-90">
-            Join thousands of professionals who have successfully landed their dream jobs with AI-powered insights.
-          </p>
-          <Link to="/auth" data-testid="cta-get-started-btn">
-            <Button size="lg" variant="secondary" className="shadow-xl">
-              Start Your Free Analysis
-              <ArrowRight className="ml-2 w-4 h-4" />
-            </Button>
-          </Link>
+      {/* CTA Section */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-orange-500/10 via-red-500/10 to-orange-500/10"></div>
+        <div className="max-w-4xl mx-auto text-center relative z-10">
+          <div className="space-y-6">
+            <h2 className="text-3xl md:text-4xl font-heading font-bold text-white">
+              Ready to Transform Your{' '}
+              <span className="gradient-text">Job Search?</span>
+            </h2>
+            <p className="text-lg text-gray-400">
+              Join thousands of professionals who have successfully landed their dream jobs with AI-powered insights.
+            </p>
+            <Link to="/auth" data-testid="cta-get-started-btn">
+              <Button 
+                size="lg" 
+                className="bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white shadow-xl shadow-orange-500/50 hover:shadow-orange-500/70 transition-all duration-300"
+              >
+                Start Your Free Analysis
+                <ArrowRight className="ml-2 w-4 h-4" />
+              </Button>
+            </Link>
+          </div>
         </div>
       </section>
+
+      {/* Footer */}
+      <Footer />
     </div>
   );
 };
