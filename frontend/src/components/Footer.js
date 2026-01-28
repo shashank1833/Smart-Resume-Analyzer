@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { Logo } from './Logo';
 import { Github, Twitter, Linkedin, Mail, Heart } from 'lucide-react';
 
 export const Footer = () => {
@@ -12,7 +13,7 @@ export const Footer = () => {
           {/* Brand */}
           <div className="space-y-4">
             <div className="flex items-center space-x-3">
-              <img src="/logo.png" alt="ResumeAI Logo" className="w-10 h-10 object-contain" />
+              <Logo className="w-10 h-10" />
               <span className="text-2xl font-bold bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 bg-clip-text text-transparent">
                 ResumeAI
               </span>
