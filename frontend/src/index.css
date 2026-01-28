@@ -109,19 +109,19 @@ code {
 /* Custom animations and styles */
 @layer utilities {
     .gradient-text {
-        @apply bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 bg-clip-text text-transparent;
+        @apply bg-gradient-to-r from-indigo-400 via-purple-500 to-violet-600 bg-clip-text text-transparent;
     }
     
     .card-hover {
-        @apply transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-orange-500/20;
+        @apply transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-indigo-500/20;
     }
     
     .glow {
-        box-shadow: 0 0 20px rgba(255, 165, 0, 0.5);
+        box-shadow: 0 0 20px rgba(99, 102, 241, 0.5);
     }
     
     .glow-strong {
-        box-shadow: 0 0 40px rgba(255, 165, 0, 0.7), 0 0 80px rgba(255, 165, 0, 0.3);
+        box-shadow: 0 0 40px rgba(99, 102, 241, 0.7), 0 0 80px rgba(99, 102, 241, 0.3);
     }
 }
 
@@ -147,10 +147,10 @@ code {
 
 @keyframes glow {
     0%, 100% {
-        box-shadow: 0 0 20px rgba(255, 165, 0, 0.3);
+        box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
     }
     50% {
-        box-shadow: 0 0 40px rgba(255, 165, 0, 0.6), 0 0 80px rgba(255, 165, 0, 0.3);
+        box-shadow: 0 0 40px rgba(99, 102, 241, 0.6), 0 0 80px rgba(99, 102, 241, 0.3);
     }
 }
 
