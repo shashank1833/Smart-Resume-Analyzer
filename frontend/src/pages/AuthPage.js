@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
@@ -19,6 +20,7 @@ export const AuthPage = () => {
   });
   
   const { login, register } = useAuth();
+  const { isDark } = useTheme();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -42,11 +44,15 @@ export const AuthPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-black">
-      <Card className="w-full max-w-md shadow-xl backdrop-blur-xl bg-black/60 border-gray-900" data-testid="auth-card">
+    <div className={`min-h-screen flex items-center justify-center px-4 py-12 transition-colors duration-300 ${isDark ? 'bg-black' : 'bg-gradient-to-br from-indigo-50 via-white to-purple-50'}`}>
+      <Card className={`w-full max-w-md shadow-xl backdrop-blur-xl transition-colors duration-300 ${
+        isDark 
+          ? 'bg-black/60 border-gray-900' 
+          : 'bg-white border-gray-200'
+      }`} data-testid="auth-card">
         <CardHeader>
-          <CardTitle className="text-2xl font-heading text-white">Welcome to ResumeAI</CardTitle>
-          <CardDescription className="text-gray-400">Get started with AI-powered resume analysis</CardDescription>
+          <CardTitle className={`text-2xl font-heading ${isDark ? 'text-white' : 'text-gray-900'}`}>Welcome to ResumeAI</CardTitle>
+          <CardDescription className={isDark ? 'text-gray-400' : 'text-gray-600'}>Get started with AI-powered resume analysis</CardDescription>
         </CardHeader>
         <CardContent>
           <Tabs value={isLogin ? "login" : "register"} onValueChange={(v) => setIsLogin(v === "login")}>
