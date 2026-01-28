@@ -70,11 +70,11 @@ export const LandingPage = () => {
               
               <h1 className={`text-4xl sm:text-5xl lg:text-7xl font-heading font-bold tracking-tight hover-3d ${isDark ? 'text-white' : 'text-gray-900'}`}>
                 Land Your Dream Job with{' '}
-                <span className="gradient-text animate-glow">AI Resume Screening</span>
+                <span className="gradient-text animate-glow">AI Resume Alignment</span>
               </h1>
               
               <p className={`text-xl leading-relaxed ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
-                Get instant AI-powered resume analysis, discover perfect job matches, identify skill gaps, and receive personalized recommendations to boost your career.
+                An AI-powered resume and job alignment platform that helps you understand exactly how your resume aligns with roles, identify gaps, and evolve your profile based on role-specific expectations.
               </p>
               
               <div className="flex flex-wrap gap-4">
