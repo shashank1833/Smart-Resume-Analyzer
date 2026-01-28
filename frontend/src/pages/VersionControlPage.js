@@ -249,16 +249,16 @@ export const VersionControlPage = () => {
                           </span>
                         </div>
 
-                        <p className="text-sm text-muted-foreground italic">
+                        <p className="text-sm text-gray-500 italic">
                           {version.change_summary}
                         </p>
 
                         {version.diff_metadata && (
                           <div className="flex gap-4 mt-2 text-xs">
-                            <span className="text-green-600">
+                            <span className="text-green-400">
                               +{version.diff_metadata.new_word_count || 0} words
                             </span>
-                            <span className="text-blue-600">
+                            <span className="text-blue-400">
                               {(version.diff_metadata.similarity_ratio * 100).toFixed(1)}% similarity
                             </span>
                           </div>
@@ -273,6 +273,7 @@ export const VersionControlPage = () => {
                             if (!selectedVersion1) setSelectedVersion1(version.id);
                             else setSelectedVersion2(version.id);
                           }}
+                          className="border-gray-700 text-gray-300 hover:bg-gray-800 hover:text-white"
                         >
                           Select for Compare
                         </Button>
@@ -281,7 +282,7 @@ export const VersionControlPage = () => {
                   ))}
 
                   {versions.length === 0 && (
-                    <div className="text-center py-12 text-muted-foreground">
+                    <div className="text-center py-12 text-gray-500">
                       No versions available. Upload a resume to create the first version.
                     </div>
                   )}
@@ -292,21 +293,21 @@ export const VersionControlPage = () => {
 
           {/* Comparison */}
           <TabsContent value="compare" className="space-y-4">
-            <Card>
+            <Card className="backdrop-blur-xl bg-black/60 border-gray-900">
               <CardHeader>
-                <CardTitle>Compare Two Versions</CardTitle>
-                <CardDescription>
+                <CardTitle className="text-white">Compare Two Versions</CardTitle>
+                <CardDescription className="text-gray-400">
                   Select two versions to see detailed differences
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-sm font-medium mb-2 block">Version 1</label>
+                    <label className="text-sm font-medium mb-2 block text-white">Version 1</label>
                     <select
                       value={selectedVersion1 || ''}
                       onChange={(e) => setSelectedVersion1(e.target.value)}
-                      className="w-full p-2 border rounded"
+                      className="w-full p-2 border border-gray-700 bg-gray-900 text-white rounded"
                     >
                       <option value="">Select version...</option>
                       {versions.map(v => (
@@ -318,11 +319,11 @@ export const VersionControlPage = () => {
                   </div>
 
                   <div>
-                    <label className="text-sm font-medium mb-2 block">Version 2</label>
+                    <label className="text-sm font-medium mb-2 block text-white">Version 2</label>
                     <select
                       value={selectedVersion2 || ''}
                       onChange={(e) => setSelectedVersion2(e.target.value)}
-                      className="w-full p-2 border rounded"
+                      className="w-full p-2 border border-gray-700 bg-gray-900 text-white rounded"
                     >
                       <option value="">Select version...</option>
                       {versions.map(v => (
@@ -337,7 +338,7 @@ export const VersionControlPage = () => {
                 <Button
                   onClick={handleCompare}
                   disabled={!selectedVersion1 || !selectedVersion2 || comparing}
-                  className="w-full"
+                  className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700"
                 >
                   {comparing ? (
                     <>
@@ -353,21 +354,21 @@ export const VersionControlPage = () => {
                   <div className="space-y-6 mt-6">
                     {/* Change Statistics */}
                     <div className="grid md:grid-cols-3 gap-4">
-                      <Card className="bg-green-50 border-green-200">
+                      <Card className="backdrop-blur-xl bg-green-500/10 border-green-500/30">
                         <CardContent className="pt-6 text-center">
-                          <p className="text-3xl font-bold text-green-700">
+                          <p className="text-3xl font-bold text-green-400">
                             +{comparison.change_stats.lines_added}
                           </p>
-                          <p className="text-sm text-green-600">Lines Added</p>
+                          <p className="text-sm text-green-300">Lines Added</p>
                         </CardContent>
                       </Card>
 
-                      <Card className="bg-red-50 border-red-200">
+                      <Card className="backdrop-blur-xl bg-red-500/10 border-red-500/30">
                         <CardContent className="pt-6 text-center">
-                          <p className="text-3xl font-bold text-red-700">
+                          <p className="text-3xl font-bold text-red-400">
                             -{comparison.change_stats.lines_removed}
                           </p>
-                          <p className="text-sm text-red-600">Lines Removed</p>
+                          <p className="text-sm text-red-300">Lines Removed</p>
                         </CardContent>
                       </Card>
 
