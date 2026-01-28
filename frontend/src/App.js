@@ -81,6 +81,14 @@ function App() {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/compare"
+              element={
+                <ProtectedRoute>
+                  <ResumeComparison />
+                </ProtectedRoute>
+              }
+            />
           </Routes>
           <Toaster />
         </div>
