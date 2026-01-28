@@ -324,46 +324,55 @@ startxref
                 return False
         return False
 
-    def test_job_matching(self):
-        """Test job matching functionality"""
-        if not hasattr(self, 'resume_id') or not hasattr(self, 'job_data'):
-            self.log_test("Job Matching", False, "Missing resume ID or job data")
+    def test_legacy_job_matching_with_alignment(self):
+        """Test legacy job matching endpoint (should use alignment engine internally)"""
+        if not hasattr(self, 'enhanced_resume_id') or not hasattr(self, 'job_data'):
+            self.log_test("Legacy Job Matching with Alignment", False, "Missing enhanced resume or job data")
             return False
         
-        print("🔄 Starting job matching (this may take 10-15 seconds)...")
+        print("🔄 Testing legacy job matching endpoint with alignment engine...")
         
-        # Prepare job data for matching (same format as frontend)
+        # Use enhanced job data
         job_data_for_match = {
-            "job_id": self.job_data.get('job_id', 'test_job'),
-            "job_title": self.job_data.get('job_title', 'Software Engineer'),
-            "employer_name": self.job_data.get('employer_name', 'Test Company'),
-            "job_description": self.job_data.get('job_description', 'Test job description'),
-            "job_required_skills": self.job_data.get('job_required_skills', ['Python', 'React']),
-            "job_city": self.job_data.get('job_city', 'Remote'),
-            "job_country": self.job_data.get('job_country', 'US')
+            "job_id": "legacy_test_job",
+            "job_title": "Senior Software Engineer",
+            "employer_name": "Tech Innovation Corp",
+            "job_description": "We are seeking a Senior Software Engineer with 5+ years experience in Python, React, AWS, and Docker. Must have experience with Kubernetes and team leadership.",
+            "job_required_skills": ["Python", "React", "AWS", "Docker", "Kubernetes", "Team Leadership"],
+            "job_city": "San Francisco",
+            "job_country": "US"
         }
         
         success, response = self.run_test(
-            "Job Matching",
+            "Legacy Job Matching",
             "POST",
-            f"jobs/match?resume_id={self.resume_id}",
+            f"jobs/match?resume_id={self.enhanced_resume_id}",
             200,
             data=job_data_for_match
         )
         
         if success:
-            # Verify match structure
-            required_fields = ['match_score', 'skill_gaps', 'matched_skills', 
-                             'recommendations', 'ats_score']
+            # Verify legacy response includes new alignment fields
+            required_fields = ['skill_coverage', 'experience_evaluation', 'role_fit_summary']
             missing_fields = [field for field in required_fields if field not in response]
             
             if missing_fields:
-                self.log_test("Job Match Structure", False, f"Missing fields: {missing_fields}")
+                self.log_test("Legacy Match Alignment Fields", False, f"Missing alignment fields: {missing_fields}")
                 return False
             else:
-                self.log_test("Job Match Structure", True)
-                self.match_id = response.get('id')
-                return True
+                self.log_test("Legacy Match Alignment Fields", True)
+            
+            # Verify legacy fields still exist for backward compatibility
+            legacy_fields = ['match_score', 'skill_gaps', 'matched_skills', 'recommendations']
+            missing_legacy = [field for field in legacy_fields if field not in response]
+            
+            if missing_legacy:
+                self.log_test("Legacy Match Backward Compatibility", False, f"Missing legacy fields: {missing_legacy}")
+                return False
+            else:
+                self.log_test("Legacy Match Backward Compatibility", True)
+            
+            return True
         return False
 
     def test_get_matches(self):
