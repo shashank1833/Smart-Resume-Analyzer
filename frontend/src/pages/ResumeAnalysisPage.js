@@ -305,12 +305,17 @@ export const ResumeAnalysisPage = () => {
             )}
 
             {/* Certifications */}
-            <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-indigo-500/50 hover:shadow-2xl hover:shadow-indigo-500/20 transition-all duration-300 animate-fade-in" data-testid="certifications-card">
-              <CardHeader className="bg-gradient-to-br from-yellow-50 to-orange-50">
-                <CardTitle className="flex items-center font-heading text-lg">
-                  <Award className="mr-2 w-5 h-5 text-orange-600" />
+            <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-amber-500/50 hover:shadow-2xl hover:shadow-amber-500/20 transition-all duration-300 animate-fade-in" data-testid="certifications-card">
+              <CardHeader className="bg-gradient-to-br from-amber-500/10 to-orange-500/10 border-b border-gray-800">
+                <CardTitle className="flex items-center font-heading text-lg text-white">
+                  <div className="w-8 h-8 bg-gradient-to-br from-amber-500 to-orange-600 rounded-lg flex items-center justify-center mr-2">
+                    <Award className="w-4 h-4 text-white" />
+                  </div>
                   Certifications
                 </CardTitle>
+                <CardDescription className="text-gray-400 text-sm mt-1">
+                  Professional certifications earned
+                </CardDescription>
               </CardHeader>
               <CardContent className="pt-4">
                 {analysis.certifications?.length > 0 ? (
