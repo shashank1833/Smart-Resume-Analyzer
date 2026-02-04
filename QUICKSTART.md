@@ -27,13 +27,21 @@ venv\Scripts\activate     # Windows
 
 # Install dependencies
 pip install -r requirements.txt
+sudo pip install emergentintegrations==0.1.1 --extra-index-url https://d33sy5i8bnduwe.cloudfront.net/simple/
 
-# Setup environment
-cp .env.example .env
 
-# Edit .env and add your keys:
-# - EMERGENT_LLM_KEY (required for AI features)
-# - JSEARCH_API_KEY (required for job search)
+# Setup environment - Create .env file with the following content:
+# ------------------------------------------------------------------
+# MONGO_URL=mongodb://localhost:27017
+# DB_NAME=resume_db
+# JWT_SECRET=your-secret-key-change-in-production
+# JWT_ALGORITHM=HS256
+# EMERGENT_LLM_KEY=  <-- Required: Get from emergentagent.com
+# JSEARCH_API_KEY=   <-- Required: Get from rapidapi.com
+# SENDGRID_API_KEY=
+# REDIS_URL=redis://localhost:6379/0
+# CORS_ORIGINS=*
+# ------------------------------------------------------------------
 
 # Start server
 uvicorn server:app --host 0.0.0.0 --port 8001 --reload
