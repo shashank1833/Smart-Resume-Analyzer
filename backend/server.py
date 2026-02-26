@@ -1064,6 +1064,117 @@ async def search_jobs_internal(query: str, num_pages: int = 1):
         logger.error(f"Job search failed: {str(e)}")
         return {"data": []}
 
+# ==================== AUDIT ENDPOINTS ====================
+
+@api_router.get("/audit/activity-log")
+async def get_audit_activity_log(
+    event_type: Optional[str] = None,
+    date_from: Optional[str] = None,
+    date_to: Optional[str] = None,
+    page: int = 1,
+    limit: int = 50,
+    current_user: User = Depends(verify_token)
+):
+    """Get paginated, filterable activity log for the current user"""
+    try:
+        query = {"user_id": current_user.id}
+        
+        if event_type and event_type != "all":
+            query["event_type"] = event_type
+        
+        if date_from:
+            query.setdefault("timestamp", {})
+            query["timestamp"]["$gte"] = date_from
+        
+        if date_to:
+            query.setdefault("timestamp", {})
+            query["timestamp"]["$lte"] = date_to
+        
+        # Get total count
+        total = await db.analytics_events.count_documents(query)
+        
+        # Get paginated results
+        skip = (page - 1) * limit
+        events = await db.analytics_events.find(
+            query, {"_id": 0}
+        ).sort("timestamp", -1).skip(skip).limit(limit).to_list(limit)
+        
+        return {
+            "events": events,
+            "total": total,
+            "page": page,
+            "limit": limit,
+            "total_pages": max(1, (total + limit - 1) // limit)
+        }
+        
+    except Exception as e:
+        logger.error(f"Failed to get audit log: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to get audit log: {str(e)}")
+
+
+@api_router.get("/audit/summary")
+async def get_audit_summary(current_user: User = Depends(verify_token)):
+    """Get audit summary statistics for the current user"""
+    try:
+        user_id = current_user.id
+        
+        # Count events by type
+        type_pipeline = [
+            {"$match": {"user_id": user_id}},
+            {"$group": {"_id": "$event_type", "count": {"$sum": 1}}},
+            {"$sort": {"count": -1}}
+        ]
+        type_cursor = db.analytics_events.aggregate(type_pipeline)
+        type_results = await type_cursor.to_list(length=100)
+        
+        event_counts = {}
+        total_events = 0
+        for item in type_results:
+            event_counts[item["_id"]] = item["count"]
+            total_events += item["count"]
+        
+        # Get daily activity for last 30 days
+        thirty_days_ago = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()
+        daily_pipeline = [
+            {"$match": {"user_id": user_id, "timestamp": {"$gte": thirty_days_ago}}},
+            {
+                "$group": {
+                    "_id": {"$substr": ["$timestamp", 0, 10]},
+                    "count": {"$sum": 1}
+                }
+            },
+            {"$sort": {"_id": 1}}
+        ]
+        daily_cursor = db.analytics_events.aggregate(daily_pipeline)
+        daily_results = await daily_cursor.to_list(length=31)
+        
+        daily_activity = [{"date": item["_id"], "count": item["count"]} for item in daily_results]
+        
+        # Get most recent activity
+        recent_events = await db.analytics_events.find(
+            {"user_id": user_id}, {"_id": 0}
+        ).sort("timestamp", -1).limit(5).to_list(5)
+        
+        return {
+            "total_events": total_events,
+            "event_counts": event_counts,
+            "daily_activity": daily_activity,
+            "recent_events": recent_events,
+            "summary": {
+                "resumes_uploaded": event_counts.get("resume_uploaded", 0),
+                "resumes_analyzed": event_counts.get("resume_analyzed", 0),
+                "jobs_matched": event_counts.get("job_matched", 0),
+                "versions_created": event_counts.get("version_created", 0),
+                "resumes_compared": event_counts.get("resume_compared", 0),
+                "logins": event_counts.get("user_login", 0)
+            }
+        }
+        
+    except Exception as e:
+        logger.error(f"Failed to get audit summary: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to get audit summary: {str(e)}")
+
+
 # ==================== HEALTH & METRICS ENDPOINTS ====================
 
 @api_router.get("/health")
