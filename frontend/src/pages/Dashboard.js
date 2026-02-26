@@ -4,7 +4,7 @@ import axios from 'axios';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { useTheme } from '../context/ThemeContext';
-import { Upload, FileText, TrendingUp, Target, Loader2, AlertTriangle, Trash2, BarChart3, GitBranch, Zap, GitCompare, CheckCircle2, Sparkles, Rocket, Star, ArrowRight } from 'lucide-react';
+import { Upload, FileText, TrendingUp, Target, Loader2, AlertTriangle, Trash2, BarChart3, GitBranch, Zap, GitCompare, CheckCircle2, Sparkles, Rocket, Star, ArrowRight, Shield } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   AlertDialog,
