@@ -130,6 +130,14 @@ export const Navbar = () => {
                     >
                       Version History
                     </DropdownMenuItem>
+                    <DropdownMenuItem 
+                      onClick={() => navigate('/audit')}
+                      className={`cursor-pointer ${
+                        isDark ? 'text-gray-300 hover:bg-gray-800' : 'text-gray-700 hover:bg-gray-100'
+                      }`}
+                    >
+                      Audit Trail
+                    </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
 
