@@ -354,7 +354,7 @@ export const Dashboard = () => {
         </div>
 
         {/* Quick Actions Grid with 3D Cards */}
-        <div className="grid md:grid-cols-4 gap-6 mb-12">
+        <div className="grid md:grid-cols-5 gap-6 mb-12">
           {quickActions.map((action, index) => (
             <div
               key={index}
