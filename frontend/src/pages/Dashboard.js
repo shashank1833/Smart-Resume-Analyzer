@@ -376,7 +376,7 @@ export const Dashboard = () => {
                     : 'translateZ(0)',
                   transformStyle: 'preserve-3d',
                   boxShadow: hoveredAction === index 
-                    ? `0 30px 60px -15px rgba(${action.color === 'indigo' ? '99, 102, 241' : action.color === 'purple' ? '168, 85, 247' : action.color === 'fuchsia' ? '217, 70, 239' : '34, 197, 94'}, 0.5)` 
+                    ? `0 30px 60px -15px rgba(${action.color === 'indigo' ? '99, 102, 241' : action.color === 'purple' ? '168, 85, 247' : action.color === 'fuchsia' ? '217, 70, 239' : action.color === 'cyan' ? '6, 182, 212' : '34, 197, 94'}, 0.5)` 
                     : 'none'
                 }}
               >
