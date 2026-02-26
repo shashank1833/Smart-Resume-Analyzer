@@ -403,10 +403,33 @@ metadata:
   run_ui: false
 
 test_plan:
-  current_focus: []
+  current_focus:
+    - "Audit Activity Log API"
+    - "Audit Summary API"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: |
+      NEW FEATURE: Audit Trail Page
+      
+      BACKEND ENDPOINTS ADDED:
+      1. GET /api/audit/activity-log - Paginated activity log with filters
+         - Query params: event_type, date_from, date_to, page (default 1), limit (default 50)
+         - Returns: { events, total, page, limit, total_pages }
+      2. GET /api/audit/summary - Audit summary statistics
+         - Returns: { total_events, event_counts, daily_activity, recent_events, summary }
+      
+      Both endpoints require authentication (Bearer token).
+      
+      FRONTEND:
+      - AuditPage.js at /audit route (protected)
+      - Added to Navbar dropdown and Dashboard quick actions
+      
+      Please test the two new audit backend endpoints.
+      Data comes from analytics_events collection which is populated by the analytics_tracker service.
 
 agent_communication:
   - agent: "main"
