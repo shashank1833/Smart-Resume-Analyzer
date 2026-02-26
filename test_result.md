@@ -342,6 +342,30 @@ backend:
         agent: "testing"
         comment: "✅ PASSED - Bulk job matching working excellently. Background processing, session tracking, and top matches ranking all functional. Completed successfully within 30 seconds."
 
+  - task: "Audit Activity Log API"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented GET /api/audit/activity-log endpoint with pagination, filtering by event_type, date_from, date_to. Returns paginated events from analytics_events collection."
+
+  - task: "Audit Summary API"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented GET /api/audit/summary endpoint returning total_events, event_counts by type, daily_activity for last 30 days, recent_events, and summary breakdown."
+
   - task: "Health Check and Metrics Endpoints"
     implemented: true
     working: true
