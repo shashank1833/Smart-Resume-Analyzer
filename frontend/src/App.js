@@ -15,6 +15,7 @@ import { AnalyticsPage } from "./pages/AnalyticsPage";
 import { VersionControlPage } from "./pages/VersionControlPage";
 import { BulkMatchingPage } from "./pages/BulkMatchingPage";
 import { ResumeComparison } from "./pages/ResumeComparison";
+import { AuditPage } from "./pages/AuditPage";
 import { Toaster } from "./components/ui/sonner";
 
 function App() {
