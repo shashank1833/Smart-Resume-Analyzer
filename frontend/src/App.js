@@ -92,6 +92,14 @@ function App() {
                   </ProtectedRoute>
                 }
               />
+              <Route
+                path="/audit"
+                element={
+                  <ProtectedRoute>
+                    <AuditPage />
+                  </ProtectedRoute>
+                }
+              />
             </Routes>
             <Toaster />
           </div>
