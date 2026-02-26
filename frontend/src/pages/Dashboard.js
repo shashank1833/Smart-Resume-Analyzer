@@ -240,6 +240,14 @@ export const Dashboard = () => {
       color: 'green',
       gradient: 'from-green-500 to-emerald-600',
       onClick: toggleComparisonMode
+    },
+    { 
+      title: 'Audit Trail', 
+      desc: 'View complete activity log and audit history',
+      icon: Shield, 
+      color: 'cyan',
+      gradient: 'from-cyan-500 to-teal-600',
+      onClick: () => navigate('/audit')
     }
   ];
 
