@@ -1,265 +1,192 @@
-import React, { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Button } from '../components/ui/button';
 import { Footer } from '../components/Footer';
-import { useTheme } from '../context/ThemeContext';
-import { ArrowRight, FileSearch, Target, TrendingUp, Award, Sparkles, CheckCircle, Zap, Rocket } from 'lucide-react';
+import { ArrowRight, FileSearch, Target, TrendingUp, Award, Sparkles, CheckCircle, BarChart3 } from 'lucide-react';
+
+const features = [
+  {
+    icon: FileSearch,
+    title: 'Deep Resume Analysis',
+    desc: 'Understand exactly what your resume communicates to recruiters — and what it misses.',
+  },
+  {
+    icon: Target,
+    title: 'Role Alignment',
+    desc: 'See transparent skill coverage and experience fit for any position before you apply.',
+  },
+  {
+    icon: TrendingUp,
+    title: 'Version Tracking',
+    desc: 'Evolve your resume over time. Track improvements and spot repeated weaknesses.',
+  },
+  {
+    icon: Award,
+    title: 'Skill Gap Insights',
+    desc: 'Know which skills are matched, partial, or missing — with a path to close each gap.',
+  },
+  {
+    icon: Sparkles,
+    title: 'AI Recommendations',
+    desc: 'Get specific, actionable suggestions tailored to your target roles.',
+  },
+  {
+    icon: BarChart3,
+    title: 'Bulk Comparison',
+    desc: 'Compare your resume against multiple jobs at once and find your best-fit opportunities.',
+  },
+];
 
 export const LandingPage = () => {
-  const [hoveredCard, setHoveredCard] = useState(null);
-  const { isDark } = useTheme();
+  const [visible, setVisible] = useState(false);
+  const heroRef = useRef(null);
+  const featureRefs = useRef([]);
+  const [visibleFeatures, setVisibleFeatures] = useState(new Set());
 
-  const features = [
-    {
-      icon: <FileSearch className="w-8 h-8" />,
-      title: "Resume Analysis",
-      description: "AI analyzes what your resume communicates, fails to communicate, and how recruiters will likely perceive it.",
-      color: "from-indigo-400 to-purple-500"
-    },
-    {
-      icon: <Target className="w-8 h-8" />,
-      title: "Job Alignment",
-      description: "See transparent skill coverage analysis, experience signals, and role fit summaries for any position.",
-      color: "from-purple-500 to-violet-600"
-    },
-    {
-      icon: <TrendingUp className="w-8 h-8" />,
-      title: "Version Tracking",
-      description: "Track your resume evolution over time. See what improved, what stagnated, and detect repeated weaknesses.",
-      color: "from-violet-500 to-fuchsia-500"
-    },
-    {
-      icon: <Award className="w-8 h-8" />,
-      title: "Skill Gap Analysis",
-      description: "Understand exactly which skills are matched, partially matched, or missing for each role.",
-      color: "from-indigo-400 to-purple-500"
-    },
-    {
-      icon: <Sparkles className="w-8 h-8" />,
-      title: "Actionable Insights",
-      description: "Get specific, defensible recommendations to strengthen your resume for target roles.",
-      color: "from-purple-500 to-violet-600"
-    },
-    {
-      icon: <CheckCircle className="w-8 h-8" />,
-      title: "Bulk Comparison",
-      description: "Compare your resume against multiple jobs at once. Find your best-fit opportunities quickly.",
-      color: "from-violet-500 to-fuchsia-500"
-    }
-  ];
+  useEffect(() => { setVisible(true); }, []);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const idx = featureRefs.current.indexOf(entry.target);
+            if (idx !== -1) setVisibleFeatures((prev) => new Set([...prev, idx]));
+          }
+        });
+      },
+      { threshold: 0.2 }
+    );
+    featureRefs.current.forEach((ref) => { if (ref) observer.observe(ref); });
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <div className={`min-h-screen transition-colors duration-300 ${isDark ? 'bg-black' : 'bg-gradient-to-br from-indigo-50 via-white to-purple-50'}`} style={{ perspective: '1000px' }}>
-      {/* Hero Section with 3D */}
-      <section className="relative py-20 lg:py-32 px-4 sm:px-6 lg:px-8 overflow-hidden">
-        {/* Animated 3D background elements */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className={`absolute top-1/4 left-1/4 w-96 h-96 rounded-full blur-3xl animate-float animate-rotate3d ${isDark ? 'bg-indigo-500/10' : 'bg-indigo-400/20'}`}></div>
-          <div className={`absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full blur-3xl animate-float animate-spin3d ${isDark ? 'bg-purple-500/10' : 'bg-purple-400/20'}`} style={{ animationDelay: '1s' }}></div>
-          <div className={`absolute top-1/2 left-1/2 w-64 h-64 rounded-full blur-3xl animate-pulse-slow ${isDark ? 'bg-fuchsia-500/5' : 'bg-fuchsia-400/10'}`}></div>
-        </div>
+    <div className="min-h-screen bg-cream-100">
+      {/* Hero */}
+      <section ref={heroRef} className="relative min-h-screen flex items-center justify-center overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-cream-100 via-cream-200/40 to-cream-100" />
+        <div className="absolute top-20 left-1/4 w-96 h-96 bg-cream-300/30 rounded-full blur-3xl" />
+        <div className="absolute bottom-20 right-1/4 w-80 h-80 bg-sand/20 rounded-full blur-3xl" />
 
-        <div className="max-w-7xl mx-auto relative z-10">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div className="space-y-8 animate-slide-in-left">
-              <div className={`inline-flex items-center space-x-2 glass-effect px-4 py-2 rounded-full hover-3d ${isDark ? '' : 'bg-white/80 shadow-lg'}`}>
-                <Zap className="w-4 h-4 text-indigo-400 animate-pulse" />
-                <span className={`text-sm font-medium ${isDark ? 'text-indigo-400' : 'text-indigo-600'}`}>AI-Powered Resume Analysis</span>
-                <Rocket className="w-4 h-4 text-purple-400 animate-bounce3d" />
-              </div>
-              
-              <h1 className={`text-4xl sm:text-5xl lg:text-7xl font-heading font-bold tracking-tight hover-3d ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                Land Your Dream Job with{' '}
-                <span className="gradient-text animate-glow">AI Resume Alignment</span>
-              </h1>
-              
-              <p className={`text-xl leading-relaxed ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
-                An AI-powered resume and job alignment platform that helps you understand exactly how your resume aligns with roles, identify gaps, and evolve your profile based on role-specific expectations.
-              </p>
-              
-              <div className="flex flex-wrap gap-4">
-                <Link to="/auth" data-testid="hero-get-started-btn">
-                  <Button 
-                    size="lg" 
-                    className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white shadow-2xl shadow-indigo-500/50 hover:shadow-indigo-500/70 transition-all duration-500 hover:scale-110 hover:-translate-y-1 text-lg px-8 py-6"
-                  >
-                    Get Started Free
-                    <ArrowRight className="ml-2 w-5 h-5 animate-bounce3d" />
-                  </Button>
-                </Link>
-                <Button 
-                  size="lg" 
-                  className={`glass-effect hover:scale-105 transition-all duration-300 text-lg px-8 py-6 ${
-                    isDark 
-                      ? 'text-gray-300 hover:text-white' 
-                      : 'text-gray-700 hover:text-gray-900 bg-white/80 shadow-lg'
-                  }`}
-                  data-testid="hero-learn-more-btn"
-                >
-                  Learn More
-                </Button>
-              </div>
-
-              {/* 3D Stats */}
-              <div className="grid grid-cols-3 gap-6 pt-8">
-                {[
-                  { value: '10K+', label: 'Active Users' },
-                  { value: '95%', label: 'Match Rate' },
-                  { value: '500K+', label: 'Resumes Analyzed' }
-                ].map((stat, idx) => (
-                  <div key={idx} className={`text-center p-4 rounded-xl hover-3d cursor-pointer ${
-                    isDark 
-                      ? 'glass-card' 
-                      : 'bg-white/80 shadow-lg border border-gray-200'
-                  }`}>
-                    <div className="text-4xl font-bold gradient-text animate-pulse-slow">{stat.value}</div>
-                    <div className={`text-sm mt-1 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>{stat.label}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="relative lg:pl-8 animate-slide-in-right">
-              <div className="relative group">
-                <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500/30 to-purple-500/30 blur-3xl rounded-full animate-pulse-slow"></div>
-                <img 
-                  src="https://images.pexels.com/photos/3184649/pexels-photo-3184649.jpeg" 
-                  alt="Professional resume analysis" 
-                  className="relative rounded-2xl shadow-2xl w-full h-auto object-cover border-2 border-indigo-500/30 animate-float hover:scale-105 transition-transform duration-500"
-                  style={{ transform: 'rotateY(5deg) rotateX(-2deg)', transformStyle: 'preserve-3d' }}
-                />
-                {/* 3D Floating elements */}
-                <div className="absolute -top-4 -right-4 w-20 h-20 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full animate-bounce3d shadow-2xl"></div>
-                <div className="absolute -bottom-4 -left-4 w-16 h-16 bg-gradient-to-br from-purple-500 to-fuchsia-600 rounded-full animate-float shadow-2xl"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Features Section with 3D Cards */}
-      <section className={`py-20 px-4 sm:px-6 lg:px-8 transition-colors duration-300 ${isDark ? 'bg-black' : 'bg-white'}`} style={{ perspective: '2000px' }}>
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16 space-y-4 animate-fade-in">
-            <h2 className={`text-4xl md:text-5xl font-heading font-bold hover-3d ${isDark ? 'text-white' : 'text-gray-900'}`}>
-              Powerful Features to{' '}
-              <span className="gradient-text animate-glow">Accelerate Your Career</span>
-            </h2>
-            <p className={`text-xl max-w-2xl mx-auto ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-              Everything you need to optimize your resume and land your next opportunity
-            </p>
+        <div className={`relative z-10 text-center px-6 max-w-5xl mx-auto transition-all duration-1000 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+          <div className="inline-flex items-center gap-2 bg-white/60 backdrop-blur-sm rounded-full px-4 py-2 mb-8 border border-cream-300/50">
+            <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+            <span className="text-sm text-bark-500">AI-powered career intelligence</span>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {features.map((feature, index) => (
-              <div 
-                key={index} 
-                className={`group relative p-8 rounded-2xl backdrop-blur-xl border transition-all duration-500 overflow-hidden cursor-pointer ${
-                  isDark 
-                    ? 'bg-black/60 border-gray-800/50 hover:border-indigo-500/70' 
-                    : 'bg-white border-gray-200 hover:border-indigo-400 shadow-lg hover:shadow-xl'
-                }`}
-                data-testid={`feature-card-${index}`}
-                style={{
-                  transform: hoveredCard === index ? 'translateZ(40px) rotateX(5deg) rotateY(5deg) scale(1.05)' : 'translateZ(0)',
-                  transformStyle: 'preserve-3d',
-                  transition: 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)',
-                  boxShadow: hoveredCard === index ? '0 25px 50px -12px rgba(99, 102, 241, 0.5)' : 'none'
-                }}
-                onMouseEnter={() => setHoveredCard(index)}
-                onMouseLeave={() => setHoveredCard(null)}
-              >
-                {/* Animated gradient background */}
-                <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-purple-500/5 to-fuchsia-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                
-                {/* Animated particles */}
-                <div className="absolute inset-0 overflow-hidden opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                  <div className="absolute top-0 left-0 w-2 h-2 bg-indigo-500 rounded-full animate-bounce3d"></div>
-                  <div className="absolute top-1/2 right-0 w-2 h-2 bg-purple-500 rounded-full animate-float"></div>
-                  <div className="absolute bottom-0 left-1/2 w-2 h-2 bg-fuchsia-500 rounded-full animate-pulse"></div>
-                </div>
-                
-                {/* Content with 3D transform */}
-                <div className="relative z-10" style={{ transform: 'translateZ(20px)' }}>
-                  <div 
-                    className={`w-20 h-20 bg-gradient-to-br ${feature.color} rounded-2xl flex items-center justify-center text-white mb-6 shadow-2xl group-hover:shadow-indigo-500/50`}
-                    style={{
-                      transform: hoveredCard === index ? 'translateZ(30px) rotateY(360deg) scale(1.1)' : 'translateZ(10px)',
-                      transition: 'all 0.8s cubic-bezier(0.4, 0, 0.2, 1)'
-                    }}
-                  >
-                    {feature.icon}
-                  </div>
-                  <h3 className={`text-2xl font-heading font-bold mb-4 group-hover:gradient-text transition-all duration-300 ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                    {feature.title}
-                  </h3>
-                  <p className={`group-hover:text-gray-300 transition-colors duration-300 leading-relaxed ${isDark ? 'text-gray-500' : 'text-gray-600'}`}>
-                    {feature.description}
-                  </p>
-                </div>
+          <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-sans font-semibold text-bark-800 leading-[1.05] tracking-tight mb-8">
+            Your resume,{' '}
+            <span className="font-serif-italic font-normal text-bark-600">understood</span>
+          </h1>
 
-                {/* 3D Corner accent */}
-                <div 
-                  className="absolute -top-2 -right-2 w-24 h-24 bg-gradient-to-br from-indigo-500/20 to-transparent rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl"
-                  style={{ transform: 'translateZ(5px)' }}
-                ></div>
-                
-                {/* Border glow */}
-                <div className="absolute inset-0 rounded-2xl border-2 border-transparent group-hover:border-indigo-500/50 transition-all duration-500"></div>
+          <p className="text-lg sm:text-xl text-bark-400 max-w-2xl mx-auto mb-12 leading-relaxed">
+            ResumeAI analyzes how your resume reads to recruiters, identifies gaps, and helps you align with the roles you actually want.
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Link to="/auth" className="inline-flex items-center gap-2 bg-bark-800 text-cream-100 text-base font-medium px-7 py-3.5 rounded-full hover:bg-bark-900 transition-all shadow-soft-md hover:shadow-soft-lg active:scale-[0.98]">
+              Start for free <ArrowRight className="w-4 h-4" />
+            </Link>
+            <a href="#features" className="inline-flex items-center gap-2 text-bark-500 hover:text-bark-800 text-base font-medium px-7 py-3.5 rounded-full border border-cream-300 hover:border-bark-300 transition-all bg-white/40 backdrop-blur-sm">
+              See how it works
+            </a>
+          </div>
+
+          <div className="flex items-center justify-center gap-8 mt-16">
+            {['No credit card required', 'Free to start', 'Cancel anytime'].map((item) => (
+              <div key={item} className="flex items-center gap-2 text-sm text-bark-400/70">
+                <CheckCircle className="w-4 h-4 text-bark-300" />
+                <span>{item}</span>
               </div>
             ))}
           </div>
         </div>
+
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+          <div className="w-6 h-10 rounded-full border-2 border-bark-300/30 flex justify-center pt-2">
+            <div className="w-1 h-2.5 rounded-full bg-bark-300/40" />
+          </div>
+        </div>
       </section>
 
-      {/* CTA Section with 3D */}
-      <section className={`py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden transition-colors duration-300 ${isDark ? 'bg-black' : 'bg-gradient-to-br from-indigo-50 to-purple-50'}`}>
-        <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-fuchsia-500/10 animate-pulse-slow"></div>
-        
-        {/* 3D Floating elements */}
-        <div className={`absolute top-10 left-10 w-32 h-32 rounded-full blur-2xl animate-float ${isDark ? 'bg-indigo-500/20' : 'bg-indigo-400/30'}`}></div>
-        <div className={`absolute bottom-10 right-10 w-40 h-40 rounded-full blur-2xl animate-bounce3d ${isDark ? 'bg-purple-500/20' : 'bg-purple-400/30'}`}></div>
-        
-        <div className="max-w-5xl mx-auto text-center relative z-10">
-          <div className={`backdrop-blur-xl border p-12 rounded-3xl space-y-8 hover-3d shadow-2xl ${
-            isDark 
-              ? 'bg-black/60 border-gray-800/50 shadow-indigo-500/20' 
-              : 'bg-white/80 border-gray-200 shadow-indigo-500/10'
-          }`}>
-            <h2 className={`text-4xl md:text-5xl font-heading font-bold animate-slide-in-left ${isDark ? 'text-white' : 'text-gray-900'}`}>
-              Ready to Transform Your{' '}
-              <span className="gradient-text animate-glow">Job Search?</span>
-            </h2>
-            <p className={`text-xl max-w-2xl mx-auto animate-slide-in-right ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
-              Join thousands of professionals who have successfully landed their dream jobs with AI-powered insights.
+      {/* About */}
+      <section id="about" className="relative bg-bark-800 rounded-t-[25px] -mt-6 z-10">
+        <div className="max-w-6xl mx-auto px-6 py-24">
+          <div className="max-w-3xl mx-auto text-center mb-20">
+            <p className="text-xl sm:text-2xl text-cream-300/70 leading-relaxed">
+              We build tools that respect your attention. Designed for clarity, presence, and calm productivity.
             </p>
-            <Link to="/auth" data-testid="cta-get-started-btn">
-              <Button 
-                size="lg" 
-                className="bg-gradient-to-r from-indigo-500 via-purple-600 to-fuchsia-600 hover:from-indigo-600 hover:via-purple-700 hover:to-fuchsia-700 text-white text-xl px-12 py-8 shadow-2xl shadow-indigo-500/50 hover:shadow-indigo-500/80 transition-all duration-500 hover:scale-110 hover:-translate-y-2 animate-glow"
-              >
-                <Rocket className="mr-3 w-6 h-6 animate-bounce3d" />
-                Start Your Free Analysis
-                <ArrowRight className="ml-3 w-6 h-6 animate-bounce3d" />
-              </Button>
-            </Link>
-            
-            {/* Trust indicators */}
-            <div className="flex justify-center items-center gap-8 pt-6">
-              <div className={`flex items-center gap-2 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-                <CheckCircle className="w-5 h-5 text-green-500" />
-                <span>No credit card required</span>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-16 items-start">
+            <div className="flex items-start">
+              <div className="w-12 h-12 bg-cream-100/10 rounded-2xl flex items-center justify-center flex-shrink-0">
+                <span className="text-cream-100 font-semibold text-lg">R</span>
               </div>
-              <div className={`flex items-center gap-2 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-                <CheckCircle className="w-5 h-5 text-green-500" />
-                <span>Cancel anytime</span>
-              </div>
+            </div>
+
+            <div>
+              <p className="text-2xl sm:text-3xl text-cream-200/70 leading-relaxed font-light">
+                We make AI tools that help you understand your career story. But most importantly, we help you remember what{' '}
+                <span className="font-serif-italic text-cream-100">intentional growth</span>{' '}
+                looks like when software works with you, not against you.
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Footer */}
+      {/* Features */}
+      <section id="features" className="bg-cream-100 py-24">
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-sans font-semibold text-bark-800 mb-4">
+              Built for <span className="font-serif-italic text-bark-600">clarity</span>
+            </h2>
+            <p className="text-bark-400 max-w-lg mx-auto">
+              Every feature designed to help you understand where you stand and where to go next.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {features.map((f, i) => {
+              const Icon = f.icon;
+              return (
+                <div
+                  key={i}
+                  ref={(el) => (featureRefs.current[i] = el)}
+                  className={`group bg-white rounded-3xl p-8 border border-cream-200/60 shadow-soft hover:shadow-soft-md transition-all duration-500 hover:-translate-y-1 ${visibleFeatures.has(i) ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}
+                  style={{ transitionDelay: `${i * 80}ms` }}
+                >
+                  <div className="w-12 h-12 bg-cream-100 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-cream-200 transition-colors">
+                    <Icon className="w-5 h-5 text-bark-600" />
+                  </div>
+                  <h3 className="text-lg font-semibold text-bark-800 mb-2">{f.title}</h3>
+                  <p className="text-sm text-bark-400 leading-relaxed">{f.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="bg-cream-100 pb-24">
+        <div className="max-w-3xl mx-auto px-6">
+          <div className="bg-white rounded-3xl p-12 sm:p-16 text-center border border-cream-200/60 shadow-soft-md">
+            <h2 className="text-3xl sm:text-4xl font-sans font-semibold text-bark-800 mb-4">
+              Ready to get <span className="font-serif-italic text-bark-600">started</span>?
+            </h2>
+            <p className="text-bark-400 max-w-md mx-auto mb-8 leading-relaxed">
+              Join professionals who have found clarity in their career path with AI-powered resume insights.
+            </p>
+            <Link to="/auth" className="inline-flex items-center gap-2 bg-bark-800 text-cream-100 text-sm font-medium px-6 py-3 rounded-full hover:bg-bark-900 transition-all shadow-soft hover:shadow-soft-md active:scale-[0.98]">
+              Start for free <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
       <Footer />
     </div>
   );

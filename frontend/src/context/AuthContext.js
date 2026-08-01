@@ -67,6 +67,16 @@ export const AuthProvider = ({ children }) => {
     return userData;
   };
 
+  const googleLogin = async (credential) => {
+    const response = await axios.post(`${API}/auth/google`, { credential });
+    const { token: newToken, user: userData } = response.data;
+    localStorage.setItem('token', newToken);
+    setToken(newToken);
+    setUser(userData);
+    axios.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
+    return userData;
+  };
+
   const logout = () => {
     localStorage.removeItem('token');
     setToken(null);
@@ -75,7 +85,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, login, register, logout, loading }}>
+    <AuthContext.Provider value={{ user, token, login, register, googleLogin, logout, loading }}>
       {children}
     </AuthContext.Provider>
   );

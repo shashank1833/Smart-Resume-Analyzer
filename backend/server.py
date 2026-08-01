@@ -1,5 +1,8 @@
 from fastapi import FastAPI, APIRouter, HTTPException, Depends, UploadFile, File, status, BackgroundTasks
+from google.oauth2 import id_token as google_id_token
+from google.auth.transport import requests as google_requests
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.responses import Response
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -17,15 +20,14 @@ from emergentintegrations.llm.chat import LlmChat, UserMessage
 import json
 import requests
 import asyncio
+import re
 import pydantic
 from bson import ObjectId
 
 # Fix MongoDB ObjectId JSON serialization for newer Pydantic versions
 try:
-    # For Pydantic v1
     pydantic.json.ENCODERS_BY_TYPE[ObjectId] = str
 except AttributeError:
-    # For Pydantic v2, we'll handle ObjectId serialization in the response model
     pass
 
 # Import new middleware and services
@@ -33,12 +35,19 @@ from middleware.logging_middleware import RequestLoggingMiddleware, setup_struct
 from middleware.rate_limit import RateLimitMiddleware
 from middleware.metrics import MetricsMiddleware, metrics_endpoint, RESUME_UPLOADS, RESUME_ANALYSIS, JOB_MATCHES, BULK_MATCHES, MATCH_SCORE_DISTRIBUTION
 from utils.pdf_extractor import pdf_extractor
+from utils.docx_extractor import extract_docx
+from utils.pdf_generator import generate_resume_pdf
 from services.version_control import ResumeVersionControl
 from services.matching_algorithm import job_matcher
 from services.alignment_engine import alignment_engine
 from services.resume_insights import resume_insights
 from services.analytics_tracker import create_analytics_tracker
 from services.cache_service import cache_service
+from services.ats_engine import ats_engine
+from services.resume_parser import resume_parser
+from services.career_advisor import career_advisor
+from services.learning_roadmap import learning_roadmap_generator
+from services.mock_interview import mock_interviewer
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -51,7 +60,9 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key')
+JWT_SECRET = os.environ.get('JWT_SECRET')
+if not JWT_SECRET:
+    raise RuntimeError("JWT_SECRET environment variable is required")
 JWT_ALGORITHM = 'HS256'
 JWT_EXPIRATION_HOURS = 24 * 7
 
@@ -76,6 +87,9 @@ class UserCreate(BaseModel):
 class UserLogin(BaseModel):
     email: EmailStr
     password: str
+
+class GoogleLoginRequest(BaseModel):
+    credential: str
 
 class User(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -109,6 +123,12 @@ class ResumeAnalysis(BaseModel):
     domain_expertise: List[str]
     summary: str
     communication_insights: Optional[Dict[str, Any]] = None
+    parsed_name: Optional[str] = None
+    contact: Optional[Dict[str, str]] = None
+    experience_entries: Optional[List[Dict[str, Any]]] = None
+    projects: Optional[List[Dict[str, Any]]] = None
+    achievements: Optional[List[str]] = None
+    ats_score: Optional[Dict[str, Any]] = None
 
 class JobAlignment(BaseModel):
     """Job alignment analysis result - replaces ATS scoring"""
@@ -123,6 +143,41 @@ class JobAlignment(BaseModel):
     alignment_assessment: Dict[str, Any]
     actionable_insights: List[Dict[str, Any]]
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+# --- New Models for Career Advisor, Roadmap, Mock Interview ---
+
+class CareerChatMessage(BaseModel):
+    message: str
+
+class CareerConversation(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    title: str = "New Conversation"
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class CareerConversationWithMessages(CareerConversation):
+    messages: List[Dict[str, Any]] = []
+
+class RoadmapGenerateRequest(BaseModel):
+    target_role: str
+    additional_context: Optional[str] = None
+
+class RoadmapProgressUpdate(BaseModel):
+    skill_name: str
+    completed: bool = True
+
+class InterviewStartRequest(BaseModel):
+    interview_type: str
+    difficulty: str = "medium"
+    company: Optional[str] = None
+    job_description: Optional[str] = None
+    resume_id: Optional[str] = None
+
+class InterviewAnswerRequest(BaseModel):
+    question_id: str
+    answer: str
 
 async def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     try:
@@ -191,10 +246,62 @@ async def login(credentials: UserLogin):
 async def get_current_user(current_user: User = Depends(verify_token)):
     return current_user
 
+@api_router.post("/auth/google", response_model=TokenResponse)
+async def google_login(request: GoogleLoginRequest):
+    try:
+        client_id = os.environ.get('GOOGLE_CLIENT_ID', '')
+        idinfo = google_id_token.verify_firebase_token(
+            request.credential,
+            google_requests.Request(),
+            audience=client_id
+        )
+    except Exception:
+        try:
+            idinfo = google_id_token.verify_oauth2_token(
+                request.credential,
+                google_requests.Request(),
+                client_id
+            )
+        except Exception:
+            raise HTTPException(status_code=401, detail="Invalid Google credential")
+    
+    google_email = idinfo.get('email')
+    google_name = idinfo.get('name', '')
+    google_picture = idinfo.get('picture', '')
+    
+    if not google_email:
+        raise HTTPException(status_code=400, detail="No email in Google token")
+    
+    user_dict = await db.users.find_one({"email": google_email}, {"_id": 0})
+    
+    if user_dict:
+        if isinstance(user_dict.get('created_at'), str):
+            user_dict['created_at'] = datetime.fromisoformat(user_dict['created_at'])
+        user = User(**user_dict)
+    else:
+        user = User(email=google_email, name=google_name)
+        user_dict = user.model_dump()
+        user_dict['password_hash'] = bcrypt.hashpw(str(uuid.uuid4()).encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+        user_dict['auth_provider'] = 'google'
+        user_dict['created_at'] = user_dict['created_at'].isoformat()
+        await db.users.insert_one(user_dict)
+    
+    token_payload = {
+        'user_id': user.id,
+        'email': user.email,
+        'exp': datetime.now(timezone.utc) + timedelta(hours=JWT_EXPIRATION_HOURS)
+    }
+    token = jwt.encode(token_payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+    
+    return TokenResponse(token=token, user=user)
+
 @api_router.post("/resumes/upload", response_model=Resume)
 async def upload_resume(file: UploadFile = File(...), current_user: User = Depends(verify_token)):
-    if not file.filename.endswith('.pdf'):
-        raise HTTPException(status_code=400, detail="Only PDF files are supported")
+    is_pdf = file.filename.endswith('.pdf')
+    is_docx = file.filename.endswith('.docx')
+    
+    if not is_pdf and not is_docx:
+        raise HTTPException(status_code=400, detail="Only PDF and DOCX files are supported")
     
     # Check if resume with same filename already exists
     existing_resume = await db.resumes.find_one(
@@ -215,22 +322,25 @@ async def upload_resume(file: UploadFile = File(...), current_user: User = Depen
     contents = await file.read()
     
     try:
-        # Use advanced PDF extraction
-        extraction_result = pdf_extractor.extract_text_hybrid(contents)
-        text = extraction_result['text']
+        if is_docx:
+            extraction_result = extract_docx(contents)
+            text = extraction_result['text']
+        else:
+            extraction_result = pdf_extractor.extract_text_hybrid(contents)
+            text = extraction_result['text']
         
         if not text or len(text) < 50:
             RESUME_UPLOADS.labels(status='failed').inc()
             raise HTTPException(
                 status_code=400,
-                detail=f"Failed to extract meaningful text from PDF. "
+                detail=f"Failed to extract meaningful text from file. "
                        f"Quality score: {extraction_result.get('quality_score', 0)}"
             )
         
         logger.info(
-            f"PDF extracted successfully: {len(text)} chars, "
-            f"method: {extraction_result['extraction_method']}, "
-            f"quality: {extraction_result['quality_score']}"
+            f"File extracted successfully: {len(text)} chars, "
+            f"method: {extraction_result.get('extraction_method', 'unknown')}, "
+            f"quality: {extraction_result.get('quality_score', 0)}"
         )
         
         resume = Resume(
@@ -268,8 +378,8 @@ async def upload_resume(file: UploadFile = File(...), current_user: User = Depen
 @api_router.post("/resumes/replace/{resume_id}")
 async def replace_resume(resume_id: str, file: UploadFile = File(...), current_user: User = Depends(verify_token)):
     """Replace an existing resume"""
-    if not file.filename.endswith('.pdf'):
-        raise HTTPException(status_code=400, detail="Only PDF files are supported")
+    if not file.filename.endswith('.pdf') and not file.filename.endswith('.docx'):
+        raise HTTPException(status_code=400, detail="Only PDF and DOCX files are supported")
     
     # Check if the resume to replace exists
     existing = await db.resumes.find_one(
@@ -283,16 +393,18 @@ async def replace_resume(resume_id: str, file: UploadFile = File(...), current_u
     contents = await file.read()
     
     try:
-        # Use advanced PDF extraction
-        extraction_result = pdf_extractor.extract_text_hybrid(contents)
+        if file.filename.endswith('.docx'):
+            extraction_result = extract_docx(contents)
+        else:
+            extraction_result = pdf_extractor.extract_text_hybrid(contents)
         text = extraction_result['text']
         
         if not text or len(text) < 50:
-            raise HTTPException(status_code=400, detail="Failed to extract text from PDF")
+            raise HTTPException(status_code=400, detail="Failed to extract text from file")
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Failed to parse PDF: {str(e)}")
+        raise HTTPException(status_code=400, detail=f"Failed to parse file: {str(e)}")
     
     # Delete the old resume
     await db.resumes.delete_one({"id": resume_id})
@@ -313,14 +425,15 @@ async def replace_resume(resume_id: str, file: UploadFile = File(...), current_u
 
 @api_router.delete("/resumes/{resume_id}")
 async def delete_resume(resume_id: str, current_user: User = Depends(verify_token)):
-    """Delete a resume"""
+    """Delete a resume and all associated data"""
     result = await db.resumes.delete_one({"id": resume_id, "user_id": current_user.id})
     
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Resume not found")
     
-    # Also delete associated job matches
-    await db.job_matches.delete_many({"resume_id": resume_id, "user_id": current_user.id})
+    # Clean up all associated collections
+    await db.job_alignments.delete_many({"resume_id": resume_id, "user_id": current_user.id})
+    await db.resume_versions.delete_many({"resume_id": resume_id, "user_id": current_user.id})
     
     return {"message": "Resume deleted successfully", "id": resume_id}
 
@@ -333,6 +446,9 @@ async def analyze_resume(resume_id: str, current_user: User = Depends(verify_tok
     raw_text = resume_dict['raw_text']
     
     try:
+        # Rule-based parsing first
+        parsed = resume_parser.parse(raw_text)
+        
         # Check if API key is configured
         if not EMERGENT_LLM_KEY or EMERGENT_LLM_KEY == "your-emergent-llm-key-here":
             raise HTTPException(
@@ -359,6 +475,9 @@ async def analyze_resume(resume_id: str, current_user: User = Depends(verify_tok
         - education: list of education entries with 'degree' and 'institution'
         - domain_expertise: list of domain areas
         - summary: brief professional summary (2-3 sentences)
+        - experience_entries: list of work experience entries, each with 'title', 'company', 'dates', 'bullets' (list of achievement strings)
+        - projects: list of project entries, each with 'name', 'description', 'technologies' (list of strings)
+        - achievements: list of quantified achievement strings
         
         Resume text:
         {raw_text}
@@ -370,7 +489,35 @@ async def analyze_resume(resume_id: str, current_user: User = Depends(verify_tok
         
         analysis_data = json.loads(response)
         
-        # Generate communication insights (replaces ATS scoring)
+        # Merge rule-based parsing with LLM results
+        analysis_data['parsed_name'] = parsed.name
+        analysis_data['contact'] = {
+            'email': parsed.email,
+            'phone': parsed.phone,
+            'linkedin': parsed.linkedin,
+            'github': parsed.github,
+            'location': parsed.location
+        }
+        
+        # Use rule-based data to fill gaps
+        if not analysis_data.get('experience_entries') and parsed.experience_entries:
+            analysis_data['experience_entries'] = parsed.experience_entries
+        if not analysis_data.get('projects') and parsed.projects:
+            analysis_data['projects'] = parsed.projects
+        if not analysis_data.get('achievements') and parsed.achievements:
+            analysis_data['achievements'] = parsed.achievements
+        
+        # Run ATS scoring
+        ats_score = ats_engine.analyze(raw_text, analysis_data)
+        analysis_data['ats_score'] = {
+            'overall': ats_score.overall,
+            'job_match': ats_score.job_match,
+            'writing_quality': ats_score.writing_quality,
+            'design_structure': ats_score.design_structure,
+            'details': ats_score.details
+        }
+        
+        # Generate communication insights
         communication_insights = resume_insights.analyze_resume_communication(raw_text, analysis_data)
         analysis_data['communication_insights'] = communication_insights
         
@@ -717,10 +864,10 @@ async def match_job(resume_id: str, job_data: JobMatchRequest, current_user: Use
 
 @api_router.get("/matches/{resume_id}")
 async def get_matches(resume_id: str, current_user: User = Depends(verify_token)):
-    matches = await db.job_matches.find(
+    matches = await db.job_alignments.find(
         {"resume_id": resume_id, "user_id": current_user.id},
         {"_id": 0}
-    ).sort("match_score", -1).to_list(100)
+    ).sort("created_at", -1).to_list(100)
     
     for match in matches:
         if isinstance(match['created_at'], str):
@@ -734,7 +881,11 @@ async def get_matches(resume_id: str, current_user: User = Depends(verify_token)
 async def get_resume_versions(resume_id: str, current_user: User = Depends(verify_token)):
     """Get all versions of a resume"""
     versions = await version_control.get_version_history(resume_id, current_user.id)
-    return {"versions": versions, "count": len(versions)}
+    clean_versions = []
+    for v in versions:
+        v.pop("_id", None)
+        clean_versions.append(v)
+    return {"versions": clean_versions, "count": len(clean_versions)}
 
 @api_router.get("/resumes/versions/{version_id}")
 async def get_resume_version(version_id: str, current_user: User = Depends(verify_token)):
@@ -742,6 +893,7 @@ async def get_resume_version(version_id: str, current_user: User = Depends(verif
     version = await version_control.get_version(version_id, current_user.id)
     if not version:
         raise HTTPException(status_code=404, detail="Version not found")
+    version.pop("_id", None)
     return version
 
 @api_router.post("/resumes/versions/compare")
@@ -770,8 +922,8 @@ async def update_resume_version(
 ):
     """Upload a new version of an existing resume"""
     
-    if not file.filename.endswith('.pdf'):
-        raise HTTPException(status_code=400, detail="Only PDF files are supported")
+    if not file.filename.endswith('.pdf') and not file.filename.endswith('.docx'):
+        raise HTTPException(status_code=400, detail="Only PDF and DOCX files are supported")
     
     # Check if resume exists
     existing_resume = await db.resumes.find_one(
@@ -785,14 +937,16 @@ async def update_resume_version(
     contents = await file.read()
     
     try:
-        # Extract text
-        extraction_result = pdf_extractor.extract_text_hybrid(contents)
+        if file.filename.endswith('.docx'):
+            extraction_result = extract_docx(contents)
+        else:
+            extraction_result = pdf_extractor.extract_text_hybrid(contents)
         text = extraction_result['text']
         
         if not text or len(text) < 50:
             raise HTTPException(
                 status_code=400,
-                detail="Failed to extract meaningful text from PDF"
+                detail="Failed to extract meaningful text from file"
             )
         
         # Update resume
@@ -1064,116 +1218,570 @@ async def search_jobs_internal(query: str, num_pages: int = 1):
         logger.error(f"Job search failed: {str(e)}")
         return {"data": []}
 
-# ==================== AUDIT ENDPOINTS ====================
+# ==================== PROFILE MANAGEMENT ENDPOINTS ====================
 
-@api_router.get("/audit/activity-log")
-async def get_audit_activity_log(
-    event_type: Optional[str] = None,
-    date_from: Optional[str] = None,
-    date_to: Optional[str] = None,
-    page: int = 1,
-    limit: int = 50,
-    current_user: User = Depends(verify_token)
-):
-    """Get paginated, filterable activity log for the current user"""
+class ProfileUpdate(BaseModel):
+    name: Optional[str] = None
+    email: Optional[EmailStr] = None
+
+class PasswordChange(BaseModel):
+    current_password: str
+    new_password: str
+
+class PasswordReset(BaseModel):
+    email: EmailStr
+
+class PasswordResetConfirm(BaseModel):
+    token: str
+    new_password: str
+
+@api_router.get("/auth/profile", response_model=User)
+async def get_profile(current_user: User = Depends(verify_token)):
+    """Get current user profile"""
+    return current_user
+
+@api_router.put("/auth/profile", response_model=User)
+async def update_profile(profile: ProfileUpdate, current_user: User = Depends(verify_token)):
+    """Update user profile"""
+    update_data = {}
+    
+    if profile.name is not None:
+        update_data['name'] = profile.name
+    
+    if profile.email is not None and profile.email != current_user.email:
+        existing = await db.users.find_one({"email": profile.email}, {"_id": 0})
+        if existing:
+            raise HTTPException(status_code=400, detail="Email already in use")
+        update_data['email'] = profile.email
+    
+    if not update_data:
+        return current_user
+    
+    await db.users.update_one(
+        {"id": current_user.id},
+        {"$set": update_data}
+    )
+    
+    updated_user = await db.users.find_one({"id": current_user.id}, {"_id": 0})
+    return User(**updated_user)
+
+@api_router.post("/auth/change-password")
+async def change_password(password_data: PasswordChange, current_user: User = Depends(verify_token)):
+    """Change user password"""
+    user_dict = await db.users.find_one({"id": current_user.id}, {"_id": 0})
+    
+    if not bcrypt.checkpw(password_data.current_password.encode('utf-8'), user_dict['password_hash'].encode('utf-8')):
+        raise HTTPException(status_code=400, detail="Current password is incorrect")
+    
+    password_hash = bcrypt.hashpw(password_data.new_password.encode('utf-8'), bcrypt.gensalt())
+    await db.users.update_one(
+        {"id": current_user.id},
+        {"$set": {"password_hash": password_hash.decode('utf-8')}}
+    )
+    
+    return {"message": "Password changed successfully"}
+
+@api_router.post("/auth/forgot-password")
+async def forgot_password(data: PasswordReset):
+    """Request password reset - sends reset token (simulated)"""
+    user = await db.users.find_one({"email": data.email}, {"_id": 0})
+    
+    # Always return success to prevent email enumeration
+    if user:
+        reset_token = str(uuid.uuid4())
+        await db.users.update_one(
+            {"email": data.email},
+            {"$set": {
+                "reset_token": reset_token,
+                "reset_token_expires": (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat()
+            }}
+        )
+        logger.info(f"Password reset requested for {data.email}")
+    
+    return {"message": "If the email exists, a reset link has been sent."}
+
+@api_router.post("/auth/reset-password")
+async def reset_password(data: PasswordResetConfirm):
+    """Reset password with token"""
+    user = await db.users.find_one({"reset_token": data.token}, {"_id": 0})
+    
+    if not user:
+        raise HTTPException(status_code=400, detail="Invalid or expired reset token")
+    
+    expires = user.get('reset_token_expires')
+    if expires:
+        if isinstance(expires, str):
+            expires = datetime.fromisoformat(expires)
+        if expires.tzinfo is None:
+            expires = expires.replace(tzinfo=timezone.utc)
+        if datetime.now(timezone.utc) > expires:
+            raise HTTPException(status_code=400, detail="Reset token has expired")
+    
+    password_hash = bcrypt.hashpw(data.new_password.encode('utf-8'), bcrypt.gensalt())
+    await db.users.update_one(
+        {"reset_token": data.token},
+        {"$set": {"password_hash": password_hash.decode('utf-8')}, "$unset": {"reset_token": "", "reset_token_expires": ""}}
+    )
+    
+    return {"message": "Password reset successful"}
+
+# ==================== EXPORT ENDPOINTS ====================
+
+@api_router.post("/resumes/{resume_id}/export/report")
+async def export_analysis_report(resume_id: str, current_user: User = Depends(verify_token)):
+    """Export resume analysis as JSON report"""
+    resume_dict = await db.resumes.find_one(
+        {"id": resume_id, "user_id": current_user.id},
+        {"_id": 0}
+    )
+    
+    if not resume_dict:
+        raise HTTPException(status_code=404, detail="Resume not found")
+    
+    if not resume_dict.get('analysis_data'):
+        raise HTTPException(status_code=400, detail="Resume not analyzed yet")
+    
+    report = {
+        "report_type": "Resume Analysis Report",
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "resume": {
+            "filename": resume_dict['filename'],
+            "upload_date": resume_dict['upload_date'].isoformat() if isinstance(resume_dict['upload_date'], datetime) else resume_dict['upload_date'],
+            "version": resume_dict.get('current_version', 1)
+        },
+        "analysis": resume_dict['analysis_data']
+    }
+    
+    await analytics_tracker.track_event('report_exported', current_user.id, {'resume_id': resume_id})
+    
+    return report
+
+# ==================== SKILL GAP ANALYSIS ENDPOINTS ====================
+
+@api_router.post("/resumes/{resume_id}/skill-gap")
+async def analyze_skill_gap(resume_id: str, job_data: JobMatchRequest, current_user: User = Depends(verify_token)):
+    """Analyze skill gaps between resume and job description"""
+    resume_dict = await db.resumes.find_one(
+        {"id": resume_id, "user_id": current_user.id},
+        {"_id": 0}
+    )
+    
+    if not resume_dict:
+        raise HTTPException(status_code=404, detail="Resume not found")
+    
+    if not resume_dict.get('analysis_data'):
+        raise HTTPException(status_code=400, detail="Resume not analyzed yet")
+    
+    analysis = resume_dict['analysis_data']
+    job_data_dict = job_data.model_dump()
+    
+    # Get all skills from resume
+    resume_skills = set()
+    for skill in analysis.get('technical_skills', []):
+        resume_skills.add(skill.lower().strip())
+    for tool in analysis.get('tools_and_frameworks', []):
+        resume_skills.add(tool.lower().strip())
+    for cert in analysis.get('certifications', []):
+        resume_skills.add(cert.lower().strip())
+    
+    # Get required skills from job
+    job_skills = set()
+    for skill in job_data_dict.get('job_required_skills', []):
+        job_skills.add(skill.lower().strip())
+    
+    # Extract skills from job description
+    job_desc = job_data_dict.get('job_description', '').lower()
+    common_tech = ['python', 'javascript', 'typescript', 'react', 'node', 'aws', 'docker', 'kubernetes',
+                   'sql', 'mongodb', 'postgresql', 'redis', 'java', 'go', 'rust', 'c++', 'swift',
+                   'angular', 'vue', 'next', 'express', 'fastapi', 'django', 'flask', 'spring',
+                   'git', 'ci/cd', 'terraform', 'ansible', 'linux', 'azure', 'gcp', 'machine learning',
+                   'deep learning', 'tensorflow', 'pytorch', 'nlp', 'data science', 'analytics']
+    for tech in common_tech:
+        if tech in job_desc:
+            job_skills.add(tech)
+    
+    # Calculate gaps
+    matched_skills = resume_skills.intersection(job_skills)
+    missing_skills = job_skills.difference(resume_skills)
+    
+    # Generate learning roadmap
+    learning_roadmap = []
+    skill_resources = {
+        'python': {'courses': ['Python for Everybody', 'Automate the Boring Stuff'], 'difficulty': 'beginner'},
+        'javascript': {'courses': ['JavaScript: The Complete Guide'], 'difficulty': 'beginner'},
+        'typescript': {'courses': ['Understanding TypeScript'], 'difficulty': 'intermediate'},
+        'react': {'courses': ['The Complete React Guide'], 'difficulty': 'intermediate'},
+        'node': {'courses': ['Node.js Bootcamp'], 'difficulty': 'intermediate'},
+        'aws': {'courses': ['AWS Cloud Practitioner'], 'difficulty': 'intermediate'},
+        'docker': {'courses': ['Docker for Beginners'], 'difficulty': 'intermediate'},
+        'kubernetes': {'courses': ['Kubernetes for Beginners'], 'difficulty': 'advanced'},
+        'sql': {'courses': ['SQL Bootcamp'], 'difficulty': 'beginner'},
+        'mongodb': {'courses': ['MongoDB University'], 'difficulty': 'intermediate'},
+        'machine learning': {'courses': ['ML Coursera by Andrew Ng'], 'difficulty': 'advanced'},
+        'deep learning': {'courses': ['Deep Learning Specialization'], 'difficulty': 'advanced'},
+        'data science': {'courses': ['Data Science Bootcamp'], 'difficulty': 'intermediate'},
+    }
+    
+    for skill in sorted(missing_skills):
+        resource = skill_resources.get(skill, {
+            'courses': [f'Online courses for {skill.title()}'],
+            'difficulty': 'intermediate'
+        })
+        learning_roadmap.append({
+            'skill': skill.title(),
+            'priority': 'high' if skill in [s.lower() for s in job_data_dict.get('job_required_skills', [])] else 'medium',
+            'difficulty': resource['difficulty'],
+            'recommended_courses': resource['courses'],
+            'estimated_time': '2-4 weeks' if resource['difficulty'] == 'beginner' else '4-8 weeks'
+        })
+    
+    result = {
+        'resume_id': resume_id,
+        'job_title': job_data_dict.get('job_title', 'Unknown'),
+        'total_job_skills': len(job_skills),
+        'matched_count': len(matched_skills),
+        'missing_count': len(missing_skills),
+        'match_percentage': round((len(matched_skills) / max(len(job_skills), 1)) * 100, 1),
+        'matched_skills': sorted(list(matched_skills)),
+        'missing_skills': sorted(list(missing_skills)),
+        'learning_roadmap': learning_roadmap
+    }
+    
+    await analytics_tracker.track_event('skill_gap_analyzed', current_user.id, {'resume_id': resume_id})
+    
+    return result
+
+# ==================== AI REWRITE ENDPOINTS ====================
+
+class RewriteRequest(BaseModel):
+    text: str
+    context: Optional[str] = "resume"
+    style: Optional[str] = "professional"
+
+@api_router.post("/resumes/{resume_id}/rewrite")
+async def rewrite_resume_section(resume_id: str, request: RewriteRequest, current_user: User = Depends(verify_token)):
+    """AI-powered resume section rewrite"""
+    resume_dict = await db.resumes.find_one(
+        {"id": resume_id, "user_id": current_user.id},
+        {"_id": 0}
+    )
+    
+    if not resume_dict:
+        raise HTTPException(status_code=404, detail="Resume not found")
+    
+    if not EMERGENT_LLM_KEY or EMERGENT_LLM_KEY == "your-emergent-llm-key-here":
+        raise HTTPException(status_code=400, detail="AI API key not configured")
+    
     try:
-        query = {"user_id": current_user.id}
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=f"rewrite_{resume_id}_{uuid.uuid4()}",
+            system_message="You are an expert resume writer. Rewrite content to be more impactful, professional, and ATS-friendly. Use action verbs and quantifiable achievements where possible."
+        ).with_model("openai", "gpt-5.2")
         
-        if event_type and event_type != "all":
-            query["event_type"] = event_type
+        prompt = f"""Rewrite the following {request.context} content for a resume in a {request.style} style.
         
-        if date_from:
-            query.setdefault("timestamp", {})
-            query["timestamp"]["$gte"] = date_from
+Original text:
+{request.text}
+
+Requirements:
+1. Keep the same meaning and facts
+2. Use strong action verbs
+3. Make it concise and impactful
+4. Maintain professional tone
+5. Use bullet points if appropriate
+
+Return ONLY the rewritten text, no explanations."""
         
-        if date_to:
-            query.setdefault("timestamp", {})
-            query["timestamp"]["$lte"] = date_to
+        user_message = UserMessage(text=prompt)
+        response = await chat.send_message(user_message)
         
-        # Get total count
-        total = await db.analytics_events.count_documents(query)
+        await analytics_tracker.track_event('resume_rewrite', current_user.id, {'resume_id': resume_id, 'context': request.context})
         
-        # Get paginated results
-        skip = (page - 1) * limit
-        events = await db.analytics_events.find(
-            query, {"_id": 0}
-        ).sort("timestamp", -1).skip(skip).limit(limit).to_list(limit)
-        
-        return {
-            "events": events,
-            "total": total,
-            "page": page,
-            "limit": limit,
-            "total_pages": max(1, (total + limit - 1) // limit)
-        }
+        return {"rewritten_text": response, "original_text": request.text}
         
     except Exception as e:
-        logger.error(f"Failed to get audit log: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Failed to get audit log: {str(e)}")
+        logger.error(f"Rewrite failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"AI rewrite failed: {str(e)}")
 
-
-@api_router.get("/audit/summary")
-async def get_audit_summary(current_user: User = Depends(verify_token)):
-    """Get audit summary statistics for the current user"""
-    try:
-        user_id = current_user.id
-        
-        # Count events by type
-        type_pipeline = [
-            {"$match": {"user_id": user_id}},
-            {"$group": {"_id": "$event_type", "count": {"$sum": 1}}},
-            {"$sort": {"count": -1}}
-        ]
-        type_cursor = db.analytics_events.aggregate(type_pipeline)
-        type_results = await type_cursor.to_list(length=100)
-        
-        event_counts = {}
-        total_events = 0
-        for item in type_results:
-            event_counts[item["_id"]] = item["count"]
-            total_events += item["count"]
-        
-        # Get daily activity for last 30 days
-        thirty_days_ago = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()
-        daily_pipeline = [
-            {"$match": {"user_id": user_id, "timestamp": {"$gte": thirty_days_ago}}},
-            {
-                "$group": {
-                    "_id": {"$substr": ["$timestamp", 0, 10]},
-                    "count": {"$sum": 1}
-                }
-            },
-            {"$sort": {"_id": 1}}
-        ]
-        daily_cursor = db.analytics_events.aggregate(daily_pipeline)
-        daily_results = await daily_cursor.to_list(length=31)
-        
-        daily_activity = [{"date": item["_id"], "count": item["count"]} for item in daily_results]
-        
-        # Get most recent activity
-        recent_events = await db.analytics_events.find(
-            {"user_id": user_id}, {"_id": 0}
-        ).sort("timestamp", -1).limit(5).to_list(5)
-        
-        return {
-            "total_events": total_events,
-            "event_counts": event_counts,
-            "daily_activity": daily_activity,
-            "recent_events": recent_events,
-            "summary": {
-                "resumes_uploaded": event_counts.get("resume_uploaded", 0),
-                "resumes_analyzed": event_counts.get("resume_analyzed", 0),
-                "jobs_matched": event_counts.get("job_matched", 0),
-                "versions_created": event_counts.get("version_created", 0),
-                "resumes_compared": event_counts.get("resume_compared", 0),
-                "logins": event_counts.get("user_login", 0)
-            }
+@api_router.post("/resumes/{resume_id}/optimize-keywords")
+async def optimize_keywords(resume_id: str, job_data: JobMatchRequest, current_user: User = Depends(verify_token)):
+    """Suggest keywords to optimize resume for a specific job"""
+    resume_dict = await db.resumes.find_one(
+        {"id": resume_id, "user_id": current_user.id},
+        {"_id": 0}
+    )
+    
+    if not resume_dict:
+        raise HTTPException(status_code=404, detail="Resume not found")
+    
+    if not resume_dict.get('analysis_data'):
+        raise HTTPException(status_code=400, detail="Resume not analyzed yet")
+    
+    analysis = resume_dict['analysis_data']
+    job_data_dict = job_data.model_dump()
+    
+    # Extract keywords from job description
+    job_keywords = extract_keywords(job_data_dict.get('job_description', ''))
+    
+    # Extract keywords from resume
+    resume_keywords = extract_keywords(resume_dict.get('raw_text', ''))
+    
+    # Find missing and low-density keywords
+    missing_keywords = []
+    suggested_keywords = []
+    
+    for keyword, freq in sorted(job_keywords.items(), key=lambda x: x[1], reverse=True):
+        if freq >= 2:  # Only suggest keywords that appear multiple times in JD
+            resume_freq = resume_keywords.get(keyword, 0)
+            if resume_freq == 0:
+                missing_keywords.append({
+                    'keyword': keyword,
+                    'frequency_in_jd': freq,
+                    'status': 'missing',
+                    'suggestion': f'Add "{keyword}" to your resume, especially in skills or experience sections'
+                })
+            elif resume_freq < 2:
+                suggested_keywords.append({
+                    'keyword': keyword,
+                    'frequency_in_resume': resume_freq,
+                    'frequency_in_jd': freq,
+                    'status': 'low_density',
+                    'suggestion': f'Mention "{keyword}" more frequently (currently {resume_freq} times, job mentions {freq} times)'
+                })
+    
+    # Calculate keyword density
+    total_resume_words = len(resume_dict.get('raw_text', '').split())
+    keyword_density = {}
+    for keyword in list(resume_keywords.keys())[:20]:
+        keyword_density[keyword] = {
+            'count': resume_keywords[keyword],
+            'density': round((resume_keywords[keyword] / max(total_resume_words, 1)) * 100, 2)
         }
-        
-    except Exception as e:
-        logger.error(f"Failed to get audit summary: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Failed to get audit summary: {str(e)}")
+    
+    result = {
+        'resume_id': resume_id,
+        'job_title': job_data_dict.get('job_title', 'Unknown'),
+        'missing_keywords': missing_keywords[:15],
+        'suggested_keywords': suggested_keywords[:15],
+        'keyword_density': keyword_density,
+        'optimization_score': round(
+            (len(set(resume_keywords.keys()) & set(job_keywords.keys())) / max(len(job_keywords), 1)) * 100, 1
+        ),
+        'total_keywords_in_job': len(job_keywords),
+        'total_keywords_in_resume': len(resume_keywords)
+    }
+    
+    await analytics_tracker.track_event('keyword_optimization', current_user.id, {'resume_id': resume_id})
+    
+    return result
 
+class ATSAnalysisRequest(BaseModel):
+    job_description: Optional[str] = None
+
+# ==================== ATS ANALYSIS ENDPOINTS ====================
+
+@api_router.post("/resumes/{resume_id}/ats-analysis")
+async def analyze_ats(resume_id: str, request: Optional[ATSAnalysisRequest] = None,
+                      current_user: User = Depends(verify_token)):
+    """Run detailed ATS analysis on a resume with optional job description matching"""
+    resume_dict = await db.resumes.find_one(
+        {"id": resume_id, "user_id": current_user.id},
+        {"_id": 0}
+    )
+    
+    if not resume_dict:
+        raise HTTPException(status_code=404, detail="Resume not found")
+    
+    raw_text = resume_dict.get('raw_text', '')
+    analysis_data = resume_dict.get('analysis_data', {})
+    
+    job_description = request.job_description if request else None
+    
+    ats_score = ats_engine.analyze(raw_text, analysis_data, job_description)
+    
+    weak_verbs = ats_engine.get_weak_verbs(raw_text)
+    overused = ats_engine.get_overused_words(raw_text)
+    
+    result = {
+        'resume_id': resume_id,
+        'ats_score': {
+            'overall': ats_score.overall,
+            'job_match': ats_score.job_match,
+            'writing_quality': ats_score.writing_quality,
+            'design_structure': ats_score.design_structure,
+        },
+        'issues': ats_score.details,
+        'weak_verbs': weak_verbs,
+        'overused_words': overused
+    }
+    
+    await analytics_tracker.track_event('ats_analyzed', current_user.id, {'resume_id': resume_id})
+    
+    return result
+
+# ==================== AI SUGGESTIONS ENDPOINTS ====================
+
+@api_router.post("/resumes/{resume_id}/suggestions")
+async def get_suggestions(resume_id: str, current_user: User = Depends(verify_token)):
+    """Get AI-powered suggestions to improve the resume"""
+    resume_dict = await db.resumes.find_one(
+        {"id": resume_id, "user_id": current_user.id},
+        {"_id": 0}
+    )
+    
+    if not resume_dict:
+        raise HTTPException(status_code=404, detail="Resume not found")
+    
+    raw_text = resume_dict.get('raw_text', '')
+    
+    weak_verbs = ats_engine.get_weak_verbs(raw_text)
+    overused = ats_engine.get_overused_words(raw_text)
+    
+    suggestions = []
+    
+    for item in weak_verbs:
+        suggestions.append({
+            'type': 'weak_verb',
+            'severity': 'high',
+            'original': item['verb'],
+            'suggestion': item['suggestion'],
+            'alternatives': item['alternatives'],
+            'explanation': f'"{item["verb"]}" is a weak action verb. Use "{item["suggestion"]}" for stronger impact.'
+        })
+    
+    for item in overused:
+        suggestions.append({
+            'type': 'overused_word',
+            'severity': 'medium',
+            'original': item['word'],
+            'count': item['count'],
+            'explanation': f'"{item["word"]}" appears {item["count"]} times. Vary your vocabulary.'
+        })
+    
+    sentences = re.split(r'[.!?]+', raw_text)
+    for sentence in sentences:
+        sentence = sentence.strip()
+        if not sentence or len(sentence) < 20:
+            continue
+        passive = re.findall(r'\b(was|were|been|being|is|are)\s+\w+ed\b', sentence, re.I)
+        if passive:
+            suggestions.append({
+                'type': 'passive_voice',
+                'severity': 'medium',
+                'original': sentence[:80] + '...' if len(sentence) > 80 else sentence,
+                'explanation': 'Consider converting passive voice to active voice for stronger impact.'
+            })
+    
+    if EMERGENT_LLM_KEY and EMERGENT_LLM_KEY != "your-emergent-llm-key-here":
+        try:
+            chat = LlmChat(
+                api_key=EMERGENT_LLM_KEY,
+                session_id=f"suggestions_{resume_id}_{uuid.uuid4()}",
+                system_message="You are an expert resume reviewer. Provide specific, actionable suggestions to improve resumes."
+            ).with_model("openai", "gpt-5.2")
+            
+            prompt = f"""Review this resume and provide 3-5 specific improvement suggestions.
+Focus on:
+1. Summary improvements
+2. Experience bullet strengthening
+3. Achievement quantification
+4. ATS keyword optimization
+
+Resume:
+{raw_text[:3000]}
+
+Return a JSON array of suggestions, each with:
+- "area": which section (summary/experience/skills/general)
+- "suggestion": specific improvement text
+- "priority": high/medium/low
+
+Return ONLY valid JSON array, no markdown."""
+            
+            user_message = UserMessage(text=prompt)
+            response = await chat.send_message(user_message)
+            ai_suggestions = json.loads(response)
+            
+            for s in ai_suggestions:
+                suggestions.append({
+                    'type': 'ai_suggestion',
+                    'severity': s.get('priority', 'medium'),
+                    'area': s.get('area', 'general'),
+                    'suggestion': s.get('suggestion', ''),
+                    'explanation': s.get('suggestion', '')
+                })
+        except Exception as e:
+            logger.error(f"AI suggestions failed: {str(e)}")
+    
+    await analytics_tracker.track_event('suggestions_generated', current_user.id, {'resume_id': resume_id})
+    
+    return {
+        'resume_id': resume_id,
+        'suggestions': suggestions,
+        'total': len(suggestions),
+        'high_priority': len([s for s in suggestions if s.get('severity') == 'high']),
+        'medium_priority': len([s for s in suggestions if s.get('severity') == 'medium']),
+    }
+
+# ==================== PDF EXPORT ENDPOINTS ====================
+
+@api_router.post("/resumes/{resume_id}/export/pdf")
+async def export_resume_pdf(resume_id: str, current_user: User = Depends(verify_token)):
+    """Generate and download ATS-friendly PDF of the resume"""
+    resume_dict = await db.resumes.find_one(
+        {"id": resume_id, "user_id": current_user.id},
+        {"_id": 0}
+    )
+    
+    if not resume_dict:
+        raise HTTPException(status_code=404, detail="Resume not found")
+    
+    raw_text = resume_dict.get('raw_text', '')
+    analysis = resume_dict.get('analysis_data', {})
+    
+    parsed = resume_parser.parse(raw_text)
+    
+    contact = analysis.get('contact', {
+        'email': parsed.email,
+        'phone': parsed.phone,
+        'linkedin': parsed.linkedin,
+        'github': parsed.github,
+        'location': parsed.location
+    })
+    
+    name = analysis.get('parsed_name') or parsed.name or 'Resume'
+    summary = analysis.get('summary', '')
+    skills = analysis.get('technical_skills', []) + analysis.get('tools_and_frameworks', [])
+    experience = analysis.get('experience_entries', parsed.experience_entries)
+    education = analysis.get('education', parsed.education_entries)
+    projects = analysis.get('projects', parsed.projects)
+    certifications = analysis.get('certifications', parsed.certifications)
+    achievements = analysis.get('achievements', parsed.achievements)
+    
+    pdf_bytes = generate_resume_pdf(
+        name=name,
+        contact=contact,
+        summary=summary,
+        skills=skills,
+        experience=experience or [],
+        education=education or [],
+        projects=projects or [],
+        certifications=certifications or [],
+        achievements=achievements or []
+    )
+    
+    if not pdf_bytes:
+        raise HTTPException(status_code=500, detail="Failed to generate PDF")
+    
+    await analytics_tracker.track_event('pdf_exported', current_user.id, {'resume_id': resume_id})
+    
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{name.replace(" ", "_")}_resume.pdf"'
+        }
+    )
 
 # ==================== HEALTH & METRICS ENDPOINTS ====================
 
@@ -1193,6 +1801,455 @@ async def get_user_analytics(current_user: User = Depends(verify_token)):
     stats = await analytics_tracker.get_user_stats(current_user.id)
     return stats
 
+# ============================================================
+# MODULE 1: AI CAREER ADVISOR ENDPOINTS
+# ============================================================
+
+@api_router.post("/career/conversations", response_model=CareerConversation)
+async def create_career_conversation(current_user: User = Depends(verify_token)):
+    conv = CareerConversation(user_id=current_user.id, title="New Conversation")
+    conv_dict = conv.model_dump()
+    await db.career_conversations.insert_one(conv_dict)
+    conv_dict.pop("_id", None)
+    return conv
+
+@api_router.get("/career/conversations", response_model=List[CareerConversation])
+async def list_career_conversations(current_user: User = Depends(verify_token)):
+    convs = await db.career_conversations.find(
+        {"user_id": current_user.id}, {"_id": 0}
+    ).sort("updated_at", -1).to_list(100)
+    return convs
+
+@api_router.get("/career/conversations/{conversation_id}")
+async def get_career_conversation(conversation_id: str, current_user: User = Depends(verify_token)):
+    conv = await db.career_conversations.find_one(
+        {"id": conversation_id, "user_id": current_user.id}, {"_id": 0}
+    )
+    if not conv:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+    messages = await db.career_messages.find(
+        {"conversation_id": conversation_id}, {"_id": 0}
+    ).sort("created_at", 1).to_list(500)
+    conv["messages"] = messages
+    return conv
+
+@api_router.post("/career/conversations/{conversation_id}/messages")
+async def send_career_message(
+    conversation_id: str,
+    request: CareerChatMessage,
+    current_user: User = Depends(verify_token),
+):
+    conv = await db.career_conversations.find_one(
+        {"id": conversation_id, "user_id": current_user.id}, {"_id": 0}
+    )
+    if not conv:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+
+    user_msg = {
+        "id": str(uuid.uuid4()),
+        "conversation_id": conversation_id,
+        "role": "user",
+        "content": request.message,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.career_messages.insert_one(user_msg)
+    user_msg.pop("_id", None)
+
+    history_msgs = await db.career_messages.find(
+        {"conversation_id": conversation_id}, {"_id": 0}
+    ).sort("created_at", 1).to_list(500)
+    conversation_history = [{"role": m["role"], "content": m["content"]} for m in history_msgs]
+
+    resume_data = None
+    ats_data = None
+    skill_gap_data = None
+    resumes = await db.resumes.find({"user_id": current_user.id}, {"_id": 0}).to_list(5)
+    if resumes:
+        latest_resume = resumes[0]
+        resume_data = latest_resume.get("analysis_data", {})
+        ats_data = resume_data.get("ats_score") if resume_data else None
+
+    try:
+        ai_response = await career_advisor.get_response(
+            user_message=request.message,
+            conversation_history=conversation_history,
+            resume_data=resume_data,
+            ats_data=ats_data,
+            skill_gap_data=skill_gap_data,
+        )
+    except Exception as e:
+        logger.error(f"Career advisor error: {e}")
+        ai_response = "I'm sorry, I encountered an error processing your request. Please try again."
+
+    ai_msg = {
+        "id": str(uuid.uuid4()),
+        "conversation_id": conversation_id,
+        "role": "assistant",
+        "content": ai_response,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.career_messages.insert_one(ai_msg)
+    ai_msg.pop("_id", None)
+
+    title = conv.get("title", "New Conversation")
+    if title == "New Conversation" and len(history_msgs) <= 1:
+        title = request.message[:60] + ("..." if len(request.message) > 60 else "")
+    await db.career_conversations.update_one(
+        {"id": conversation_id},
+        {"$set": {"title": title, "updated_at": datetime.now(timezone.utc).isoformat()}},
+    )
+
+    return ai_msg
+
+@api_router.delete("/career/conversations/{conversation_id}")
+async def delete_career_conversation(conversation_id: str, current_user: User = Depends(verify_token)):
+    conv = await db.career_conversations.find_one(
+        {"id": conversation_id, "user_id": current_user.id}, {"_id": 0}
+    )
+    if not conv:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+    await db.career_messages.delete_many({"conversation_id": conversation_id})
+    await db.career_conversations.delete_one({"id": conversation_id})
+    return {"status": "deleted"}
+
+
+# ============================================================
+# MODULE 2: LEARNING ROADMAP GENERATOR ENDPOINTS
+# ============================================================
+
+@api_router.post("/roadmaps/generate")
+async def generate_roadmap(
+    request: RoadmapGenerateRequest,
+    current_user: User = Depends(verify_token),
+):
+    try:
+        resume_data = None
+        resumes = await db.resumes.find({"user_id": current_user.id}, {"_id": 0}).to_list(5)
+        if resumes:
+            latest_resume = resumes[0]
+            resume_data = latest_resume.get("analysis_data", {})
+
+        roadmap_data = await learning_roadmap_generator.generate_roadmap(
+            target_role=request.target_role,
+            resume_data=resume_data,
+            additional_context=request.additional_context,
+        )
+
+        roadmap_doc = {
+            "id": str(roadmap_data.get("id", "")),
+            "user_id": current_user.id,
+            "target_role": request.target_role,
+            "title": str(roadmap_data.get("title", f"{request.target_role} Learning Roadmap")),
+            "description": str(roadmap_data.get("description", "")),
+            "existing_skills": [str(s) for s in roadmap_data.get("existing_skills", [])],
+            "missing_skills": json.loads(json.dumps(roadmap_data.get("missing_skills", []), default=str)),
+            "total_weeks": int(roadmap_data.get("total_weeks", 12)),
+            "estimated_daily_hours": float(roadmap_data.get("estimated_daily_hours", 2)),
+            "completion_message": str(roadmap_data.get("completion_message", "")),
+            "progress": {
+                "completed_skills": [],
+                "percentage": 0,
+            },
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "updated_at": datetime.now(timezone.utc).isoformat(),
+        }
+
+        await db.roadmaps.insert_one(roadmap_doc)
+        roadmap_doc.pop("_id", None)
+        return roadmap_doc
+    except Exception as e:
+        logger.error(f"Roadmap generation error: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=f"Failed to generate roadmap: {str(e)}")
+
+@api_router.get("/roadmaps")
+async def list_roadmaps(current_user: User = Depends(verify_token)):
+    roadmaps = await db.roadmaps.find(
+        {"user_id": current_user.id}, {"_id": 0}
+    ).sort("created_at", -1).to_list(100)
+    return roadmaps
+
+@api_router.get("/roadmaps/{roadmap_id}")
+async def get_roadmap(roadmap_id: str, current_user: User = Depends(verify_token)):
+    roadmap = await db.roadmaps.find_one(
+        {"id": roadmap_id, "user_id": current_user.id}, {"_id": 0}
+    )
+    if not roadmap:
+        raise HTTPException(status_code=404, detail="Roadmap not found")
+    return roadmap
+
+@api_router.put("/roadmaps/{roadmap_id}/progress")
+async def update_roadmap_progress(
+    roadmap_id: str,
+    request: RoadmapProgressUpdate,
+    current_user: User = Depends(verify_token),
+):
+    roadmap = await db.roadmaps.find_one(
+        {"id": roadmap_id, "user_id": current_user.id}, {"_id": 0}
+    )
+    if not roadmap:
+        raise HTTPException(status_code=404, detail="Roadmap not found")
+
+    progress = roadmap.get("progress", {"completed_skills": [], "percentage": 0})
+    completed_skills = progress.get("completed_skills", [])
+
+    if request.completed:
+        if request.skill_name not in completed_skills:
+            completed_skills.append(request.skill_name)
+    else:
+        if request.skill_name in completed_skills:
+            completed_skills.remove(request.skill_name)
+
+    missing_skills = roadmap.get("missing_skills", [])
+    total = len(missing_skills) if missing_skills else 1
+    percentage = round(len(completed_skills) / total * 100)
+
+    progress["completed_skills"] = completed_skills
+    progress["percentage"] = percentage
+
+    await db.roadmaps.update_one(
+        {"id": roadmap_id},
+        {"$set": {"progress": progress, "updated_at": datetime.now(timezone.utc).isoformat()}},
+    )
+    return {"progress": progress}
+
+@api_router.delete("/roadmaps/{roadmap_id}")
+async def delete_roadmap(roadmap_id: str, current_user: User = Depends(verify_token)):
+    roadmap = await db.roadmaps.find_one(
+        {"id": roadmap_id, "user_id": current_user.id}, {"_id": 0}
+    )
+    if not roadmap:
+        raise HTTPException(status_code=404, detail="Roadmap not found")
+    await db.roadmaps.delete_one({"id": roadmap_id})
+    return {"status": "deleted"}
+
+
+# ============================================================
+# MODULE 3: AI MOCK INTERVIEW ENDPOINTS
+# ============================================================
+
+@api_router.post("/interviews/start")
+async def start_interview(
+    request: InterviewStartRequest,
+    current_user: User = Depends(verify_token),
+):
+    if request.interview_type not in mock_interviewer.INTERVIEW_TYPES:
+        raise HTTPException(status_code=400, detail=f"Invalid interview type: {request.interview_type}")
+    if request.difficulty not in mock_interviewer.DIFFICULTY_LEVELS:
+        raise HTTPException(status_code=400, detail=f"Invalid difficulty: {request.difficulty}")
+
+    type_info = mock_interviewer.INTERVIEW_TYPES[request.interview_type]
+    count = type_info["question_count"]
+
+    try:
+        resume_data = None
+        if request.resume_id:
+            resume = await db.resumes.find_one(
+                {"id": request.resume_id, "user_id": current_user.id}, {"_id": 0}
+            )
+            if resume:
+                resume_data = resume.get("analysis_data", {})
+        else:
+            resumes = await db.resumes.find({"user_id": current_user.id}, {"_id": 0}).to_list(1)
+            if resumes:
+                resume_data = resumes[0].get("analysis_data", {})
+
+        questions = await mock_interviewer.generate_questions(
+            interview_type=request.interview_type,
+            difficulty=request.difficulty,
+            count=count,
+            resume_data=resume_data,
+            job_description=request.job_description,
+            company=request.company,
+        )
+
+        questions_clean = json.loads(json.dumps(questions, default=str))
+
+        session = {
+            "id": str(uuid.uuid4()),
+            "user_id": current_user.id,
+            "interview_type": request.interview_type,
+            "difficulty": request.difficulty,
+            "company": request.company or "",
+            "job_description": request.job_description or "",
+            "questions": questions_clean,
+            "answers": [],
+            "current_question_index": 0,
+            "status": "in_progress",
+            "report": None,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "updated_at": datetime.now(timezone.utc).isoformat(),
+        }
+
+        await db.interview_sessions.insert_one(session)
+        session.pop("_id", None)
+        return session
+    except Exception as e:
+        logger.error(f"Question generation error: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=f"Failed to generate questions: {str(e)}")
+
+@api_router.get("/interviews")
+async def list_interviews(current_user: User = Depends(verify_token)):
+    sessions = await db.interview_sessions.find(
+        {"user_id": current_user.id}, {"_id": 0}
+    ).sort("created_at", -1).to_list(100)
+    for s in sessions:
+        s.pop("questions", None)
+        s.pop("answers", None)
+    return sessions
+
+@api_router.get("/interviews/{session_id}")
+async def get_interview(session_id: str, current_user: User = Depends(verify_token)):
+    session = await db.interview_sessions.find_one(
+        {"id": session_id, "user_id": current_user.id}, {"_id": 0}
+    )
+    if not session:
+        raise HTTPException(status_code=404, detail="Interview session not found")
+    return session
+
+@api_router.post("/interviews/{session_id}/answer")
+async def submit_interview_answer(
+    session_id: str,
+    request: InterviewAnswerRequest,
+    current_user: User = Depends(verify_token),
+):
+    session = await db.interview_sessions.find_one(
+        {"id": session_id, "user_id": current_user.id}, {"_id": 0}
+    )
+    if not session:
+        raise HTTPException(status_code=404, detail="Interview session not found")
+    if session.get("status") != "in_progress":
+        raise HTTPException(status_code=400, detail="Interview is not in progress")
+
+    questions = session.get("questions", [])
+    current_idx = session.get("current_question_index", 0)
+    question = None
+    for q in questions:
+        if q.get("id") == request.question_id:
+            question = q
+            break
+
+    if not question:
+        raise HTTPException(status_code=400, detail="Invalid question ID")
+
+    try:
+        evaluation = await mock_interviewer.evaluate_answer(
+            question=question,
+            answer=request.answer,
+            interview_type=session.get("interview_type", "technical"),
+            difficulty=session.get("difficulty", "medium"),
+        )
+    except Exception as e:
+        logger.error(f"Answer evaluation error: {e}")
+        evaluation = {
+            "score": 50,
+            "communication_score": 50,
+            "technical_score": 50,
+            "confidence_score": 50,
+            "strengths": [],
+            "weaknesses": ["Could not evaluate"],
+            "improvement_suggestions": [],
+            "better_answer_example": "",
+            "follow_up_probes": [],
+            "category_feedback": {},
+        }
+
+    answer_record = {
+        "question_id": request.question_id,
+        "question": question,
+        "answer": request.answer,
+        "evaluation": evaluation,
+        "answered_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+    answers = session.get("answers", [])
+    answers = [a for a in answers if a.get("question_id") != request.question_id]
+    answers.append(answer_record)
+
+    next_index = current_idx + 1
+    status = "in_progress" if next_index < len(questions) else "completed"
+
+    await db.interview_sessions.update_one(
+        {"id": session_id},
+        {"$set": {
+            "answers": answers,
+            "current_question_index": next_index,
+            "status": status,
+            "updated_at": datetime.now(timezone.utc).isoformat(),
+        }},
+    )
+
+    result = {
+        "evaluation": evaluation,
+        "current_question_index": next_index,
+        "total_questions": len(questions),
+        "status": status,
+    }
+
+    if next_index < len(questions):
+        result["next_question"] = questions[next_index]
+
+    return result
+
+@api_router.post("/interviews/{session_id}/finish")
+async def finish_interview(
+    session_id: str,
+    current_user: User = Depends(verify_token),
+):
+    session = await db.interview_sessions.find_one(
+        {"id": session_id, "user_id": current_user.id}, {"_id": 0}
+    )
+    if not session:
+        raise HTTPException(status_code=404, detail="Interview session not found")
+
+    answers = session.get("answers", [])
+    if not answers:
+        raise HTTPException(status_code=400, detail="No answers to evaluate")
+
+    try:
+        report = await mock_interviewer.generate_report(
+            session_data=session,
+            answers=answers,
+        )
+    except Exception as e:
+        logger.error(f"Report generation error: {e}")
+        scores = [a.get("evaluation", {}).get("score", 50) for a in answers]
+        avg = sum(scores) // len(scores) if scores else 50
+        report = {
+            "overall_score": avg,
+            "communication_score": avg,
+            "technical_score": avg,
+            "confidence_score": avg,
+            "grade": "B" if avg >= 70 else "C" if avg >= 50 else "D",
+            "summary": "Interview completed.",
+            "top_strengths": [],
+            "areas_for_improvement": [],
+            "detailed_feedback": {},
+            "action_items": [],
+            "recommended_resources": [],
+        }
+
+    await db.interview_sessions.update_one(
+        {"id": session_id},
+        {"$set": {
+            "report": report,
+            "status": "completed",
+            "updated_at": datetime.now(timezone.utc).isoformat(),
+        }},
+    )
+
+    return report
+
+@api_router.delete("/interviews/{session_id}")
+async def delete_interview(session_id: str, current_user: User = Depends(verify_token)):
+    session = await db.interview_sessions.find_one(
+        {"id": session_id, "user_id": current_user.id}, {"_id": 0}
+    )
+    if not session:
+        raise HTTPException(status_code=404, detail="Interview session not found")
+    await db.interview_sessions.delete_one({"id": session_id})
+    return {"status": "deleted"}
+
+
 # Metrics endpoint at root level (not under /api prefix)
 @app.get("/api/metrics-backend")
 async def backend_metrics():
@@ -1200,6 +2257,30 @@ async def backend_metrics():
     return metrics_endpoint()
 
 app.include_router(api_router)
+
+@app.exception_handler(Exception)
+async def generic_exception_handler(request, exc):
+    logger.error(f"Unhandled exception: {exc}", exc_info=True)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": f"Internal server error: {str(exc)}"}
+    )
+
+# 404 catch-all route
+from starlette.responses import JSONResponse
+from starlette.routing import Match
+
+@app.exception_handler(404)
+async def not_found_handler(request, exc):
+    if request.url.path.startswith("/api/"):
+        return JSONResponse(
+            status_code=404,
+            content={"detail": "Endpoint not found", "path": request.url.path}
+        )
+    return JSONResponse(
+        status_code=404,
+        content={"detail": "Not found"}
+    )
 
 # Add middleware (order matters - last added is executed first)
 app.add_middleware(

@@ -1,132 +1,47 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
-import { Logo } from './Logo';
-import { Github, Twitter, Linkedin, Mail, Heart } from 'lucide-react';
 
 export const Footer = () => {
-  const currentYear = new Date().getFullYear();
+  const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-black border-t border-gray-900">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-          {/* Brand */}
+    <footer className="bg-bark-800 text-cream-400/60">
+      <div className="max-w-6xl mx-auto px-6 py-16">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
           <div className="space-y-4">
-            <div className="flex items-center space-x-3">
-              <Logo className="w-10 h-10" />
-              <span className="text-2xl font-bold bg-gradient-to-r from-indigo-400 via-purple-500 to-violet-600 bg-clip-text text-transparent">
-                ResumeAI
-              </span>
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 bg-cream-100/10 rounded-lg flex items-center justify-center">
+                <span className="text-cream-100 font-semibold text-sm">R</span>
+              </div>
+              <span className="font-sans font-semibold text-cream-100 text-lg tracking-tight">ResumeAI</span>
             </div>
-            <p className="text-gray-600 text-sm">
-              AI-powered resume screening and job matching platform to accelerate your career.
+            <p className="text-sm leading-relaxed text-cream-400/40">
+              AI-powered resume intelligence for the modern professional.
             </p>
-            <div className="flex space-x-4">
-              <a href="#" className="text-gray-600 hover:text-indigo-400 transition-colors">
-                <Twitter className="w-5 h-5" />
-              </a>
-              <a href="#" className="text-gray-600 hover:text-indigo-400 transition-colors">
-                <Linkedin className="w-5 h-5" />
-              </a>
-              <a href="#" className="text-gray-600 hover:text-indigo-400 transition-colors">
-                <Github className="w-5 h-5" />
-              </a>
-              <a href="#" className="text-gray-600 hover:text-indigo-400 transition-colors">
-                <Mail className="w-5 h-5" />
-              </a>
+          </div>
+
+          {[
+            { title: 'Product', links: ['Features', 'Pricing', 'API', 'Changelog'] },
+            { title: 'Resources', links: ['Documentation', 'Blog', 'Support', 'FAQ'] },
+            { title: 'Company', links: ['About', 'Privacy', 'Terms', 'Contact'] },
+          ].map((col) => (
+            <div key={col.title}>
+              <h4 className="text-cream-100 font-medium text-sm mb-4">{col.title}</h4>
+              <ul className="space-y-2.5">
+                {col.links.map((link) => (
+                  <li key={link}>
+                    <a href="#" className="text-sm text-cream-400/40 hover:text-cream-100 transition-colors duration-200">{link}</a>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
-
-          {/* Product */}
-          <div>
-            <h3 className="text-white font-semibold mb-4">Product</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link to="/" className="text-gray-600 hover:text-indigo-400 transition-colors text-sm">
-                  Features
-                </Link>
-              </li>
-              <li>
-                <Link to="/" className="text-gray-600 hover:text-indigo-400 transition-colors text-sm">
-                  Pricing
-                </Link>
-              </li>
-              <li>
-                <Link to="/" className="text-gray-600 hover:text-indigo-400 transition-colors text-sm">
-                  API Access
-                </Link>
-              </li>
-              <li>
-                <Link to="/" className="text-gray-600 hover:text-indigo-400 transition-colors text-sm">
-                  Integrations
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Resources */}
-          <div>
-            <h3 className="text-white font-semibold mb-4">Resources</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link to="/" className="text-gray-600 hover:text-indigo-400 transition-colors text-sm">
-                  Documentation
-                </Link>
-              </li>
-              <li>
-                <Link to="/" className="text-gray-600 hover:text-indigo-400 transition-colors text-sm">
-                  Blog
-                </Link>
-              </li>
-              <li>
-                <Link to="/" className="text-gray-600 hover:text-indigo-400 transition-colors text-sm">
-                  Support
-                </Link>
-              </li>
-              <li>
-                <Link to="/" className="text-gray-600 hover:text-indigo-400 transition-colors text-sm">
-                  FAQ
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Company */}
-          <div>
-            <h3 className="text-white font-semibold mb-4">Company</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link to="/" className="text-gray-600 hover:text-indigo-400 transition-colors text-sm">
-                  About Us
-                </Link>
-              </li>
-              <li>
-                <Link to="/" className="text-gray-600 hover:text-indigo-400 transition-colors text-sm">
-                  Careers
-                </Link>
-              </li>
-              <li>
-                <Link to="/" className="text-gray-600 hover:text-indigo-400 transition-colors text-sm">
-                  Privacy Policy
-                </Link>
-              </li>
-              <li>
-                <Link to="/" className="text-gray-600 hover:text-indigo-400 transition-colors text-sm">
-                  Terms of Service
-                </Link>
-              </li>
-            </ul>
-          </div>
+          ))}
         </div>
 
-        {/* Bottom Bar */}
-        <div className="border-t border-gray-900 pt-8 flex flex-col md:flex-row justify-between items-center">
-          <p className="text-gray-400 text-sm">
-            © {currentYear} ResumeAI. All rights reserved.
-          </p>
-          <p className="text-gray-400 text-sm flex items-center mt-4 md:mt-0">
-            Made with <Heart className="w-4 h-4 text-red-500 mx-1" /> for job seekers worldwide
-          </p>
+        <div className="border-t border-cream-100/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+          <p className="text-xs text-cream-400/30">&copy; {year} ResumeAI. All rights reserved.</p>
+          <Link to="/auth" className="text-xs text-cream-400/40 hover:text-cream-100 transition-colors">
+            Sign in &rarr;
+          </Link>
         </div>
       </div>
     </footer>

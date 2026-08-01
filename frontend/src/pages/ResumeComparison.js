@@ -33,8 +33,7 @@ export const ResumeComparison = () => {
       const responses = await Promise.all(promises);
       const fetchedResumes = responses.map(r => r.data);
       setResumes(fetchedResumes);
-      
-      // Fetch matching jobs based on combined skills
+
       await fetchMatchingJobs(fetchedResumes);
     } catch (error) {
       toast.error('Failed to fetch resumes');
@@ -47,7 +46,6 @@ export const ResumeComparison = () => {
   const fetchMatchingJobs = async (resumeList) => {
     setLoadingJobs(true);
     try {
-      // Get all unique skills from all resumes
       const allSkills = new Set();
       resumeList.forEach(resume => {
         if (resume.analysis_data) {
@@ -56,13 +54,11 @@ export const ResumeComparison = () => {
         }
       });
 
-      // Search for jobs matching these skills
       const skillQuery = Array.from(allSkills).slice(0, 5).join(' ');
       const response = await axios.get(`${API}/jobs/search`, {
         params: { query: skillQuery, num_pages: 1 }
       });
-      
-      // Calculate match scores for each job
+
       const jobsWithScores = response.data.map(job => {
         const jobSkills = job.job_description?.toLowerCase() || '';
         let matchCount = 0;
@@ -75,12 +71,10 @@ export const ResumeComparison = () => {
         return { ...job, matchScore: Math.round(matchScore) };
       });
 
-      // Sort by match score
       jobsWithScores.sort((a, b) => b.matchScore - a.matchScore);
       setMatchingJobs(jobsWithScores.slice(0, 6));
     } catch (error) {
       console.error('Failed to fetch jobs:', error);
-      // Don't show error toast, just fail silently
     } finally {
       setLoadingJobs(false);
     }
@@ -108,10 +102,10 @@ export const ResumeComparison = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
+      <div className="min-h-screen bg-cream-100 pt-24 pb-12 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
         <div className="text-center">
-          <GitCompare className="w-16 h-16 text-indigo-500 mx-auto mb-4 animate-pulse" />
-          <p className="text-gray-400">Loading comparison...</p>
+          <GitCompare className="w-16 h-16 text-bark-800 mx-auto mb-4 animate-pulse" />
+          <p className="text-bark-400">Loading comparison...</p>
         </div>
       </div>
     );
@@ -120,23 +114,22 @@ export const ResumeComparison = () => {
   const allSkills = getAllSkills();
 
   return (
-    <div className="min-h-screen bg-black py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen bg-cream-100 pt-24 pb-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <Button
-            variant="outline"
+          <button
             onClick={() => navigate('/dashboard')}
-            className="mb-4 border-gray-800 text-gray-400 hover:bg-gray-900"
+            className="text-sm text-bark-400 hover:text-bark-800 transition-colors mb-4 inline-flex items-center gap-2"
           >
-            <ArrowLeft className="w-4 h-4 mr-2" />
+            <ArrowLeft className="w-4 h-4" />
             Back to Dashboard
-          </Button>
+          </button>
           <div className="flex items-center gap-4">
-            <GitCompare className="w-10 h-10 text-green-500" />
+            <GitCompare className="w-10 h-10 text-bark-800" />
             <div>
-              <h1 className="text-4xl font-heading font-bold text-white">Resume Comparison</h1>
-              <p className="text-gray-500">Comparing {resumes.length} resumes side by side</p>
+              <h1 className="text-4xl font-heading font-bold text-bark-800">Resume Comparison</h1>
+              <p className="text-bark-400">Comparing {resumes.length} resumes side by side</p>
             </div>
           </div>
         </div>
@@ -144,31 +137,31 @@ export const ResumeComparison = () => {
         {/* Overview Cards */}
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           {resumes.map((resume, index) => (
-            <Card key={resume.id} className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-indigo-500/50 transition-all">
+            <Card key={resume.id} className="bg-white rounded-3xl border border-cream-200/60 shadow-soft">
               <CardHeader>
-                <CardTitle className="text-lg text-white flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-indigo-500" />
+                <CardTitle className="text-lg text-bark-800 flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-bark-400" />
                   Resume {index + 1}
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-gray-400 mb-2 truncate">{resume.filename}</p>
+                <p className="text-sm text-bark-400 mb-2 truncate">{resume.filename}</p>
                 {resume.analysis_data && (
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-gray-500">Communication:</span>
-                      <span className="font-semibold gradient-text">
+                      <span className="text-bark-400">Communication:</span>
+                      <span className="font-semibold text-bark-800">
                         {resume.analysis_data.communication_insights?.overall_assessment?.effectiveness || 'Not Analyzed'}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-500">Experience:</span>
-                      <span className="text-white">{resume.analysis_data.years_of_experience} yrs</span>
+                      <span className="text-bark-400">Experience:</span>
+                      <span className="text-bark-800">{resume.analysis_data.years_of_experience} yrs</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-500">Skills:</span>
-                      <span className="text-white">
-                        {(resume.analysis_data.technical_skills?.length || 0) + 
+                      <span className="text-bark-400">Skills:</span>
+                      <span className="text-bark-800">
+                        {(resume.analysis_data.technical_skills?.length || 0) +
                          (resume.analysis_data.soft_skills?.length || 0)}
                       </span>
                     </div>
@@ -180,10 +173,10 @@ export const ResumeComparison = () => {
         </div>
 
         {/* Skills Comparison Matrix */}
-        <Card className="backdrop-blur-xl bg-black/60 border-gray-900 mb-8">
+        <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft mb-8">
           <CardHeader>
-            <CardTitle className="text-white flex items-center gap-2">
-              <Award className="w-6 h-6 text-purple-500" />
+            <CardTitle className="text-bark-800 flex items-center gap-2">
+              <Award className="w-6 h-6 text-bark-400" />
               Skills Comparison Matrix
             </CardTitle>
           </CardHeader>
@@ -191,10 +184,10 @@ export const ResumeComparison = () => {
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-gray-800">
-                    <th className="text-left py-3 px-4 text-gray-400 font-semibold">Skill</th>
+                  <tr className="border-b border-cream-200">
+                    <th className="text-left py-3 px-4 text-bark-400 font-semibold">Skill</th>
                     {resumes.map((resume, index) => (
-                      <th key={resume.id} className="text-center py-3 px-4 text-white font-semibold">
+                      <th key={resume.id} className="text-center py-3 px-4 text-bark-800 font-semibold">
                         Resume {index + 1}
                       </th>
                     ))}
@@ -202,14 +195,14 @@ export const ResumeComparison = () => {
                 </thead>
                 <tbody>
                   {allSkills.map((skill, skillIndex) => (
-                    <tr key={skillIndex} className="border-b border-gray-900 hover:bg-gray-900/50">
-                      <td className="py-3 px-4 text-gray-300">{skill}</td>
+                    <tr key={skillIndex} className="border-b border-cream-100 hover:bg-cream-50">
+                      <td className="py-3 px-4 text-bark-800">{skill}</td>
                       {resumes.map((resume) => (
                         <td key={resume.id} className="text-center py-3 px-4">
                           {hasSkill(resume, skill) ? (
-                            <CheckCircle className="w-5 h-5 text-green-500 mx-auto" />
+                            <CheckCircle className="w-5 h-5 text-green-600 mx-auto" />
                           ) : (
-                            <XCircle className="w-5 h-5 text-gray-700 mx-auto" />
+                            <XCircle className="w-5 h-5 text-cream-300 mx-auto" />
                           )}
                         </td>
                       ))}
@@ -222,67 +215,67 @@ export const ResumeComparison = () => {
         </Card>
 
         {/* Matching Jobs Section */}
-        <Card className="backdrop-blur-xl bg-black/60 border-gray-900 mb-8">
+        <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft mb-8">
           <CardHeader>
-            <CardTitle className="text-white flex items-center gap-2">
-              <Briefcase className="w-6 h-6 text-indigo-500" />
+            <CardTitle className="text-bark-800 flex items-center gap-2">
+              <Briefcase className="w-6 h-6 text-bark-400" />
               Matching Jobs Based on Your Skills
             </CardTitle>
-            <p className="text-sm text-gray-500 mt-2">
+            <p className="text-sm text-bark-400 mt-2">
               Jobs that match the combined skills from your selected resumes
             </p>
           </CardHeader>
           <CardContent>
             {loadingJobs ? (
               <div className="text-center py-12">
-                <Briefcase className="w-12 h-12 text-indigo-500 mx-auto mb-4 animate-pulse" />
-                <p className="text-gray-400">Finding matching jobs...</p>
+                <Briefcase className="w-12 h-12 text-bark-400 mx-auto mb-4 animate-pulse" />
+                <p className="text-bark-400">Finding matching jobs...</p>
               </div>
             ) : matchingJobs.length === 0 ? (
               <div className="text-center py-12">
-                <Briefcase className="w-12 h-12 text-gray-700 mx-auto mb-4" />
-                <p className="text-gray-600">No matching jobs found</p>
+                <Briefcase className="w-12 h-12 text-cream-300 mx-auto mb-4" />
+                <p className="text-bark-400">No matching jobs found</p>
               </div>
             ) : (
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {matchingJobs.map((job, index) => (
-                  <Card 
+                  <Card
                     key={index}
-                    className="backdrop-blur-xl bg-gray-900/60 border-gray-800 hover:border-indigo-500/50 hover:shadow-lg hover:shadow-indigo-500/20 transition-all group cursor-pointer"
+                    className="bg-cream-50 rounded-3xl border border-cream-200/60 hover:shadow-soft-md transition-all group cursor-pointer"
                   >
                     <CardHeader>
-                      <CardTitle className="text-lg text-white group-hover:gradient-text transition-colors line-clamp-2">
+                      <CardTitle className="text-lg text-bark-800 line-clamp-2">
                         {job.job_title}
                       </CardTitle>
-                      <p className="text-sm text-gray-400">{job.employer_name}</p>
+                      <p className="text-sm text-bark-400">{job.employer_name}</p>
                     </CardHeader>
                     <CardContent className="space-y-3">
                       {/* Match Score */}
-                      <div className="flex items-center justify-between p-3 bg-indigo-500/10 rounded-lg">
-                        <span className="text-sm text-gray-400">Match Score</span>
+                      <div className="flex items-center justify-between p-3 bg-cream-100 rounded-xl">
+                        <span className="text-sm text-bark-400">Match Score</span>
                         <div className="flex items-center gap-2">
-                          <div className="w-20 h-2 bg-gray-800 rounded-full overflow-hidden">
-                            <div 
-                              className="h-full bg-gradient-to-r from-indigo-500 to-purple-600"
+                          <div className="w-20 h-2 bg-cream-200 rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-bark-800"
                               style={{ width: `${job.matchScore}%` }}
                             ></div>
                           </div>
-                          <span className="text-sm font-bold gradient-text">{job.matchScore}%</span>
+                          <span className="text-sm font-bold text-bark-800">{job.matchScore}%</span>
                         </div>
                       </div>
 
                       {/* Location */}
                       {job.job_city && (
-                        <div className="flex items-center gap-2 text-sm text-gray-400">
-                          <MapPin className="w-4 h-4 text-purple-500" />
+                        <div className="flex items-center gap-2 text-sm text-bark-400">
+                          <MapPin className="w-4 h-4 text-bark-400" />
                           <span>{job.job_city}, {job.job_state || job.job_country}</span>
                         </div>
                       )}
 
                       {/* Salary */}
                       {(job.job_min_salary || job.job_max_salary) && (
-                        <div className="flex items-center gap-2 text-sm text-gray-400">
-                          <DollarSign className="w-4 h-4 text-green-500" />
+                        <div className="flex items-center gap-2 text-sm text-bark-400">
+                          <DollarSign className="w-4 h-4 text-bark-400" />
                           <span>
                             {job.job_min_salary && `$${(job.job_min_salary / 1000).toFixed(0)}k`}
                             {job.job_min_salary && job.job_max_salary && ' - '}
@@ -294,7 +287,7 @@ export const ResumeComparison = () => {
                       {/* Employment Type */}
                       {job.job_employment_type && (
                         <div className="flex items-center gap-2">
-                          <span className="px-3 py-1 bg-purple-500/20 text-purple-300 rounded-full text-xs">
+                          <span className="bg-cream-100 text-bark-600 rounded-full px-3 py-1 text-xs font-medium">
                             {job.job_employment_type}
                           </span>
                         </div>
@@ -304,7 +297,7 @@ export const ResumeComparison = () => {
                       <div className="flex gap-2 pt-2">
                         <Button
                           size="sm"
-                          className="flex-1 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700"
+                          className="flex-1 bg-bark-800 hover:bg-bark-900 text-cream-100 rounded-xl shadow-soft hover:shadow-soft-md transition-all active:scale-[0.98]"
                           onClick={() => window.open(job.job_apply_link, '_blank')}
                         >
                           <ExternalLink className="w-4 h-4 mr-1" />
@@ -313,7 +306,7 @@ export const ResumeComparison = () => {
                         <Button
                           size="sm"
                           variant="outline"
-                          className="border-gray-700 text-gray-300 hover:bg-gray-800"
+                          className="border-cream-300 hover:bg-cream-50 text-bark-600 rounded-xl"
                           onClick={() => navigate(`/jobs?job=${job.job_id}`)}
                         >
                           Details
@@ -330,56 +323,56 @@ export const ResumeComparison = () => {
         {/* Detailed Comparison */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {resumes.map((resume, index) => (
-            <Card key={resume.id} className="backdrop-blur-xl bg-black/60 border-gray-900">
+            <Card key={resume.id} className="bg-white rounded-3xl border border-cream-200/60 shadow-soft">
               <CardHeader>
-                <CardTitle className="text-white">Resume {index + 1} Details</CardTitle>
-                <p className="text-sm text-gray-500 truncate">{resume.filename}</p>
+                <CardTitle className="text-bark-800">Resume {index + 1} Details</CardTitle>
+                <p className="text-sm text-bark-400 truncate">{resume.filename}</p>
               </CardHeader>
               <CardContent className="space-y-4">
                 {resume.analysis_data ? (
                   <>
                     <div>
-                      <h4 className="font-semibold text-indigo-400 mb-2">Technical Skills</h4>
+                      <h4 className="font-semibold text-bark-800 mb-2">Technical Skills</h4>
                       <div className="flex flex-wrap gap-2">
                         {resume.analysis_data.technical_skills?.slice(0, 8).map((skill, i) => (
-                          <span key={i} className="px-2 py-1 bg-indigo-500/20 text-indigo-300 rounded text-xs">
+                          <span key={i} className="bg-cream-100 text-bark-600 rounded-full px-3 py-1 text-xs font-medium">
                             {skill}
                           </span>
                         ))}
                       </div>
                     </div>
                     <div>
-                      <h4 className="font-semibold text-purple-400 mb-2">Soft Skills</h4>
+                      <h4 className="font-semibold text-bark-800 mb-2">Soft Skills</h4>
                       <div className="flex flex-wrap gap-2">
                         {resume.analysis_data.soft_skills?.slice(0, 6).map((skill, i) => (
-                          <span key={i} className="px-2 py-1 bg-purple-500/20 text-purple-300 rounded text-xs">
+                          <span key={i} className="bg-cream-100 text-bark-600 rounded-full px-3 py-1 text-xs font-medium">
                             {skill}
                           </span>
                         ))}
                       </div>
                     </div>
                     <div>
-                      <h4 className="font-semibold text-green-400 mb-2">Certifications</h4>
+                      <h4 className="font-semibold text-bark-800 mb-2">Certifications</h4>
                       {resume.analysis_data.certifications?.length > 0 ? (
-                        <ul className="space-y-1 text-sm text-gray-400">
+                        <ul className="space-y-1 text-sm text-bark-400">
                           {resume.analysis_data.certifications.slice(0, 3).map((cert, i) => (
                             <li key={i} className="flex items-start gap-2">
-                              <CheckCircle className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
+                              <CheckCircle className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
                               <span>{cert}</span>
                             </li>
                           ))}
                         </ul>
                       ) : (
-                        <p className="text-sm text-gray-600">No certifications listed</p>
+                        <p className="text-sm text-bark-400">No certifications listed</p>
                       )}
                     </div>
                   </>
                 ) : (
-                  <p className="text-gray-500 text-center py-8">Resume not analyzed yet</p>
+                  <p className="text-bark-400 text-center py-8">Resume not analyzed yet</p>
                 )}
                 <Button
                   onClick={() => navigate(`/resume/${resume.id}`)}
-                  className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700"
+                  className="w-full bg-bark-800 hover:bg-bark-900 text-cream-100 rounded-xl shadow-soft hover:shadow-soft-md transition-all active:scale-[0.98]"
                 >
                   View Full Analysis
                 </Button>

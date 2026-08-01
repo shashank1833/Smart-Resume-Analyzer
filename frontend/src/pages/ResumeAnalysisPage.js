@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../co
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { ResumeInsightsCard } from '../components/ResumeInsightsCard';
-import { ArrowLeft, Briefcase, Award, Code, Users, GraduationCap, Target, TrendingUp, Star, Sparkles, Calendar, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Briefcase, Award, Code, Users, GraduationCap, Target, TrendingUp, Star, Sparkles, Calendar, CheckCircle2, Download, AlertTriangle, Shield } from 'lucide-react';
 import { toast } from 'sonner';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -39,10 +39,10 @@ export const ResumeAnalysisPage = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-black">
+      <div className="min-h-screen flex items-center justify-center bg-cream-100">
         <div className="text-center space-y-4">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-indigo-500 mx-auto"></div>
-          <p className="text-gray-400 animate-pulse">Analyzing your resume...</p>
+          <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-bark-400 mx-auto"></div>
+          <p className="text-bark-400 animate-pulse">Analyzing your resume...</p>
         </div>
       </div>
     );
@@ -50,11 +50,11 @@ export const ResumeAnalysisPage = () => {
 
   if (!resume || !resume.analysis_data) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-black">
-        <Card className="max-w-md backdrop-blur-xl bg-black/60 border-gray-900">
+      <div className="min-h-screen flex items-center justify-center bg-cream-100">
+        <Card className="max-w-md bg-white rounded-3xl border border-cream-200/60 shadow-soft">
           <CardContent className="pt-6 text-center">
-            <p className="text-gray-400">Resume not analyzed yet</p>
-            <Button onClick={() => navigate('/dashboard')} className="mt-4 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700">
+            <p className="text-bark-400">Resume not analyzed yet</p>
+            <Button onClick={() => navigate('/dashboard')} className="mt-4 bg-bark-800 hover:bg-bark-900 text-cream-100 rounded-xl shadow-soft hover:shadow-soft-md transition-all active:scale-[0.98]">
               Go to Dashboard
             </Button>
           </CardContent>
@@ -71,32 +71,31 @@ export const ResumeAnalysisPage = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-black py-12 px-4 sm:px-6 lg:px-8" data-testid="resume-analysis-page">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen bg-cream-100 pt-24 pb-12 px-4 sm:px-6 lg:px-8" data-testid="resume-analysis-page">
+      <div className="max-w-6xl mx-auto">
         {/* Header Section */}
         <div className="mb-8 animate-fade-in">
-          <Button
-            variant="ghost"
+          <button
             onClick={() => navigate('/dashboard')}
-            className="mb-4 text-gray-400 hover:text-white hover:bg-gray-900 transition-all"
+            className="mb-4 text-sm text-bark-400 hover:text-bark-800 transition-colors flex items-center gap-2"
             data-testid="back-to-dashboard-btn"
           >
-            <ArrowLeft className="mr-2 w-4 h-4" />
+            <ArrowLeft className="w-4 h-4" />
             Back to Dashboard
-          </Button>
+          </button>
 
-          <div className="backdrop-blur-xl bg-black/60 border border-gray-900 rounded-2xl shadow-2xl shadow-indigo-500/10 p-8 mb-6">
+          <div className="bg-white rounded-3xl border border-cream-200/60 shadow-soft p-8 mb-6">
             <div className="flex items-start justify-between">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center">
-                    <Sparkles className="w-6 h-6 text-white" />
+                  <div className="w-12 h-12 bg-bark-800 rounded-xl flex items-center justify-center">
+                    <Sparkles className="w-6 h-6 text-cream-100" />
                   </div>
                   <div>
-                    <h1 className="text-3xl font-heading font-bold text-white" data-testid="resume-title">
+                    <h1 className="text-3xl font-heading font-bold text-bark-800" data-testid="resume-title">
                       {resume.filename}
                     </h1>
-                    <div className="flex items-center gap-2 text-sm text-gray-400 mt-1">
+                    <div className="flex items-center gap-2 text-sm text-bark-400 mt-1">
                       <Calendar className="w-4 h-4" />
                       <span>Analyzed on {new Date(resume.upload_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
                     </div>
@@ -105,33 +104,33 @@ export const ResumeAnalysisPage = () => {
                 
                 {/* Quick Stats Bar */}
                 <div className="flex flex-wrap gap-4 mt-6">
-                  <div className="flex items-center gap-2 px-4 py-2 bg-indigo-500/10 rounded-lg border border-indigo-500/20">
-                    <Code className="w-5 h-5 text-indigo-400" />
+                  <div className="flex items-center gap-2 px-4 py-2 bg-cream-100 rounded-xl border border-cream-200">
+                    <Code className="w-5 h-5 text-bark-600" />
                     <div>
-                      <div className="text-xs text-gray-500">Skills</div>
-                      <div className="text-lg font-bold text-white">{allSkills.length}</div>
+                      <div className="text-xs text-bark-400">Skills</div>
+                      <div className="text-lg font-bold text-bark-800">{allSkills.length}</div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 px-4 py-2 bg-purple-500/10 rounded-lg border border-purple-500/20">
-                    <TrendingUp className="w-5 h-5 text-purple-400" />
+                  <div className="flex items-center gap-2 px-4 py-2 bg-cream-100 rounded-xl border border-cream-200">
+                    <TrendingUp className="w-5 h-5 text-bark-600" />
                     <div>
-                      <div className="text-xs text-gray-500">Experience</div>
-                      <div className="text-lg font-bold text-white">{analysis.years_of_experience || 0} years</div>
+                      <div className="text-xs text-bark-400">Experience</div>
+                      <div className="text-lg font-bold text-bark-800">{analysis.years_of_experience || 0} years</div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 px-4 py-2 bg-green-500/10 border border-green-500/200/10 rounded-lg border border-green-500/20">
-                    <GraduationCap className="w-5 h-5 text-green-400" />
+                  <div className="flex items-center gap-2 px-4 py-2 bg-cream-100 rounded-xl border border-cream-200">
+                    <GraduationCap className="w-5 h-5 text-bark-600" />
                     <div>
-                      <div className="text-xs text-gray-500">Education</div>
-                      <div className="text-lg font-bold text-white">{analysis.education?.length || 0} degrees</div>
+                      <div className="text-xs text-bark-400">Education</div>
+                      <div className="text-lg font-bold text-bark-800">{analysis.education?.length || 0} degrees</div>
                     </div>
                   </div>
                   {analysis.communication_insights && (
-                    <div className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-indigo-500/10 to-purple-500/10 rounded-lg border border-indigo-500/20">
-                      <Award className="w-5 h-5 text-indigo-400" />
+                    <div className="flex items-center gap-2 px-4 py-2 bg-cream-100 rounded-xl border border-cream-200">
+                      <Award className="w-5 h-5 text-bark-600" />
                       <div>
-                        <div className="text-xs text-gray-500">Communication</div>
-                        <div className="text-lg font-bold gradient-text">{analysis.communication_insights?.overall_assessment?.effectiveness || 'Analyzing'}</div>
+                        <div className="text-xs text-bark-400">Communication</div>
+                        <div className="text-lg font-bold text-bark-800">{analysis.communication_insights?.overall_assessment?.effectiveness || 'Analyzing'}</div>
                       </div>
                     </div>
                   )}
@@ -145,31 +144,31 @@ export const ResumeAnalysisPage = () => {
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-6">
             {/* Professional Summary */}
-            <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-indigo-500/50 hover:shadow-2xl hover:shadow-indigo-500/20 transition-all duration-300 hover:-translate-y-1 animate-fade-in" data-testid="summary-card">
-              <CardHeader className="bg-gradient-to-r from-indigo-500/10 to-purple-500/10 border-b border-gray-800">
-                <CardTitle className="flex items-center font-heading text-white">
-                  <div className="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center mr-3">
-                    <Briefcase className="w-5 h-5 text-white" />
+            <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft transition-all duration-300 animate-fade-in" data-testid="summary-card">
+              <CardHeader className="border-b border-cream-200">
+                <CardTitle className="flex items-center font-heading text-bark-800">
+                  <div className="w-10 h-10 bg-bark-800 rounded-lg flex items-center justify-center mr-3">
+                    <Briefcase className="w-5 h-5 text-cream-100" />
                   </div>
                   Professional Summary
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-6">
-                <p className="text-gray-300 leading-relaxed text-base">{analysis.summary}</p>
+                <p className="text-bark-600 leading-relaxed text-base">{analysis.summary}</p>
               </CardContent>
             </Card>
 
             {/* Skills Showcase */}
-            <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-indigo-500/50 hover:shadow-2xl hover:shadow-indigo-500/20 transition-all duration-300 hover:-translate-y-1 animate-fade-in" data-testid="technical-skills-card">
-              <CardHeader className="bg-gradient-to-r from-indigo-500/10 to-purple-500/10 border-b border-gray-800">
-                <CardTitle className="flex items-center font-heading">
-                  <div className="w-10 h-10 bg-gradient-to-br from-primary to-accent rounded-lg flex items-center justify-center mr-3">
-                    <Code className="w-5 h-5 text-white" />
+            <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft transition-all duration-300 animate-fade-in" data-testid="technical-skills-card">
+              <CardHeader className="border-b border-cream-200">
+                <CardTitle className="flex items-center font-heading text-bark-800">
+                  <div className="w-10 h-10 bg-bark-800 rounded-lg flex items-center justify-center mr-3">
+                    <Code className="w-5 h-5 text-cream-100" />
                   </div>
                   Technical Skills
                 </CardTitle>
                 <CardDescription className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-green-400" />
+                  <CheckCircle2 className="w-4 h-4 text-bark-600" />
                   {analysis.technical_skills?.length || 0} skills identified
                 </CardDescription>
               </CardHeader>
@@ -179,33 +178,33 @@ export const ResumeAnalysisPage = () => {
                     {analysis.technical_skills.map((skill, idx) => (
                       <div
                         key={idx}
-                        className="group px-4 py-2.5 bg-indigo-500/10 border border-indigo-500/30 rounded-lg hover:bg-gradient-to-r hover:from-indigo-500 hover:to-purple-600 hover:text-white hover:border-indigo-400 transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-indigo-500/50 cursor-default"
+                        className="group px-4 py-2.5 bg-cream-100 border border-cream-200 rounded-xl hover:bg-bark-800 hover:text-cream-100 hover:border-bark-800 transition-all duration-300 cursor-default"
                         data-testid={`tech-skill-${idx}`}
                       >
-                        <span className="font-medium flex items-center gap-2 text-indigo-300 group-hover:text-white">
-                          <Star className="w-3.5 h-3.5 group-hover:animate-spin" />
+                        <span className="font-medium flex items-center gap-2 text-bark-600 group-hover:text-cream-100">
+                          <Star className="w-3.5 h-3.5" />
                           {skill}
                         </span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-gray-400 text-center py-4">No technical skills detected</p>
+                  <p className="text-bark-400 text-center py-4">No technical skills detected</p>
                 )}
               </CardContent>
             </Card>
 
             {/* Soft Skills */}
-            <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-purple-500/50 hover:shadow-2xl hover:shadow-purple-500/20 transition-all duration-300 hover:-translate-y-1 animate-fade-in" data-testid="soft-skills-card">
-              <CardHeader className="bg-gradient-to-r from-purple-500/10 to-violet-500/10 border-b border-gray-800">
-                <CardTitle className="flex items-center font-heading text-white">
-                  <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-violet-600 rounded-lg flex items-center justify-center mr-3">
-                    <Users className="w-5 h-5 text-white" />
+            <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft transition-all duration-300 animate-fade-in" data-testid="soft-skills-card">
+              <CardHeader className="border-b border-cream-200">
+                <CardTitle className="flex items-center font-heading text-bark-800">
+                  <div className="w-10 h-10 bg-bark-800 rounded-lg flex items-center justify-center mr-3">
+                    <Users className="w-5 h-5 text-cream-100" />
                   </div>
                   Soft Skills & Competencies
                 </CardTitle>
-                <CardDescription className="flex items-center gap-2 text-gray-400">
-                  <CheckCircle2 className="w-4 h-4 text-purple-400" />
+                <CardDescription className="flex items-center gap-2 text-bark-400">
+                  <CheckCircle2 className="w-4 h-4 text-bark-600" />
                   {analysis.soft_skills?.length || 0} skills identified
                 </CardDescription>
               </CardHeader>
@@ -215,29 +214,29 @@ export const ResumeAnalysisPage = () => {
                     {analysis.soft_skills.map((skill, idx) => (
                       <div
                         key={idx}
-                        className="px-4 py-3 bg-purple-500/10 border border-purple-500/30 rounded-lg hover:bg-purple-500/20 hover:border-purple-400 hover:scale-105 transition-all duration-300 text-center group cursor-default"
+                        className="px-4 py-3 bg-cream-100 border border-cream-200 rounded-xl hover:bg-cream-200 transition-all duration-300 text-center cursor-default"
                         data-testid={`soft-skill-${idx}`}
                       >
-                        <span className="text-sm font-medium text-purple-300 group-hover:text-purple-200">{skill}</span>
+                        <span className="text-sm font-medium text-bark-600">{skill}</span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-gray-400 text-center py-4">No soft skills detected</p>
+                  <p className="text-bark-400 text-center py-4">No soft skills detected</p>
                 )}
               </CardContent>
             </Card>
 
             {/* Tools & Frameworks */}
-            <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-indigo-500/50 hover:shadow-2xl hover:shadow-indigo-500/20 transition-all duration-300 hover:-translate-y-1 animate-fade-in" data-testid="tools-frameworks-card">
-              <CardHeader className="bg-gradient-to-r from-indigo-500/10 to-cyan-500/10 border-b border-gray-800">
-                <CardTitle className="flex items-center font-heading text-white">
-                  <div className="w-10 h-10 bg-gradient-to-br from-indigo-500 to-cyan-600 rounded-lg flex items-center justify-center mr-3">
-                    <Target className="w-5 h-5 text-white" />
+            <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft transition-all duration-300 animate-fade-in" data-testid="tools-frameworks-card">
+              <CardHeader className="border-b border-cream-200">
+                <CardTitle className="flex items-center font-heading text-bark-800">
+                  <div className="w-10 h-10 bg-bark-800 rounded-lg flex items-center justify-center mr-3">
+                    <Target className="w-5 h-5 text-cream-100" />
                   </div>
                   Tools & Frameworks
                 </CardTitle>
-                <CardDescription className="text-gray-400">
+                <CardDescription className="text-bark-400">
                   Technologies and frameworks you're proficient in
                 </CardDescription>
               </CardHeader>
@@ -247,7 +246,7 @@ export const ResumeAnalysisPage = () => {
                     {analysis.tools_and_frameworks.map((tool, idx) => (
                       <Badge 
                         key={idx} 
-                        className="px-4 py-2 bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500 hover:text-white hover:scale-105 transition-all duration-300 text-sm font-medium"
+                        className="bg-cream-100 text-bark-600 rounded-full px-3 py-1 text-xs font-medium border border-cream-200 hover:bg-bark-800 hover:text-cream-100 transition-all duration-300"
                         data-testid={`tool-${idx}`}
                       >
                         {tool}
@@ -255,21 +254,21 @@ export const ResumeAnalysisPage = () => {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-gray-600 text-center py-4">No tools or frameworks detected</p>
+                  <p className="text-bark-400 text-center py-4">No tools or frameworks detected</p>
                 )}
               </CardContent>
             </Card>
 
             {/* Education */}
-            <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-cyan-500/50 hover:shadow-2xl hover:shadow-cyan-500/20 transition-all duration-300 hover:-translate-y-1 animate-fade-in" data-testid="education-card">
-              <CardHeader className="bg-gradient-to-r from-cyan-500/10 to-blue-500/10 border-b border-gray-800">
-                <CardTitle className="flex items-center font-heading text-white">
-                  <div className="w-10 h-10 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-lg flex items-center justify-center mr-3">
-                    <GraduationCap className="w-5 h-5 text-white" />
+            <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft transition-all duration-300 animate-fade-in" data-testid="education-card">
+              <CardHeader className="border-b border-cream-200">
+                <CardTitle className="flex items-center font-heading text-bark-800">
+                  <div className="w-10 h-10 bg-bark-800 rounded-lg flex items-center justify-center mr-3">
+                    <GraduationCap className="w-5 h-5 text-cream-100" />
                   </div>
                   Education Background
                 </CardTitle>
-                <CardDescription className="text-gray-400">
+                <CardDescription className="text-bark-400">
                   Your academic qualifications
                 </CardDescription>
               </CardHeader>
@@ -279,17 +278,17 @@ export const ResumeAnalysisPage = () => {
                     {analysis.education.map((edu, idx) => (
                       <div 
                         key={idx} 
-                        className="relative pl-6 pb-4 border-l-2 border-cyan-500/50 hover:border-cyan-400 transition-colors group"
+                        className="relative pl-6 pb-4 border-l-2 border-cream-300 transition-colors group"
                         data-testid={`education-${idx}`}
                       >
-                        <div className="absolute -left-2 top-0 w-4 h-4 bg-cyan-500 rounded-full group-hover:scale-125 transition-transform"></div>
-                        <p className="font-semibold text-lg text-white">{edu.degree}</p>
-                        <p className="text-sm text-gray-400 mt-1">{edu.institution}</p>
+                        <div className="absolute -left-2 top-0 w-4 h-4 bg-bark-800 rounded-full"></div>
+                        <p className="font-semibold text-lg text-bark-800">{edu.degree}</p>
+                        <p className="text-sm text-bark-400 mt-1">{edu.institution}</p>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-gray-400 text-center py-4">No education information found</p>
+                  <p className="text-bark-400 text-center py-4">No education information found</p>
                 )}
               </CardContent>
             </Card>
@@ -305,15 +304,15 @@ export const ResumeAnalysisPage = () => {
             )}
 
             {/* Certifications */}
-            <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-amber-500/50 hover:shadow-2xl hover:shadow-amber-500/20 transition-all duration-300 animate-fade-in" data-testid="certifications-card">
-              <CardHeader className="bg-gradient-to-br from-amber-500/10 to-orange-500/10 border-b border-gray-800">
-                <CardTitle className="flex items-center font-heading text-lg text-white">
-                  <div className="w-8 h-8 bg-gradient-to-br from-amber-500 to-orange-600 rounded-lg flex items-center justify-center mr-2">
-                    <Award className="w-4 h-4 text-white" />
+            <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft transition-all duration-300 animate-fade-in" data-testid="certifications-card">
+              <CardHeader className="border-b border-cream-200">
+                <CardTitle className="flex items-center font-heading text-lg text-bark-800">
+                  <div className="w-8 h-8 bg-bark-800 rounded-lg flex items-center justify-center mr-2">
+                    <Award className="w-4 h-4 text-cream-100" />
                   </div>
                   Certifications
                 </CardTitle>
-                <CardDescription className="text-gray-400 text-sm mt-1">
+                <CardDescription className="text-bark-400 text-sm mt-1">
                   Professional certifications earned
                 </CardDescription>
               </CardHeader>
@@ -323,26 +322,26 @@ export const ResumeAnalysisPage = () => {
                     {analysis.certifications.map((cert, idx) => (
                       <div 
                         key={idx} 
-                        className="flex items-start space-x-3 p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg hover:bg-amber-500/20 hover:border-amber-400 transition-all duration-300 group"
+                        className="flex items-start space-x-3 p-3 bg-cream-100 border border-cream-200 rounded-xl transition-all duration-300"
                         data-testid={`certification-${idx}`}
                       >
-                        <div className="w-2 h-2 bg-amber-500 rounded-full mt-2 flex-shrink-0 group-hover:scale-125 transition-transform"></div>
-                        <p className="text-sm font-medium text-white group-hover:text-amber-200">{cert}</p>
+                        <div className="w-2 h-2 bg-bark-800 rounded-full mt-2 flex-shrink-0"></div>
+                        <p className="text-sm font-medium text-bark-800">{cert}</p>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-gray-600 text-center py-6">No certifications found</p>
+                  <p className="text-sm text-bark-400 text-center py-6">No certifications found</p>
                 )}
               </CardContent>
             </Card>
 
             {/* Domain Expertise */}
-            <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-green-500/50 hover:shadow-2xl hover:shadow-green-500/20 transition-all duration-300 animate-fade-in" data-testid="domain-expertise-card">
-              <CardHeader className="bg-gradient-to-br from-green-500/10 to-emerald-500/10 border-b border-gray-800">
-                <CardTitle className="flex items-center font-heading text-lg text-white">
-                  <div className="w-8 h-8 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg flex items-center justify-center mr-2">
-                    <TrendingUp className="w-4 h-4 text-white" />
+            <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft transition-all duration-300 animate-fade-in" data-testid="domain-expertise-card">
+              <CardHeader className="border-b border-cream-200">
+                <CardTitle className="flex items-center font-heading text-lg text-bark-800">
+                  <div className="w-8 h-8 bg-bark-800 rounded-lg flex items-center justify-center mr-2">
+                    <TrendingUp className="w-4 h-4 text-cream-100" />
                   </div>
                   Domain Expertise
                 </CardTitle>
@@ -353,29 +352,101 @@ export const ResumeAnalysisPage = () => {
                     {analysis.domain_expertise.map((domain, idx) => (
                       <div 
                         key={idx} 
-                        className="flex items-center space-x-3 p-3 bg-green-500/10 border border-green-500/20 rounded-lg hover:bg-green-500/20 hover:border-green-500/40 transition-colors group"
+                        className="flex items-center space-x-3 p-3 bg-cream-100 border border-cream-200 rounded-xl transition-colors"
                         data-testid={`domain-${idx}`}
                       >
-                        <div className="w-2 h-2 bg-green-400 rounded-full flex-shrink-0 group-hover:scale-125 transition-transform"></div>
-                        <p className="text-sm font-medium text-white group-hover:text-green-200">{domain}</p>
+                        <div className="w-2 h-2 bg-bark-800 rounded-full flex-shrink-0"></div>
+                        <p className="text-sm font-medium text-bark-800">{domain}</p>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-gray-500 text-center py-6">No domain expertise identified</p>
+                  <p className="text-sm text-bark-400 text-center py-6">No domain expertise identified</p>
                 )}
               </CardContent>
             </Card>
 
-            {/* CTA Button */}
-            <Button
-              className="w-full h-14 text-base font-semibold shadow-2xl shadow-indigo-500/50 hover:shadow-indigo-500/70 transition-all duration-300 hover:scale-105 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700"
-              onClick={() => navigate(`/jobs?resume=${id}`)}
-              data-testid="find-matching-jobs-btn"
-            >
-              <Target className="mr-2 w-5 h-5" />
-              Find Matching Jobs
-            </Button>
+            {/* CTA Buttons */}
+            <div className="space-y-3">
+              <Button
+                className="w-full h-14 text-base font-semibold bg-bark-800 hover:bg-bark-900 text-cream-100 rounded-xl shadow-soft hover:shadow-soft-md transition-all active:scale-[0.98]"
+                onClick={() => navigate(`/jobs?resume=${id}`)}
+                data-testid="find-matching-jobs-btn"
+              >
+                <Target className="mr-2 w-5 h-5" />
+                Find Matching Jobs
+              </Button>
+              <div className="grid grid-cols-2 gap-3">
+                <Button
+                  variant="outline"
+                  className="h-12 border-cream-300 hover:bg-cream-50 text-bark-600 rounded-xl"
+                  onClick={() => navigate(`/ats-score/${id}`)}
+                >
+                  <Shield className="mr-2 w-4 h-4" />
+                  ATS Score
+                </Button>
+                <Button
+                  variant="outline"
+                  className="h-12 border-cream-300 hover:bg-cream-50 text-bark-600 rounded-xl"
+                  onClick={() => navigate(`/suggestions/${id}`)}
+                >
+                  <Sparkles className="mr-2 w-4 h-4" />
+                  AI Suggestions
+                </Button>
+                <Button
+                  variant="outline"
+                  className="h-12 border-cream-300 hover:bg-cream-50 text-bark-600 rounded-xl"
+                  onClick={() => navigate(`/skill-gap/${id}`)}
+                >
+                  <AlertTriangle className="mr-2 w-4 h-4" />
+                  Skill Gap Analysis
+                </Button>
+                <Button
+                  variant="outline"
+                  className="h-12 border-cream-300 hover:bg-cream-50 text-bark-600 rounded-xl"
+                  onClick={async () => {
+                    try {
+                      const response = await axios.post(`${API}/resumes/${id}/export/report`);
+                      const blob = new Blob([JSON.stringify(response.data, null, 2)], { type: 'application/json' });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = `resume-report-${id}.json`;
+                      a.click();
+                      URL.revokeObjectURL(url);
+                      toast.success('Report exported successfully');
+                    } catch (error) {
+                      toast.error('Failed to export report');
+                    }
+                  }}
+                >
+                  <Download className="mr-2 w-4 h-4" />
+                  Export Report
+                </Button>
+              </div>
+              <Button
+                className="w-full h-12 text-base font-semibold bg-bark-800 hover:bg-bark-900 text-cream-100 rounded-xl shadow-soft hover:shadow-soft-md transition-all active:scale-[0.98]"
+                onClick={async () => {
+                  try {
+                    toast.loading('Generating PDF...');
+                    const response = await axios.post(`${API}/resumes/${id}/export/pdf`, {}, { responseType: 'blob' });
+                    const blob = new Blob([response.data], { type: 'application/pdf' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `resume-${id}.pdf`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    toast.success('PDF downloaded successfully');
+                  } catch (error) {
+                    toast.error('Failed to generate PDF');
+                  }
+                }}
+              >
+                <Download className="mr-2 w-5 h-5" />
+                Download PDF Resume
+              </Button>
+            </div>
           </div>
         </div>
       </div>

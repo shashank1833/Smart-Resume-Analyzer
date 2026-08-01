@@ -14,7 +14,6 @@ import { toast } from 'sonner';
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-// Helper function to extract error message from API response
 const getErrorMessage = (error, defaultMessage) => {
   const detail = error.response?.data?.detail;
   if (typeof detail === 'string') {
@@ -42,7 +41,6 @@ export const VersionControlPage = () => {
       const response = await axios.get(`${API}/resumes/${id}/versions`);
       setVersions(response.data.versions);
       
-      // Auto-select last two versions for comparison
       if (response.data.versions.length >= 2) {
         setSelectedVersion1(response.data.versions[1].id);
         setSelectedVersion2(response.data.versions[0].id);
@@ -108,37 +106,36 @@ export const VersionControlPage = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-cream-100">
         <div className="text-center space-y-4">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-primary mx-auto"></div>
-          <p className="text-muted-foreground">Loading version history...</p>
+          <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-bark-800 mx-auto"></div>
+          <p className="text-bark-400">Loading version history...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8 bg-black">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen bg-cream-100 pt-24 pb-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <Button
-            variant="ghost"
+          <button
             onClick={() => navigate('/dashboard')}
-            className="mb-4 text-gray-400 hover:text-white hover:bg-gray-900"
+            className="mb-4 text-sm text-bark-400 hover:text-bark-800 transition-colors inline-flex items-center gap-1"
           >
-            <ArrowLeft className="mr-2 w-4 h-4" />
+            <ArrowLeft className="w-4 h-4" />
             Back to Dashboard
-          </Button>
+          </button>
           
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center">
-                <GitBranch className="w-6 h-6 text-white" />
+              <div className="w-12 h-12 bg-bark-800 rounded-xl flex items-center justify-center">
+                <GitBranch className="w-6 h-6 text-cream-100" />
               </div>
               <div>
-                <h1 className="text-4xl font-heading font-bold text-white">Version Control</h1>
-                <p className="text-gray-500">Track and compare your resume changes over time</p>
+                <h1 className="text-4xl font-heading font-bold text-bark-800">Version Control</h1>
+                <p className="text-bark-400">Track and compare your resume changes over time</p>
               </div>
             </div>
 
@@ -154,7 +151,7 @@ export const VersionControlPage = () => {
               <Button
                 onClick={() => document.getElementById('version-upload').click()}
                 disabled={uploading}
-                className="gap-2"
+                className="gap-2 bg-bark-800 hover:bg-bark-900 text-cream-100 rounded-xl shadow-soft hover:shadow-soft-md transition-all active:scale-[0.98]"
               >
                 {uploading ? (
                   <>
@@ -173,59 +170,59 @@ export const VersionControlPage = () => {
         </div>
 
         <div className="grid md:grid-cols-3 gap-6 mb-8">
-          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/20 transition-all">
+          <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-500 font-medium">Total Versions</p>
-                  <p className="text-3xl font-bold gradient-text">{versions.length}</p>
+                  <p className="text-sm text-bark-400 font-medium">Total Versions</p>
+                  <p className="text-3xl font-bold text-bark-800">{versions.length}</p>
                 </div>
-                <FileText className="w-10 h-10 text-blue-500" />
+                <FileText className="w-10 h-10 text-bark-400" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-green-500/50 hover:shadow-xl hover:shadow-green-500/20 transition-all">
+          <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-500 font-medium">Latest Version</p>
-                  <p className="text-3xl font-bold gradient-text">
+                  <p className="text-sm text-bark-400 font-medium">Latest Version</p>
+                  <p className="text-3xl font-bold text-bark-800">
                     v{versions[0]?.version_number || 1}
                   </p>
                 </div>
-                <CheckCircle2 className="w-10 h-10 text-green-500" />
+                <CheckCircle2 className="w-10 h-10 text-bark-400" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-purple-500/50 hover:shadow-xl hover:shadow-purple-500/20 transition-all">
+          <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-500 font-medium">Last Updated</p>
-                  <p className="text-lg font-bold gradient-text">
+                  <p className="text-sm text-bark-400 font-medium">Last Updated</p>
+                  <p className="text-lg font-bold text-bark-800">
                     {versions[0] ? new Date(versions[0].created_at).toLocaleDateString() : 'N/A'}
                   </p>
                 </div>
-                <Clock className="w-10 h-10 text-purple-500" />
+                <Clock className="w-10 h-10 text-bark-400" />
               </div>
             </CardContent>
           </Card>
         </div>
 
         <Tabs defaultValue="timeline" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2 bg-gray-900 border border-gray-800">
-            <TabsTrigger value="timeline" className="data-[state=active]:bg-indigo-500 data-[state=active]:text-white">Version Timeline</TabsTrigger>
-            <TabsTrigger value="compare" className="data-[state=active]:bg-indigo-500 data-[state=active]:text-white">Compare Versions</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2 bg-cream-100 border border-cream-200/60">
+            <TabsTrigger value="timeline" className="data-[state=active]:bg-bark-800 data-[state=active]:text-cream-100 rounded-xl">Version Timeline</TabsTrigger>
+            <TabsTrigger value="compare" className="data-[state=active]:bg-bark-800 data-[state=active]:text-cream-100 rounded-xl">Compare Versions</TabsTrigger>
           </TabsList>
 
           {/* Timeline */}
           <TabsContent value="timeline" className="space-y-4">
-            <Card className="backdrop-blur-xl bg-black/60 border-gray-900">
+            <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft">
               <CardHeader>
-                <CardTitle className="text-white">Version History</CardTitle>
-                <CardDescription className="text-gray-400">
+                <CardTitle className="text-bark-800">Version History</CardTitle>
+                <CardDescription className="text-bark-400">
                   Chronological view of all resume versions
                 </CardDescription>
               </CardHeader>
@@ -234,43 +231,43 @@ export const VersionControlPage = () => {
                   {versions.map((version, index) => (
                     <div
                       key={version.id}
-                      className="flex items-start gap-4 p-4 border border-gray-800 rounded-lg hover:bg-gray-900/50 hover:border-indigo-500/50 transition"
+                      className="flex items-start gap-4 p-4 border border-cream-200/60 rounded-xl hover:bg-cream-50 transition"
                     >
                       <div className="flex-shrink-0">
                         <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
                           index === 0 
-                            ? 'bg-gradient-to-br from-green-500 to-green-600' 
-                            : 'bg-gradient-to-br from-gray-700 to-gray-800'
+                            ? 'bg-bark-800' 
+                            : 'bg-cream-200'
                         }`}>
-                          <span className="text-white font-bold">v{version.version_number}</span>
+                          <span className={`font-bold ${index === 0 ? 'text-cream-100' : 'text-bark-600'}`}>v{version.version_number}</span>
                         </div>
                       </div>
 
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
-                          <h3 className="font-semibold text-lg text-white">{version.filename}</h3>
+                          <h3 className="font-semibold text-lg text-bark-800">{version.filename}</h3>
                           {index === 0 && (
-                            <Badge variant="default" className="bg-green-600">Current</Badge>
+                            <Badge variant="default" className="bg-bark-800 text-cream-100">Current</Badge>
                           )}
                         </div>
 
-                        <div className="flex items-center gap-4 text-sm text-gray-500 mb-2">
+                        <div className="flex items-center gap-4 text-sm text-bark-400 mb-2">
                           <span className="flex items-center gap-1">
                             <Calendar className="w-4 h-4" />
                             {new Date(version.created_at).toLocaleString()}
                           </span>
                         </div>
 
-                        <p className="text-sm text-gray-500 italic">
+                        <p className="text-sm text-bark-400 italic">
                           {version.change_summary}
                         </p>
 
                         {version.diff_metadata && (
                           <div className="flex gap-4 mt-2 text-xs">
-                            <span className="text-green-400">
+                            <span className="text-bark-600">
                               +{version.diff_metadata.new_word_count || 0} words
                             </span>
-                            <span className="text-blue-400">
+                            <span className="text-bark-400">
                               {(version.diff_metadata.similarity_ratio * 100).toFixed(1)}% similarity
                             </span>
                           </div>
@@ -285,7 +282,7 @@ export const VersionControlPage = () => {
                             if (!selectedVersion1) setSelectedVersion1(version.id);
                             else setSelectedVersion2(version.id);
                           }}
-                          className="border-gray-700 text-gray-300 hover:bg-gray-800 hover:text-white"
+                          className="border-cream-300 hover:bg-cream-50 text-bark-600 rounded-xl"
                         >
                           Select for Compare
                         </Button>
@@ -294,7 +291,7 @@ export const VersionControlPage = () => {
                   ))}
 
                   {versions.length === 0 && (
-                    <div className="text-center py-12 text-gray-500">
+                    <div className="text-center py-12 text-bark-400">
                       No versions available. Upload a resume to create the first version.
                     </div>
                   )}
@@ -305,21 +302,21 @@ export const VersionControlPage = () => {
 
           {/* Comparison */}
           <TabsContent value="compare" className="space-y-4">
-            <Card className="backdrop-blur-xl bg-black/60 border-gray-900">
+            <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft">
               <CardHeader>
-                <CardTitle className="text-white">Compare Two Versions</CardTitle>
-                <CardDescription className="text-gray-400">
+                <CardTitle className="text-bark-800">Compare Two Versions</CardTitle>
+                <CardDescription className="text-bark-400">
                   Select two versions to see detailed differences
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-sm font-medium mb-2 block text-white">Version 1</label>
+                    <label className="text-sm font-medium mb-2 block text-bark-800">Version 1</label>
                     <select
                       value={selectedVersion1 || ''}
                       onChange={(e) => setSelectedVersion1(e.target.value)}
-                      className="w-full p-2 border border-gray-700 bg-gray-900 text-white rounded"
+                      className="w-full p-2 border border-cream-200/60 bg-white text-bark-800 rounded-xl"
                     >
                       <option value="">Select version...</option>
                       {versions.map(v => (
@@ -331,11 +328,11 @@ export const VersionControlPage = () => {
                   </div>
 
                   <div>
-                    <label className="text-sm font-medium mb-2 block text-white">Version 2</label>
+                    <label className="text-sm font-medium mb-2 block text-bark-800">Version 2</label>
                     <select
                       value={selectedVersion2 || ''}
                       onChange={(e) => setSelectedVersion2(e.target.value)}
-                      className="w-full p-2 border border-gray-700 bg-gray-900 text-white rounded"
+                      className="w-full p-2 border border-cream-200/60 bg-white text-bark-800 rounded-xl"
                     >
                       <option value="">Select version...</option>
                       {versions.map(v => (
@@ -350,7 +347,7 @@ export const VersionControlPage = () => {
                 <Button
                   onClick={handleCompare}
                   disabled={!selectedVersion1 || !selectedVersion2 || comparing}
-                  className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700"
+                  className="w-full bg-bark-800 hover:bg-bark-900 text-cream-100 rounded-xl shadow-soft hover:shadow-soft-md transition-all active:scale-[0.98]"
                 >
                   {comparing ? (
                     <>
@@ -366,58 +363,58 @@ export const VersionControlPage = () => {
                   <div className="space-y-6 mt-6">
                     {/* Change Statistics */}
                     <div className="grid md:grid-cols-3 gap-4">
-                      <Card className="backdrop-blur-xl bg-green-500/10 border-green-500/30">
+                      <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft">
                         <CardContent className="pt-6 text-center">
-                          <p className="text-3xl font-bold text-green-400">
+                          <p className="text-3xl font-bold text-bark-800">
                             +{comparison.change_stats.lines_added}
                           </p>
-                          <p className="text-sm text-green-300">Lines Added</p>
+                          <p className="text-sm text-bark-400">Lines Added</p>
                         </CardContent>
                       </Card>
 
-                      <Card className="backdrop-blur-xl bg-red-500/10 border-red-500/30">
+                      <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft">
                         <CardContent className="pt-6 text-center">
-                          <p className="text-3xl font-bold text-red-400">
+                          <p className="text-3xl font-bold text-bark-800">
                             -{comparison.change_stats.lines_removed}
                           </p>
-                          <p className="text-sm text-red-300">Lines Removed</p>
+                          <p className="text-sm text-bark-400">Lines Removed</p>
                         </CardContent>
                       </Card>
 
-                      <Card className="backdrop-blur-xl bg-blue-500/10 border-blue-500/30">
+                      <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft">
                         <CardContent className="pt-6 text-center">
-                          <p className="text-3xl font-bold text-blue-400">
+                          <p className="text-3xl font-bold text-bark-800">
                             {comparison.change_stats.similarity_percentage}%
                           </p>
-                          <p className="text-sm text-blue-300">Similarity</p>
+                          <p className="text-sm text-bark-400">Similarity</p>
                         </CardContent>
                       </Card>
                     </div>
 
                     {/* Communication Effectiveness Comparison */}
                     {comparison.analysis_diff && (
-                      <Card className="backdrop-blur-xl bg-black/60 border-gray-900">
+                      <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft">
                         <CardHeader>
-                          <CardTitle className="flex items-center gap-2 text-white">
-                            <TrendingUp className="w-5 h-5 text-indigo-400" />
+                          <CardTitle className="flex items-center gap-2 text-bark-800">
+                            <TrendingUp className="w-5 h-5 text-bark-400" />
                             Communication Effectiveness
                           </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                          <div className="flex items-center justify-between p-4 bg-gray-900/50 rounded border border-gray-800">
+                          <div className="flex items-center justify-between p-4 bg-cream-100 rounded-xl border border-cream-200/60">
                             <div>
-                              <p className="text-sm text-gray-500">Previous</p>
-                              <p className="text-lg font-bold text-white">{comparison.analysis_diff.communication_v1 || 'Not Analyzed'}</p>
+                              <p className="text-sm text-bark-400">Previous</p>
+                              <p className="text-lg font-bold text-bark-800">{comparison.analysis_diff.communication_v1 || 'Not Analyzed'}</p>
                             </div>
-                            <div className="text-4xl text-gray-600">→</div>
+                            <div className="text-4xl text-bark-400">→</div>
                             <div>
-                              <p className="text-sm text-gray-500">Current</p>
-                              <p className="text-lg font-bold text-white">{comparison.analysis_diff.communication_v2 || 'Not Analyzed'}</p>
+                              <p className="text-sm text-bark-400">Current</p>
+                              <p className="text-lg font-bold text-bark-800">{comparison.analysis_diff.communication_v2 || 'Not Analyzed'}</p>
                             </div>
                             <div>
-                              <p className="text-sm text-gray-500">Status</p>
+                              <p className="text-sm text-bark-400">Status</p>
                               <p className={`text-lg font-bold ${
-                                comparison.analysis_diff.communication_improved ? 'text-green-400' : 'text-yellow-400'
+                                comparison.analysis_diff.communication_improved ? 'text-bark-800' : 'text-bark-400'
                               }`}>
                                 {comparison.analysis_diff.communication_improved ? '✓ Improved' : '→ Same'}
                               </p>
@@ -428,13 +425,13 @@ export const VersionControlPage = () => {
                           <div className="grid md:grid-cols-2 gap-4">
                             {comparison.analysis_diff.skills_added?.length > 0 && (
                               <div>
-                                <h4 className="font-semibold text-green-400 mb-2 flex items-center gap-2">
+                                <h4 className="font-semibold text-bark-800 mb-2 flex items-center gap-2">
                                   <CheckCircle2 className="w-4 h-4" />
                                   Skills Added
                                 </h4>
                                 <div className="flex flex-wrap gap-2">
                                   {comparison.analysis_diff.skills_added.map(skill => (
-                                    <Badge key={skill} variant="outline" className="bg-green-500/20 text-green-300 border-green-500/30">
+                                    <Badge key={skill} variant="outline" className="bg-cream-100 text-bark-600 border-cream-200/60">
                                       {skill}
                                     </Badge>
                                   ))}
@@ -444,13 +441,13 @@ export const VersionControlPage = () => {
 
                             {comparison.analysis_diff.skills_removed?.length > 0 && (
                               <div>
-                                <h4 className="font-semibold text-red-400 mb-2 flex items-center gap-2">
+                                <h4 className="font-semibold text-bark-800 mb-2 flex items-center gap-2">
                                   <AlertCircle className="w-4 h-4" />
                                   Skills Removed
                                 </h4>
                                 <div className="flex flex-wrap gap-2">
                                   {comparison.analysis_diff.skills_removed.map(skill => (
-                                    <Badge key={skill} variant="outline" className="bg-red-500/20 text-red-300 border-red-500/30">
+                                    <Badge key={skill} variant="outline" className="bg-cream-100 text-bark-600 border-cream-200/60">
                                       {skill}
                                     </Badge>
                                   ))}
@@ -463,20 +460,20 @@ export const VersionControlPage = () => {
                     )}
 
                     {/* Text Diff Preview */}
-                    <Card className="backdrop-blur-xl bg-black/60 border-gray-900">
+                    <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft">
                       <CardHeader>
-                        <CardTitle className="text-white">Text Changes (First 50 lines)</CardTitle>
+                        <CardTitle className="text-bark-800">Text Changes (First 50 lines)</CardTitle>
                       </CardHeader>
                       <CardContent>
-                        <div className="bg-gray-950 text-white p-4 rounded-lg overflow-auto max-h-96 font-mono text-sm border border-gray-800">
+                        <div className="bg-cream-100 text-bark-800 p-4 rounded-xl overflow-auto max-h-96 font-mono text-sm border border-cream-200/60">
                           {comparison.text_diff.slice(0, 50).map((diff, idx) => (
                             <div
                               key={idx}
                               className={`py-1 ${
                                 diff.type === 'added'
-                                  ? 'bg-green-900/50 text-green-300'
+                                  ? 'bg-cream-200 text-bark-800'
                                   : diff.type === 'removed'
-                                  ? 'bg-red-900/50 text-red-300'
+                                  ? 'bg-cream-50 text-bark-400 line-through'
                                   : ''
                               }`}
                             >

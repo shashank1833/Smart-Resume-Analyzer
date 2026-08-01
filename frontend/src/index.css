@@ -1,308 +1,86 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Inter:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 body {
-    margin: 0;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  scroll-behavior: smooth;
 }
 
 code {
-    font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
+  font-family: 'SF Mono', 'Fira Code', monospace;
 }
 
 @layer base {
-    /* Light theme (default) */
-    :root, .light {
-        --background: 0 0% 100%;
-        --foreground: 222.2 84% 4.9%;
-        --card: 0 0% 100%;
-        --card-foreground: 222.2 84% 4.9%;
-        --popover: 0 0% 100%;
-        --popover-foreground: 222.2 84% 4.9%;
-        --primary: 249 72% 59%;
-        --primary-foreground: 210 40% 98%;
-        --secondary: 210 40% 96.1%;
-        --secondary-foreground: 222.2 47.4% 11.2%;
-        --muted: 210 40% 96.1%;
-        --muted-foreground: 215.4 16.3% 46.9%;
-        --accent: 262 83% 58%;
-        --accent-foreground: 222.2 47.4% 11.2%;
-        --destructive: 0 84.2% 60.2%;
-        --destructive-foreground: 210 40% 98%;
-        --border: 214.3 31.8% 91.4%;
-        --input: 214.3 31.8% 91.4%;
-        --ring: 249 72% 59%;
-        --radius: 0.75rem;
-        
-        /* Custom theme variables for light mode */
-        --theme-bg: #ffffff;
-        --theme-bg-secondary: #f8fafc;
-        --theme-card: #ffffff;
-        --theme-card-hover: #f8fafc;
-        --theme-border: #e2e8f0;
-        --theme-text: #0f172a;
-        --theme-text-secondary: #64748b;
-        --theme-text-muted: #94a3b8;
-    }
-    
-    /* Dark theme */
-    .dark {
-        --background: 0 0% 0%;
-        --foreground: 210 40% 98%;
-        --card: 0 0% 3%;
-        --card-foreground: 210 40% 98%;
-        --popover: 0 0% 3%;
-        --popover-foreground: 210 40% 98%;
-        --primary: 249 72% 59%;
-        --primary-foreground: 0 0% 0%;
-        --secondary: 0 0% 10%;
-        --secondary-foreground: 210 40% 98%;
-        --muted: 217.2 32.6% 17.5%;
-        --muted-foreground: 215 20.2% 65.1%;
-        --accent: 262 83% 66%;
-        --accent-foreground: 210 40% 98%;
-        --destructive: 0 62.8% 30.6%;
-        --destructive-foreground: 210 40% 98%;
-        --border: 217.2 32.6% 17.5%;
-        --input: 217.2 32.6% 17.5%;
-        --ring: 249 72% 59%;
-        
-        /* Custom theme variables for dark mode */
-        --theme-bg: #000000;
-        --theme-bg-secondary: #0a0a0a;
-        --theme-card: rgba(0, 0, 0, 0.6);
-        --theme-card-hover: rgba(0, 0, 0, 0.8);
-        --theme-border: #1f2937;
-        --theme-text: #ffffff;
-        --theme-text-secondary: #9ca3af;
-        --theme-text-muted: #6b7280;
-    }
+  :root, .light {
+    --background: 30 60% 99%;
+    --foreground: 25 40% 14%;
+    --card: 0 0% 100%;
+    --card-foreground: 25 40% 14%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 25 40% 14%;
+    --primary: 25 35% 20%;
+    --primary-foreground: 30 60% 98%;
+    --secondary: 30 30% 96%;
+    --secondary-foreground: 25 30% 25%;
+    --muted: 30 20% 96%;
+    --muted-foreground: 25 15% 50%;
+    --accent: 25 30% 94%;
+    --accent-foreground: 25 35% 20%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 25 20% 91%;
+    --input: 25 20% 91%;
+    --ring: 25 35% 20%;
+    --radius: 0.875rem;
+  }
+
+  .dark {
+    --background: 25 40% 6%;
+    --foreground: 30 30% 95%;
+    --card: 25 35% 10%;
+    --card-foreground: 30 30% 95%;
+    --popover: 25 35% 10%;
+    --popover-foreground: 30 30% 95%;
+    --primary: 30 30% 90%;
+    --primary-foreground: 25 40% 10%;
+    --secondary: 25 20% 15%;
+    --secondary-foreground: 30 25% 85%;
+    --muted: 25 15% 18%;
+    --muted-foreground: 25 10% 55%;
+    --accent: 25 20% 15%;
+    --accent-foreground: 30 25% 85%;
+    --destructive: 0 62% 30%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 25 15% 20%;
+    --input: 25 15% 20%;
+    --ring: 30 20% 70%;
+  }
 }
 
 @layer base {
-    * {
-        @apply border-border;
-    }
-    body {
-        @apply bg-background text-foreground;
-    }
-    h1, h2, h3, h4, h5, h6 {
-        font-family: 'Manrope', sans-serif;
-    }
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground; }
 }
 
-@layer base {
-    [data-debug-wrapper="true"] {
-        display: contents !important;
-    }
-
-    [data-debug-wrapper="true"] > * {
-        margin-left: inherit;
-        margin-right: inherit;
-        margin-top: inherit;
-        margin-bottom: inherit;
-        padding-left: inherit;
-        padding-right: inherit;
-        padding-top: inherit;
-        padding-bottom: inherit;
-        column-gap: inherit;
-        row-gap: inherit;
-        gap: inherit;
-        border-left-width: inherit;
-        border-right-width: inherit;
-        border-top-width: inherit;
-        border-bottom-width: inherit;
-        border-left-style: inherit;
-        border-right-style: inherit;
-        border-top-style: inherit;
-        border-bottom-style: inherit;
-        border-left-color: inherit;
-        border-right-color: inherit;
-        border-top-color: inherit;
-        border-bottom-color: inherit;
-    }
-}
-
-
-/* Custom animations and styles */
 @layer utilities {
-    .gradient-text {
-        @apply bg-gradient-to-r from-indigo-400 via-purple-500 to-violet-600 bg-clip-text text-transparent;
-    }
-    
-    .card-hover {
-        @apply transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-indigo-500/20;
-    }
-    
-    .glow {
-        box-shadow: 0 0 20px rgba(99, 102, 241, 0.5);
-    }
-    
-    .glow-strong {
-        box-shadow: 0 0 40px rgba(99, 102, 241, 0.7), 0 0 80px rgba(99, 102, 241, 0.3);
-    }
-    
-    .card-3d {
-        transform-style: preserve-3d;
-        perspective: 1000px;
-    }
-    
-    .glass-effect {
-        background: rgba(255, 255, 255, 0.05);
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-    }
+  .font-serif-italic {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-style: italic;
+  }
 }
 
-/* 3D Transform Animations */
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@keyframes float {
-    0%, 100% {
-        transform: translateY(0) rotateY(0deg);
-    }
-    50% {
-        transform: translateY(-10px) rotateY(5deg);
-    }
-}
-
-@keyframes glow {
-    0%, 100% {
-        box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
-    }
-    50% {
-        box-shadow: 0 0 40px rgba(99, 102, 241, 0.6), 0 0 80px rgba(99, 102, 241, 0.3);
-    }
-}
-
-@keyframes rotate3d {
-    0% {
-        transform: rotateY(0deg) rotateX(0deg);
-    }
-    100% {
-        transform: rotateY(360deg) rotateX(360deg);
-    }
-}
-
-@keyframes pulse-slow {
-    0%, 100% {
-        opacity: 1;
-        transform: scale(1);
-    }
-    50% {
-        opacity: 0.9;
-        transform: scale(1.02);
-    }
-}
-
-@keyframes slideInLeft {
-    from {
-        opacity: 0;
-        transform: translateX(-100px) rotateY(-30deg);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(0) rotateY(0deg);
-    }
-}
-
-@keyframes slideInRight {
-    from {
-        opacity: 0;
-        transform: translateX(100px) rotateY(30deg);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(0) rotateY(0deg);
-    }
-}
-
-@keyframes bounce3d {
-    0%, 100% {
-        transform: translateY(0) scale(1);
-    }
-    50% {
-        transform: translateY(-20px) scale(1.05);
-    }
-}
-
-@keyframes spin3d {
-    from {
-        transform: rotateY(0deg);
-    }
-    to {
-        transform: rotateY(360deg);
-    }
-}
-
-.animate-fade-in {
-    animation: fadeIn 0.6s ease-out;
-}
-
-.animate-float {
-    animation: float 3s ease-in-out infinite;
-}
-
-.animate-glow {
-    animation: glow 2s ease-in-out infinite;
-}
-
-.animate-rotate3d {
-    animation: rotate3d 20s linear infinite;
-}
-
-.animate-pulse-slow {
-    animation: pulse-slow 3s ease-in-out infinite;
-}
-
-.animate-slide-in-left {
-    animation: slideInLeft 0.8s ease-out;
-}
-
-.animate-slide-in-right {
-    animation: slideInRight 0.8s ease-out;
-}
-
-.animate-bounce3d {
-    animation: bounce3d 2s ease-in-out infinite;
-}
-
-.animate-spin3d {
-    animation: spin3d 10s linear infinite;
-}
-
-/* 3D Hover Effects */
-.hover-3d {
-    transition: all 0.3s ease;
-    transform-style: preserve-3d;
-}
-
-.hover-3d:hover {
-    transform: translateZ(20px) rotateX(5deg) rotateY(5deg);
-}
-
-/* Parallax Effect */
-.parallax {
-    transition: transform 0.1s ease-out;
-}
-
-/* Glassmorphism */
-.glass-card {
-    background: rgba(17, 24, 39, 0.7);
-    backdrop-filter: blur(12px) saturate(180%);
-    border: 1px solid rgba(99, 102, 241, 0.2);
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

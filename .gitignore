@@ -1,88 +1,94 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# IDE and editors
-.idea/
-.vscode/
-
+# ===========================
 # Dependencies
+# ===========================
 node_modules/
-/node_modules
-/.pnp
+.pnp/
 .pnp.js
-.yarn/install-state.gz
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
 
-# Testing
-/coverage
-
-# Next.js
-/.next/
-/out/
-next-env.d.ts
+# ===========================
+# Build / Output
+# ===========================
+build/
+dist/
+out/
+.next/
 *.tsbuildinfo
 
-# Production builds
-/build
-dist/
-dist
-
-# Environment files (comprehensive coverage)
+# ===========================
+# Environment & Secrets
+# ===========================
 .env
 .env.*
 *.env
 *.env.*
+!backend/.env.example
+!frontend/.env.example
 *token.json*
 *credentials.json*
 
-# Logs and debug files
+# ===========================
+# Python
+# ===========================
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+venv/
+.venv/
+*.egg-info/
+*.egg
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ===========================
+# Logs
+# ===========================
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-.pnpm-debug.log*
+pnpm-debug.log*
 dump.rdb
 
-# System files
+# ===========================
+# IDE & Editor
+# ===========================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ===========================
+# OS
+# ===========================
 .DS_Store
-*.pem
+Thumbs.db
+desktop.ini
 
-# Python
-__pycache__/
-*pyc
-venv/
-.venv/
+# ===========================
+# Testing
+# ===========================
+coverage/
+test_result.md
 
-# Development tools
+# ===========================
+# Misc
+# ===========================
+.cache/
 chainlit.md
-.chainlit
+.chainlit/
 .ipynb_checkpoints/
-.ac
-
-# Deployment
-.vercel
-
-# Data and databases
-agenthub/agents/youtube/db
-
-# Archive files and large assets
+.vercel/
+*.pem
+*.pack
+*.deb
+*.dylib
 **/*.zip
 **/*.tar.gz
 **/*.tar
 **/*.tgz
-*.pack
-*.deb
-*.dylib
-
-# Build caches
-.cache/
--e 
-# Environment files
-*.env
-*.env.*
--e 
-# Environment files
-*.env
-*.env.*
+.gitconfig
+generate_audit_data.py

@@ -19,7 +19,7 @@ import { toast } from 'sonner';
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-const COLORS = ['#6366f1', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#3b82f6'];
+const COLORS = ['#8b7355', '#a69070', '#c4a882', '#d4b896', '#6b5b4a', '#9c8b7a'];
 
 export const AnalyticsPage = () => {
   const [resumes, setResumes] = useState([]);
@@ -39,7 +39,6 @@ export const AnalyticsPage = () => {
       
       setResumes(resumesRes.data);
 
-      // Fetch all matches for all resumes
       const allMatches = [];
       for (const resume of resumesRes.data) {
         try {
@@ -58,7 +57,6 @@ export const AnalyticsPage = () => {
     }
   };
 
-  // Calculate analytics metrics
   const getSkillsOverview = () => {
     const analyzed = resumes.filter(r => r.analysis_data);
     return analyzed.map(r => ({
@@ -151,10 +149,10 @@ export const AnalyticsPage = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-cream-100">
         <div className="text-center space-y-4">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-primary mx-auto"></div>
-          <p className="text-muted-foreground">Loading analytics...</p>
+          <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-bark-800 mx-auto"></div>
+          <p className="text-bark-400">Loading analytics...</p>
         </div>
       </div>
     );
@@ -168,78 +166,77 @@ export const AnalyticsPage = () => {
   const bestMatch = getBestMatch();
 
   return (
-    <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8 bg-black">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen bg-cream-100 pt-24 pb-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <Button
-            variant="ghost"
+          <button
             onClick={() => navigate('/dashboard')}
-            className="mb-4 text-gray-400 hover:text-white hover:bg-gray-900"
+            className="mb-4 text-sm text-bark-400 hover:text-bark-800 transition-colors inline-flex items-center gap-1"
           >
-            <ArrowLeft className="mr-2 w-4 h-4" />
+            <ArrowLeft className="w-4 h-4" />
             Back to Dashboard
-          </Button>
+          </button>
           
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center">
-              <BarChart3 className="w-6 h-6 text-white" />
+            <div className="w-12 h-12 bg-bark-800 rounded-xl flex items-center justify-center">
+              <BarChart3 className="w-6 h-6 text-cream-100" />
             </div>
             <div>
-              <h1 className="text-4xl font-heading font-bold text-white">Portfolio Analytics</h1>
-              <p className="text-gray-500">Comprehensive insights into your resume performance</p>
+              <h1 className="text-4xl font-heading font-bold text-bark-800">Portfolio Analytics</h1>
+              <p className="text-bark-400">Comprehensive insights into your resume performance</p>
             </div>
           </div>
         </div>
 
         {/* Key Metrics */}
         <div className="grid md:grid-cols-4 gap-4 mb-8">
-          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/20 transition-all">
+          <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-500 font-medium">Total Resumes</p>
-                  <p className="text-3xl font-bold gradient-text">{resumes.length}</p>
+                  <p className="text-sm text-bark-400 font-medium">Total Resumes</p>
+                  <p className="text-3xl font-bold text-bark-800">{resumes.length}</p>
                 </div>
-                <Target className="w-10 h-10 text-blue-500" />
+                <Target className="w-10 h-10 text-bark-400" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-green-500/50 hover:shadow-xl hover:shadow-green-500/20 transition-all">
+          <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-500 font-medium">Avg Match Score</p>
-                  <p className="text-3xl font-bold gradient-text">{avgMatchScore}%</p>
+                  <p className="text-sm text-bark-400 font-medium">Avg Match Score</p>
+                  <p className="text-3xl font-bold text-bark-800">{avgMatchScore}%</p>
                 </div>
-                <Star className="w-10 h-10 text-green-500" />
+                <Star className="w-10 h-10 text-bark-400" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-purple-500/50 hover:shadow-xl hover:shadow-purple-500/20 transition-all">
+          <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-500 font-medium">Job Matches</p>
-                  <p className="text-3xl font-bold gradient-text">{matches.length}</p>
+                  <p className="text-sm text-bark-400 font-medium">Job Matches</p>
+                  <p className="text-3xl font-bold text-bark-800">{matches.length}</p>
                 </div>
-                <Zap className="w-10 h-10 text-purple-500" />
+                <Zap className="w-10 h-10 text-bark-400" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="backdrop-blur-xl bg-black/60 border-gray-900 hover:border-orange-500/50 hover:shadow-xl hover:shadow-orange-500/20 transition-all">
+          <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-500 font-medium">Analyzed</p>
-                  <p className="text-3xl font-bold gradient-text">
+                  <p className="text-sm text-bark-400 font-medium">Analyzed</p>
+                  <p className="text-3xl font-bold text-bark-800">
                     {resumes.filter(r => r.analysis_data).length}
                   </p>
                 </div>
-                <Activity className="w-10 h-10 text-orange-500" />
+                <Activity className="w-10 h-10 text-bark-400" />
               </div>
             </CardContent>
           </Card>
@@ -247,22 +244,22 @@ export const AnalyticsPage = () => {
 
         {/* Main Analytics */}
         <Tabs defaultValue="skills-overview" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4 bg-gray-900 border border-gray-800">
-            <TabsTrigger value="skills-overview" className="data-[state=active]:bg-indigo-500 data-[state=active]:text-white">Resume Overview</TabsTrigger>
-            <TabsTrigger value="skills" className="data-[state=active]:bg-indigo-500 data-[state=active]:text-white">Skills Analysis</TabsTrigger>
-            <TabsTrigger value="alignments" className="data-[state=active]:bg-indigo-500 data-[state=active]:text-white">Job Alignments</TabsTrigger>
-            <TabsTrigger value="communication" className="data-[state=active]:bg-indigo-500 data-[state=active]:text-white">Communication</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-4 bg-cream-100 border border-cream-200/60">
+            <TabsTrigger value="skills-overview" className="data-[state=active]:bg-bark-800 data-[state=active]:text-cream-100 rounded-xl">Resume Overview</TabsTrigger>
+            <TabsTrigger value="skills" className="data-[state=active]:bg-bark-800 data-[state=active]:text-cream-100 rounded-xl">Skills Analysis</TabsTrigger>
+            <TabsTrigger value="alignments" className="data-[state=active]:bg-bark-800 data-[state=active]:text-cream-100 rounded-xl">Job Alignments</TabsTrigger>
+            <TabsTrigger value="communication" className="data-[state=active]:bg-bark-800 data-[state=active]:text-cream-100 rounded-xl">Communication</TabsTrigger>
           </TabsList>
 
           {/* Skills Overview Chart */}
           <TabsContent value="skills-overview" className="space-y-4">
-            <Card className="backdrop-blur-xl bg-black/60 border-gray-900">
+            <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-white">
-                  <TrendingUp className="w-5 h-5 text-indigo-400" />
+                <CardTitle className="flex items-center gap-2 text-bark-800">
+                  <TrendingUp className="w-5 h-5 text-bark-400" />
                   Resume Evolution
                 </CardTitle>
-                <CardDescription className="text-gray-400">
+                <CardDescription className="text-bark-400">
                   Track how your skills and experience develop across resume versions
                 </CardDescription>
               </CardHeader>
@@ -270,32 +267,27 @@ export const AnalyticsPage = () => {
                 {skillsOverview.length > 0 ? (
                   <ResponsiveContainer width="100%" height={400}>
                     <AreaChart data={skillsOverview}>
-                      <defs>
-                        <linearGradient id="colorTech" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#6366f1" stopOpacity={0.8}/>
-                          <stop offset="95%" stopColor="#6366f1" stopOpacity={0}/>
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-                      <XAxis dataKey="date" stroke="#9ca3af" />
-                      <YAxis stroke="#9ca3af" />
-                      <Tooltip contentStyle={{ backgroundColor: '#1f2937', border: '1px solid #374151', borderRadius: '8px' }} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e5ddd3" />
+                      <XAxis dataKey="date" stroke="#a69070" />
+                      <YAxis stroke="#a69070" />
+                      <Tooltip contentStyle={{ backgroundColor: '#fff', border: '1px solid #e5ddd3', borderRadius: '12px' }} />
                       <Legend />
                       <Area 
                         type="monotone" 
                         dataKey="technical" 
-                        stroke="#6366f1" 
+                        stroke="#8b7355" 
                         fillOpacity={1} 
-                        fill="url(#colorTech)" 
+                        fill="#8b7355" 
+                        fillOpacity={0.15}
                         name="Technical Skills"
                       />
-                      <Line type="monotone" dataKey="soft" stroke="#10b981" name="Soft Skills" />
-                      <Line type="monotone" dataKey="tools" stroke="#f59e0b" name="Tools & Frameworks" />
-                      <Line type="monotone" dataKey="experience" stroke="#ec4899" name="Years of Experience" />
+                      <Line type="monotone" dataKey="soft" stroke="#6b5b4a" name="Soft Skills" />
+                      <Line type="monotone" dataKey="tools" stroke="#a69070" name="Tools & Frameworks" />
+                      <Line type="monotone" dataKey="experience" stroke="#c4a882" name="Years of Experience" />
                     </AreaChart>
                   </ResponsiveContainer>
                 ) : (
-                  <div className="text-center py-12 text-gray-500">
+                  <div className="text-center py-12 text-bark-400">
                     No analyzed resumes yet. Upload and analyze a resume to see your evolution.
                   </div>
                 )}
@@ -305,13 +297,13 @@ export const AnalyticsPage = () => {
 
           {/* Skills Density Chart */}
           <TabsContent value="skills" className="space-y-4">
-            <Card className="backdrop-blur-xl bg-black/60 border-gray-900">
+            <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-white">
-                  <Award className="w-5 h-5 text-indigo-400" />
+                <CardTitle className="flex items-center gap-2 text-bark-800">
+                  <Award className="w-5 h-5 text-bark-400" />
                   Top Skills Across Portfolio
                 </CardTitle>
-                <CardDescription className="text-gray-400">
+                <CardDescription className="text-bark-400">
                   Most frequently mentioned skills in your resumes
                 </CardDescription>
               </CardHeader>
@@ -319,11 +311,11 @@ export const AnalyticsPage = () => {
                 {skillDensity.length > 0 ? (
                   <ResponsiveContainer width="100%" height={400}>
                     <BarChart data={skillDensity} layout="vertical">
-                      <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-                      <XAxis type="number" stroke="#9ca3af" />
-                      <YAxis dataKey="name" type="category" width={120} stroke="#9ca3af" />
-                      <Tooltip contentStyle={{ backgroundColor: '#1f2937', border: '1px solid #374151', borderRadius: '8px' }} />
-                      <Bar dataKey="count" fill="#6366f1">
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e5ddd3" />
+                      <XAxis type="number" stroke="#a69070" />
+                      <YAxis dataKey="name" type="category" width={120} stroke="#a69070" />
+                      <Tooltip contentStyle={{ backgroundColor: '#fff', border: '1px solid #e5ddd3', borderRadius: '12px' }} />
+                      <Bar dataKey="count" fill="#8b7355">
                         {skillDensity.map((entry, index) => (
                           <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                         ))}
@@ -331,7 +323,7 @@ export const AnalyticsPage = () => {
                     </BarChart>
                   </ResponsiveContainer>
                 ) : (
-                  <div className="text-center py-12 text-gray-500">
+                  <div className="text-center py-12 text-bark-400">
                     No skills data available. Analyze your resumes to see skill distribution.
                   </div>
                 )}
@@ -342,13 +334,13 @@ export const AnalyticsPage = () => {
           {/* Job Alignment Distribution */}
           <TabsContent value="alignments" className="space-y-4">
             <div className="grid md:grid-cols-2 gap-6">
-              <Card className="backdrop-blur-xl bg-black/60 border-gray-900">
+              <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-white">
-                    <Target className="w-5 h-5 text-indigo-400" />
+                  <CardTitle className="flex items-center gap-2 text-bark-800">
+                    <Target className="w-5 h-5 text-bark-400" />
                     Alignment Distribution
                   </CardTitle>
-                  <CardDescription className="text-gray-400">
+                  <CardDescription className="text-bark-400">
                     How your applications align with job requirements
                   </CardDescription>
                 </CardHeader>
@@ -370,11 +362,11 @@ export const AnalyticsPage = () => {
                             <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                           ))}
                         </Pie>
-                        <Tooltip contentStyle={{ backgroundColor: '#1f2937', border: '1px solid #374151', borderRadius: '8px' }} />
+                        <Tooltip contentStyle={{ backgroundColor: '#fff', border: '1px solid #e5ddd3', borderRadius: '12px' }} />
                       </PieChart>
                     </ResponsiveContainer>
                   ) : (
-                    <div className="text-center py-12 text-gray-500">
+                    <div className="text-center py-12 text-bark-400">
                       No job alignments yet. Match your resume with jobs to see distribution.
                     </div>
                   )}
@@ -382,13 +374,13 @@ export const AnalyticsPage = () => {
               </Card>
 
               {/* Best Match Card */}
-              <Card className="backdrop-blur-xl bg-black/60 border-gray-900">
+              <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-white">
-                    <Star className="w-5 h-5 text-yellow-500" />
+                  <CardTitle className="flex items-center gap-2 text-bark-800">
+                    <Star className="w-5 h-5 text-bark-400" />
                     Best Alignment
                   </CardTitle>
-                  <CardDescription className="text-gray-400">
+                  <CardDescription className="text-bark-400">
                     Your strongest job alignment
                   </CardDescription>
                 </CardHeader>
@@ -397,25 +389,25 @@ export const AnalyticsPage = () => {
                     <div className="space-y-4">
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
-                          <h3 className="font-semibold text-lg text-white">{bestMatch.job_data?.job_title}</h3>
-                          <p className="text-sm text-gray-400">{bestMatch.job_data?.employer_name}</p>
-                          <p className="text-xs text-gray-500 mt-1">
+                          <h3 className="font-semibold text-lg text-bark-800">{bestMatch.job_data?.job_title}</h3>
+                          <p className="text-sm text-bark-400">{bestMatch.job_data?.employer_name}</p>
+                          <p className="text-xs text-bark-400/70 mt-1">
                             {bestMatch.job_data?.job_city}, {bestMatch.job_data?.job_country}
                           </p>
                         </div>
                         <div className="text-right">
-                          <div className="text-xl font-bold text-green-400">
+                          <div className="text-xl font-bold text-bark-800">
                             {bestMatch.alignment_assessment?.assessment || 'Analyzing'}
                           </div>
-                          <p className="text-xs text-gray-500">{bestMatch.alignment_assessment?.confidence || ''} confidence</p>
+                          <p className="text-xs text-bark-400">{bestMatch.alignment_assessment?.confidence || ''} confidence</p>
                         </div>
                       </div>
                       
-                      <div className="pt-4 border-t border-gray-800">
-                        <p className="text-sm font-medium mb-2 text-white">Matched Skills:</p>
+                      <div className="pt-4 border-t border-cream-200/60">
+                        <p className="text-sm font-medium mb-2 text-bark-800">Matched Skills:</p>
                         <div className="flex flex-wrap gap-2">
                           {(bestMatch.matched_skills || bestMatch.skill_coverage?.matched_skills?.map(s => s.skill) || []).slice(0, 5).map(skill => (
-                            <span key={skill} className="text-xs px-2 py-1 bg-green-500/20 text-green-300 rounded border border-green-500/30">
+                            <span key={skill} className="bg-cream-100 text-bark-600 rounded-full px-3 py-1 text-xs font-medium">
                               {skill}
                             </span>
                           ))}
@@ -423,14 +415,14 @@ export const AnalyticsPage = () => {
                       </div>
                       
                       <Button 
-                        className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700" 
+                        className="w-full bg-bark-800 hover:bg-bark-900 text-cream-100 rounded-xl shadow-soft hover:shadow-soft-md transition-all active:scale-[0.98]"
                         onClick={() => navigate('/jobs')}
                       >
                         View All Alignments
                       </Button>
                     </div>
                   ) : (
-                    <div className="text-center py-12 text-gray-500">
+                    <div className="text-center py-12 text-bark-400">
                       No alignments yet. Start matching your resume with jobs!
                     </div>
                   )}
@@ -441,13 +433,13 @@ export const AnalyticsPage = () => {
 
           {/* Communication Strengths Radar */}
           <TabsContent value="communication" className="space-y-4">
-            <Card className="backdrop-blur-xl bg-black/60 border-gray-900">
+            <Card className="bg-white rounded-3xl border border-cream-200/60 shadow-soft">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-white">
-                  <Users className="w-5 h-5 text-indigo-400" />
+                <CardTitle className="flex items-center gap-2 text-bark-800">
+                  <Users className="w-5 h-5 text-bark-400" />
                   Communication Effectiveness
                 </CardTitle>
-                <CardDescription className="text-gray-400">
+                <CardDescription className="text-bark-400">
                   How effectively your resume communicates your qualifications
                 </CardDescription>
               </CardHeader>
@@ -456,38 +448,38 @@ export const AnalyticsPage = () => {
                   <div className="grid md:grid-cols-2 gap-8">
                     <ResponsiveContainer width="100%" height={300}>
                       <RadarChart data={communicationStrengths}>
-                        <PolarGrid stroke="#374151" />
-                        <PolarAngleAxis dataKey="category" stroke="#9ca3af" />
-                        <PolarRadiusAxis domain={[0, 100]} stroke="#9ca3af" />
-                        <Radar name="Effectiveness" dataKey="value" stroke="#6366f1" fill="#6366f1" fillOpacity={0.6} />
-                        <Tooltip contentStyle={{ backgroundColor: '#1f2937', border: '1px solid #374151', borderRadius: '8px' }} />
+                        <PolarGrid stroke="#e5ddd3" />
+                        <PolarAngleAxis dataKey="category" stroke="#a69070" />
+                        <PolarRadiusAxis domain={[0, 100]} stroke="#a69070" />
+                        <Radar name="Effectiveness" dataKey="value" stroke="#8b7355" fill="#8b7355" fillOpacity={0.6} />
+                        <Tooltip contentStyle={{ backgroundColor: '#fff', border: '1px solid #e5ddd3', borderRadius: '12px' }} />
                       </RadarChart>
                     </ResponsiveContainer>
 
                     <div className="space-y-4">
                       <div>
-                        <h4 className="font-semibold text-green-400 mb-2">Strengths</h4>
+                        <h4 className="font-semibold text-bark-800 mb-2">Strengths</h4>
                         <div className="space-y-2">
                           {communicationStrengths
                             .filter(s => s.value >= 70)
                             .map(s => (
-                              <div key={s.category} className="flex items-center justify-between p-2 bg-green-500/10 rounded border border-green-500/30">
-                                <span className="text-sm text-green-200">{s.category}</span>
-                                <span className="font-bold text-green-400">{s.value}%</span>
+                              <div key={s.category} className="flex items-center justify-between p-2 bg-cream-100 rounded-lg border border-cream-200/60">
+                                <span className="text-sm text-bark-600">{s.category}</span>
+                                <span className="font-bold text-bark-800">{s.value}%</span>
                               </div>
                             ))}
                         </div>
                       </div>
 
                       <div>
-                        <h4 className="font-semibold text-orange-400 mb-2">Areas to Improve</h4>
+                        <h4 className="font-semibold text-bark-800 mb-2">Areas to Improve</h4>
                         <div className="space-y-2">
                           {communicationStrengths
                             .filter(s => s.value < 70)
                             .map(s => (
-                              <div key={s.category} className="flex items-center justify-between p-2 bg-orange-500/10 rounded border border-orange-500/30">
-                                <span className="text-sm text-orange-200">{s.category}</span>
-                                <span className="font-bold text-orange-400">{s.value}%</span>
+                              <div key={s.category} className="flex items-center justify-between p-2 bg-cream-100 rounded-lg border border-cream-200/60">
+                                <span className="text-sm text-bark-600">{s.category}</span>
+                                <span className="font-bold text-bark-800">{s.value}%</span>
                               </div>
                             ))}
                         </div>
@@ -495,7 +487,7 @@ export const AnalyticsPage = () => {
                     </div>
                   </div>
                 ) : (
-                  <div className="text-center py-12 text-gray-500">
+                  <div className="text-center py-12 text-bark-400">
                     No data available. Analyze your resume to see communication insights.
                   </div>
                 )}
